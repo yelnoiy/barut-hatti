@@ -6,7 +6,7 @@ Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan 5'e 5 bi
 
 | | |
 |---|---|
-| ![Toz 2 haritasında çatışma](docs/catisma.jpg) | ![Liman haritası](docs/liman.jpg) |
+| ![Toz 2 haritasında takım savaşı](docs/catisma.jpg) | ![Liman haritası](docs/liman.jpg) |
 
 ## İndir
 
