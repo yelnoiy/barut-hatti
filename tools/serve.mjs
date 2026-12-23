@@ -1,0 +1,4 @@
+// Geliştirme sunucusu: node tools/serve.mjs [port]
+import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..','web'),M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
+http.createServer((q,r)=>{const p=path.normalize(decodeURIComponent(new URL(q.url,'http://x').pathname)),f=path.join(root,p==='\\'||p==='/'?'index.html':p);if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(r)}).listen(+process.argv[2]||8123,'127.0.0.1',()=>console.log('http://127.0.0.1:'+(+process.argv[2]||8123)));
