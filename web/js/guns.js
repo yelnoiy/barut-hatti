@@ -2,7 +2,8 @@
 import * as T from 'three';
 import {mergeGeometries,toCreasedNormals} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 const K=.001,ST=0,PO=1,WD=2,MT=3,SK=4,GL=5,BR=6,RB=7,RD=8,GW=9,BL=10,ED=11;
-class B{
+export const Mm={ST,PO,WD,MT,SK,GL,BR,RB,RD,GW,BL,ED};
+export class B{
  constructor(){this.p={g:[],mag:[],bolt:[]};this.t='g'}
  to(t){this.t=t;return this}
  put(g,id,ao=255){if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Uint8Array(n*2);for(let i=0;i<n;i++){a[i*2]=id;a[i*2+1]=ao}g.setAttribute('mat',new T.BufferAttribute(a,2));this.p[this.t].push(g);return this}
@@ -94,7 +95,8 @@ function shotgun(o){const b=new B(),y=52,mu=o.mu??560,s=o.s??PO;
  b.ext([[-34,82],[-20,82],[-23,93],[-31,93]],4,MT,{x:-6,b:.8}).ext([[-34,82],[-20,82],[-23,93],[-31,93]],4,MT,{x:6,b:.8});
  return b.end({mz:[mu,y+6],sy:y+36,sf:-27,lh:[288,28],mg:[40,6],ej:[50,60],len:mu+326,slide:o.pump?88:0,shell:1})}
 
-const F={
+export {grip,guard,curveMag,irons,dot,scope,supp,pistol,ar,ak,sniper,shotgun};
+export const F={
  g18:()=>pistol({l:128,gl:104,xm:22}),usp:()=>pistol({l:136,gl:100,sup:1,h:30,rb:5}),p250:()=>pistol({l:120,gl:98,h:31,rb:4}),canik:()=>pistol({l:134,gl:106,fs:1}),sar9:()=>pistol({l:128,gl:104,rb:6}),five7:()=>pistol({l:150,gl:108,w:27,h:27,rb:7}),deagle:()=>pistol({l:192,gl:112,w:31,h:34,y:31,shape:'deagle'}),
  tec9(){const b=new B();grip(b,PO,86);guard(b,16,66);b.ext([[-60,8],[-60,50],[96,50],[96,8]],32,PO,{b:3}).cy(17,-62,96,44,SK).cy(18,96,196,44,SK);for(let i=0;i<5;i++)for(const a of[0,1,2,3])b.vx(5,-18.6,18.6,110+i*18,44+(a-1.5)*0,RB,10);b.cy(7,196,214,44,ST).muz(4.5,214,44).bx(-54,-48,58,68,14,ST,{b:1}).bx(-54,-48,66,75,3.4,ST,{x:-5.3,b:.6}).bx(-54,-48,66,75,3.4,ST,{x:5.3,b:.6}).bx(180,186,60,73,3,ST,{b:.6});b.to('mag').ext([[74,8],[104,8],[112,-168],[82,-170]],22,MT,{b:2}).to('bolt').vx(5,14,30,30,52,ST).to('g');return b.end({mz:[214,44],sy:72,sf:-51,lh:[88,-40],mg:[92,-60],ej:[40,56],len:290,slide:40,vert:1})},
  mac10(){const b=new B();grip(b,PO,60);guard(b,24,72);b.ext([[-74,8],[-74,72],[150,72],[150,8]],44,SK,{b:4}).cy(9,150,196,48,ST).muz(5,196,48).bx(-72,146,68,75,30,SK,{b:3}).bx(-66,-58,72,82,18,ST,{b:1}).bx(-66,-58,80,91,3.6,ST,{x:-6.4,b:.7}).bx(-66,-58,80,91,3.6,ST,{x:6.4,b:.7}).bx(132,140,72,89,3,ST,{b:.6}).cy(4,-74,-230,60,ST,{x:-14}).cy(4,-74,-230,60,ST,{x:14}).bx(-240,-228,8,68,34,ST,{b:2});for(let i=0;i<14;i++)b.bx(40+i*7,43+i*7,-44+i*0,6,4,RB,{b:1});b.p.g.splice(-14);b.ext([[112,8],[140,8],[136,-64],[116,-64]],4,RB,{b:1});b.to('mag').ext([[14,-50],[-18,-50],[-28,-196],[4,-198]],22,MT,{b:2}).to('bolt').vy(6,74,90,40,ST).to('g');return b.end({mz:[196,48],sy:88,sf:-62,lh:[126,-20],mg:[-12,-110],ej:[50,60],len:430,slide:40,vert:1})},
@@ -121,10 +123,11 @@ const F={
  flash(){const b=new B();b.vy(24,-98,-2,0,MT,{n:28}).vy(26,-100,-90,0,ST,{n:28}).vy(26,-8,2,0,ST,{n:28}).vy(11,0,20,0,ST).ext([[8,22],[22,18],[34,-20],[32,-70],[28,-70],[29,-22],[16,10],[-10,12],[-10,22]],10,ST,{b:1.5});for(let i=0;i<4;i++)for(let k=0;k<6;k++){const a=k/6*6.28,g=new T.CylinderGeometry(.0035,.0035,.003,8);g.rotateX(Math.PI/2);g.translate(0,-.022-i*.018,.0236);g.rotateY(a);b.put(g,RB)}return b.end({nade:1})},
  smoke(){const b=new B();b.vy(28,-120,0,0,SK,{n:28}).vy(28.6,-62,-50,0,RD,{n:28}).vy(12,0,20,0,ST).ext([[8,22],[24,18],[38,-20],[36,-70],[32,-70],[33,-22],[18,10],[-10,12],[-10,22]],10,ST,{b:1.5});return b.end({nade:1})},
  bomb(){const b=new B();for(let i=0;i<3;i++)b.bx(-80,80,-40,20,30,SK,{x:(i-1)*33,b:4,s:2});b.bx(-30,36,20,36,72,PO,{b:3}).bx(-18,6,35,38,46,GL,{b:1});for(let i=0;i<12;i++)b.bx(12+(i/4|0)*7,17+(i/4|0)*7,35,39,6,MT,{x:-14+(i%4)*9,b:1});b.vy(3,36,42,-22,GW,{x:22,n:10}).bx(-66,-58,-42,22,104,RB,{b:2}).bx(58,66,-42,22,104,RB,{b:2});return b.end({nade:1,bomb:1})}};
-export const MELEE={bicak:{n:'Taktik bıçak',dmg:45,rpm:110,range:2.2,lv:1},karambit:{n:'Karambit',dmg:45,rpm:120,range:2.1,lv:3},pala:{n:'Pala',dmg:52,rpm:92,range:2.5,lv:5},levye:{n:'Levye',dmg:52,rpm:92,range:2.5,lv:7},balta:{n:'Balta',dmg:70,rpm:70,range:2.6,two:1,lv:10},katana:{n:'Katana',dmg:60,rpm:88,range:2.8,two:1,lv:15}};
-export const NADES={he:{n:'El bombası',p:300,d:'Patlar, alan hasarı verir'},flash:{n:'Flaş',p:200,d:'Bakanı kör eder'},smoke:{n:'Sis',p:300,d:'Görüşü 15 saniye keser'}};
-const C={};
-export function gunGeo(k){return C[k]||(C[k]=F[k]())}
+export const MELEE={bicak:{n:'Taktik bıçak',dmg:45,rpm:110,range:2.2,lv:1},karambit:{n:'Karambit',dmg:45,rpm:120,range:2.1,lv:3},pala:{n:'Pala',dmg:52,rpm:92,range:2.5,lv:5},levye:{n:'Levye',dmg:52,rpm:92,range:2.5,lv:7},balta:{n:'Balta',dmg:70,rpm:70,range:2.6,two:1,lv:10},katana:{n:'Katana',dmg:60,rpm:88,range:2.8,two:1,lv:15},musta:{n:'Muşta',dmg:36,rpm:150,range:1.9,lv:2},tava:{n:'Tava',dmg:55,rpm:88,range:2.2,lv:2},sopa:{n:'Beyzbol sopası',dmg:60,rpm:78,range:2.6,two:1,lv:4},kurek:{n:'Kürek',dmg:62,rpm:74,range:2.7,two:1,lv:6},kelebek:{n:'Kelebek bıçak',dmg:46,rpm:125,range:2.1,lv:8},yatagan:{n:'Yatağan',dmg:58,rpm:90,range:2.7,lv:9},balyoz:{n:'Balyoz',dmg:95,rpm:48,range:2.7,two:1,spd:.98,lv:12},kalkan:{n:'Kılıç ve kalkan',dmg:55,rpm:80,range:2.6,shield:1,spd:.92,lv:14}};
+export const NADES={he:{n:'El bombası',p:300,d:'Patlar, alan hasarı verir'},flash:{n:'Flaş',p:200,d:'Bakanı kör eder'},smoke:{n:'Sis',p:300,d:'Görüşü 15 saniye keser'},molotof:{n:'Molotof',p:400,d:'Yere düşünce yanar'},yapiskan:{n:'Yapışkan bomba',p:400,d:'Değdiği yere yapışır'},c4:{n:'C4',p:500,d:'At, sonra Kullan tuşuyla patlat'},mayin:{n:'Mayın',p:400,d:'Üstüne basan düşmanda patlar'},fbicak:{n:'Fırlatma bıçağı',p:250,d:'Sessiz, isabet ederse ağır yaralar'},sahte:{n:'Sahte ses bombası',p:100,d:'Silah sesi çıkarıp düşmanı şaşırtır'}};
+const C={};export const hook={att:null};
+/* 'ak+5': AK, 5 numaralı eklenti bitleriyle */
+export function gunGeo(k){if(C[k])return C[k];const[b,m]=k.split('+');return C[k]=m?hook.att(gunGeo(b),+m):F[b]()}
 let one={};
 export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k);return one[k]=mergeGeometries([g.g,g.mag,g.bolt].filter(Boolean))}
 export const GUNKEYS=Object.keys(F);

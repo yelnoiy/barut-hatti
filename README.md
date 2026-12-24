@@ -1,12 +1,13 @@
 # Barut Hattı
 
-Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan 5'e 5 birinci şahıs nişancı oyunu. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Modeller, dokular, animasyonlar ve sesler bu depodaki kodla üretilir; dışarıdan alınmış model, doku ya da ses dosyası yoktur.
+Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci şahıs nişancı oyunu: 5'e 5 modlar ve 48 kişilik battle royale. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Modeller, dokular, animasyonlar ve sesler bu depodaki kodla üretilir; dışarıdan alınmış model, doku ya da ses dosyası yoktur.
 
 ![Ana menü](docs/menu.jpg)
 
 | | |
 |---|---|
-| ![Toz 2 haritasında takım savaşı](docs/catisma.jpg) | ![Liman haritası](docs/liman.jpg) |
+| ![Gecekondu haritasında takım savaşı](docs/catisma.jpg) | ![Kapadokya haritasında bölge ele geçirme](docs/kapadokya.jpg) |
+| ![Battle royale adası](docs/battle-royale.jpg) | ![Liman haritası](docs/liman.jpg) |
 
 ## İndir
 
@@ -27,13 +28,27 @@ Bilmen gerekenler:
 - Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
 - Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Herkes son sürümü kullanmalı. 1.0.0 aktarma sunucusunu tanımaz.
+- Herkes aynı sürümü kullanmalı. 2.0.0, eski sürümlerle aynı odaya giremez.
+- Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
+- Battle royale online oynanırken oda sahibinin cihazı 32 kişilik maçı yürütür; odayı bilgisayardan kurmak daha akıcı olur.
+
+### Arkadaşlar ve sesli sohbet
+
+- Sekiz haneli arkadaş koduyla istek gönderilir. Arkadaşının açık olup olmadığını görür, onu odana çağırabilirsin.
+- Arkadaş listesi, istatistikler ve sıralama yalnızca senin cihazında durur. Oyunun hesap sunucusu yoktur; sıralama arkadaşların ve birlikte oynadıkların arasındadır.
+- Çevrimiçi durumun PeerJS sunucusu üzerinden, yalnızca listendeki arkadaşlarına gider. Ayarlar'dan kapatabilirsin.
+- Sesli sohbet sen açmadan mikrofonu kullanmaz. Ses, oyuncular arasında doğrudan gider; doğrudan bağlantı kurulamayan kişiyle ses de kurulamaz.
+- Oda sahibi oyuncuyu susturabilir, atabilir, rapor görebilir. Oyun olağan dışı isabet oranlarını oda sahibine bildirir ama kimseyi kendiliğinden atmaz.
 
 ## Oyun
 
-- **Modlar:** Bomba (yedi raundu ilk alan), takım savaşı, herkes tek, silah yarışı, atış poligonu
-- **Haritalar:** Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı
-- **29 silah**, 6 yakın dövüş silahı, el bombası, flaş, sis, zırh, para ve market
+- **25 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, parkur, nişan antrenmanı, atış poligonu ve özel kurallı altı mod
+- **Battle royale:** 720 x 720 metrelik ada, 48 oyuncuya kadar bot, tek, ikili ya da dörtlü takım, uçaktan atlama, ganimet, cipler, daralan alan, yaralıyı kaldırma, geri çağırma kulesi, hava desteği
+- **28 harita:** Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat ve patlayan variller vardır
+- **Harita düzenleyici:** Kendi haritanı çiz, kodla paylaş ya da odanda oynat
+- **63 silah** ve eklentileri, yakın dövüş silahları, dokuz çeşit bomba, zırh, para ve market
+- Günlük görevler, başarımlar, maçla kazanılan parayla açılan kasa. Gerçek para yoktur, kasadan çıkanlar yalnızca görünüştür
+- Dans, kıyafet, amblem, son leş tekrarı ve kazananlar sahnesi
 - Seviye atladıkça açılan kaplamalar, üç bot zorluğu, bot emirleri, ölünce takım arkadaşlarını izleme
 - Klavye ve fare, dokunmatik ekran, oyun kolu
 
@@ -42,11 +57,19 @@ Bilmen gerekenler:
 | W A S D | Hareket | R | Şarjör |
 | Boşluk | Zıpla | E | Kullan, bomba kur ya da çöz |
 | Sol Ctrl | Eğil | B | Market |
-| Sol Shift | Sessiz yürü | G | Silahı bırak |
+| Sol Shift, sol Alt | Depar, sessiz yürü | G | Silahı bırak |
 | Z, X | Yaslan | V | Bot emirleri |
 | 1-5, tekerlek | Silah seç | Tab | Skor tablosu |
+| C | Yat | T | Sohbet |
+| Y | Konuş (basılı tut) | J | Dans |
+| P | Kamera | Orta tuş | Takıma işaret |
+| M | Büyük harita (battle royale) | N | Sağlık çantası (battle royale) |
 
 Tuşlar Ayarlar'dan değiştirilebilir.
+
+## Güncelleme
+
+Oyun açılışta GitHub'daki son sürüme bakar. Android'de **Güncelle** düğmesi yeni APK'yı indirir, sağlamasını denetler ve sistemin kurma ekranını açar; ilk seferde bu uygulamaya kurma izni vermen gerekir. Windows'ta indirme sayfası açılır. 1.1.0 ve öncesinde bu özellik yoktur, 2.0.0 bir kez elle kurulmalıdır.
 
 ## Telefonda akıcılık
 
@@ -66,9 +89,10 @@ Sonra `http://127.0.0.1:8123` adresini aç. Paketleri üretmek için:
 
 | Klasör | İçerik |
 |---|---|
-| `web/js/game.js` | Kurallar, botlar, ekonomi |
-| `web/js/net.js` | Oda kodu ve bağlantı |
-| `web/js/world.js`, `gfx.js`, `guns.js`, `human.js` | Harita, çizim, silahlar, askerler |
+| `web/js/game.js`, `modes.js` | Kurallar, botlar, ekonomi, modlar |
+| `web/js/br.js`, `brmap.js`, `brshow.js` | Battle royale |
+| `web/js/net.js`, `soc.js`, `voice.js` | Oda kodu, bağlantı, arkadaşlar, ses |
+| `web/js/world.js`, `maps2.js`, `edit.js`, `gfx.js`, `guns.js`, `human.js` | Harita, çizim, silahlar, askerler |
 | `web/js/ui.js`, `main.js`, `show.js`, `audio.js` | Arayüz, döngü, efektler, ses |
 | `relay/worker.js` | Aktarma sunucusu (Cloudflare Worker ve Durable Object) |
 | `windows/`, `android/` | EXE ve APK kabukları |
