@@ -1,6 +1,6 @@
 // Sürüm denetimi: açılışta GitHub'daki son sürüme bakar. Android'de paket indirilip sistemin kurma ekranına verilir.
 import {APP} from './store.js';
-export const VERS='2.1.0',UP={st:'',v:'',msg:'',url:'',sha:'',ui(){}};
+export const VERS='2.2.0',UP={st:'',v:'',msg:'',url:'',sha:'',ui(){}};
 const API='https://api.github.com/repos/yelnoiy/barut-hatti/releases/latest',REL='https://github.com/yelnoiy/barut-hatti/releases/';
 export const newer=(a,b)=>{const p=s=>String(s).replace(/^v/,'').split('.').map(n=>parseInt(n)||0),x=p(a),y=p(b);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false};
 const set=(st,msg)=>{UP.st=st;UP.msg=msg;UP.ui()};

@@ -1,5 +1,5 @@
 // Harita: ızgara, çarpışma, ışın, yol bulma ve görünen dünya.
-import {G,T,worldMat,SF,setSky} from './gfx.js';
+import {G,T,worldMat,glassMat,SF,setSky} from './gfx.js';
 import {MAPS} from './data.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 export const S=3;export let N=34,H=new Float32Array(N*N),K=new Uint8Array(N*N),P=new Float32Array(N*N),PT=new Float32Array(N*N);
@@ -83,6 +83,8 @@ export class Geo{static sf(k){return SF[k]?.[1]}constructor(){this.m={}}
  b(k){return this.m[k]||(this.m[k]={p:[],n:[],u:[],c:[],i:[]})}
  quad(k,a,b,c,d,col,uv,ao){const g=this.b(k),o=g.p.length/3,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;
   const s=SF[k]?.[1]||1;[a,b,c,d].forEach((q,i)=>{g.p.push(q[0],q[1],q[2]);g.n.push(x,y,z);const t=uv?uv[i]:Math.abs(y)>.7?[q[0],-q[2]]:Math.abs(x)>Math.abs(z)?[-q[2]*Math.sign(x),q[1]]:[q[0]*Math.sign(z),q[1]];g.u.push(t[0]/s,t[1]/s);g.c.push(col[0],col[1],col[2],ao?ao[i]:this.ao??1)});g.i.push(o,o+1,o+2,o,o+2,o+3)}
+ /* iki yüzlü ot yaprağı; normali yukarı bakar */
+ blade(a,b,t,c){const g=this.b('grass'),o=g.p.length/3;for(const[p,k,v]of[[a,.55,0],[b,.55,0],[t,1.15,.2]]){g.p.push(...p);g.n.push(0,1,0);g.u.push(p[0]*.3,p[2]*.3+v);g.c.push(c[0]*k,c[1]*k,c[2]*k,.9)}g.i.push(o,o+1,o+2,o,o+2,o+1)}
  /* döndürülmüş kutu; uv yerel */
  box(k,x,y,z,w,h,d,col,ry=0,o={}){if(G.q<1&&w+h+d-Math.max(w,h,d)-Math.min(w,h,d)<.05)return;const c=Math.cos(ry),s=Math.sin(ry),X=w/2,Y=h/2,Z=d/2,P=(a,b,e)=>[x+a*c+e*s,y+b,z-a*s+e*c],r=o.r??hsh(x*100|0,z*100|0,y*100|0)*4,q=(A,B,C,D,wu,hv,sw)=>this.quad(k,A,B,C,D,col,sw?[[r,r],[r,r+wu],[r-hv,r+wu],[r-hv,r]]:[[r,r],[r+wu,r],[r+wu,r+hv],[r,r+hv]]);const v=o.v;
   q(P(-X,-Y,Z),P(X,-Y,Z),P(X,Y,Z),P(-X,Y,Z),w,h,v);q(P(X,-Y,-Z),P(-X,-Y,-Z),P(-X,Y,-Z),P(X,Y,-Z),w,h,v);q(P(X,-Y,Z),P(X,-Y,-Z),P(X,Y,-Z),P(X,Y,Z),d,h,v);q(P(-X,-Y,-Z),P(-X,-Y,Z),P(-X,Y,Z),P(-X,Y,-Z),d,h,v);q(P(-X,Y,Z),P(X,Y,Z),P(X,Y,-Z),P(-X,Y,-Z),w,d,o.vt);if(!o.nb)q(P(-X,-Y,-Z),P(X,-Y,-Z),P(X,-Y,Z),P(-X,-Y,Z),w,d)}
@@ -103,7 +105,7 @@ function skyAO(x,y,z,nx,ny,nz){let s=0,w=0;for(const d of DIRS){const c=d[0]*nx+
 let group=null;export const LAMPS=[];
 export function buildWorld(id){
  if(id!==MID||!group)layout(id);if(group){G.scene.remove(group);group.traverse(o=>{o.geometry?.dispose()})}
- group=new T.Group();LAMPS.length=0;const st={...STY[MAP.like||id],...MAP.sty};if(MAP.draw){const g=new Geo();MAP.draw(g,group);g.mesh(group,k=>k==='glass'?(glassM||(glassM=new T.MeshStandardMaterial({color:0x10161b,roughness:.07,metalness:.35,envMapIntensity:1.5}))):k==='lamp'?(lampM||(lampM=new T.MeshBasicMaterial({color:new T.Color(5,3.4,1.6)}))):worldMat(k,{dirt:0,side:T.FrontSide,ns:1}),60);G.scene.add(group);G.sun.shadow.needsUpdate=true;return group}if(MAP.like)id=st.nosnow?'liman':MAP.like;const g=new Geo(),I=(x,z)=>z*N+x,W=[1,1,1];
+ group=new T.Group();LAMPS.length=0;const st={...STY[MAP.like||id],...MAP.sty};if(MAP.draw){const g=new Geo();MAP.draw(g,group);g.mesh(group,k=>k==='glass'?glassMat():k==='lamp'?(lampM||(lampM=new T.MeshBasicMaterial({color:new T.Color(5,3.4,1.6)}))):worldMat(k,{dirt:0,side:T.FrontSide,ns:1}),60);G.scene.add(group);G.sun.shadow.needsUpdate=true;return group}if(MAP.like)id=st.nosnow?'liman':MAP.like;const g=new Geo(),I=(x,z)=>z*N+x,W=[1,1,1];
  const isW=(x,z)=>x<0||z<0||x>=N||z>=N||K[I(x,z)]===1;
  const base=(x,z)=>{const k=K[I(x,z)];if(!k)return H[I(x,z)];if(k===1)return 0;if(k===4)return-6;if(k===7)return H[I(x,z)];if(k===5)return 0;let h=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Z=z+b;if(X>=0&&Z>=0&&X<N&&Z<N&&!K[I(X,Z)])h=Math.max(h,H[I(X,Z)])}for(const u of MAP.up||[])if(x>=u[0]&&x<u[0]+u[2]&&z>=u[1]&&z<u[1]+u[3])h=u[4];return h};
  /* zemin */
@@ -122,12 +124,21 @@ export function buildWorld(id){
   const cols=r.n*(G.q>0?2:1),ry=[r.y,r.y+.5,r.y+1.4,r.y+3,r.h].filter((v,i,a)=>!i||v>a[i-1]+.05&&v<=r.h),AO=ry.map(y=>Array.from({length:cols+1},(_,i)=>{const p=r.P(Math.min(L-.05,Math.max(.05,i*L/cols)),y+.02,.0);return skyAO(p[0],p[1],p[2],n[0],0,n[2])*(y<r.y+.1?.7:1)}));
   for(let j=0;j<ry.length-1;j++)for(let i=0;i<cols;i++){const a=i*L/cols,b=(i+1)*L/cols;g.quad(m,r.P(a,ry[j]),r.P(b,ry[j]),r.P(b,ry[j+1]),r.P(a,ry[j+1]),c,null,[AO[j][i],AO[j][i+1],AO[j+1][i+1],AO[j+1][i]])}
   g.ao=.8;facade(g,r,st,id);g.ao=1}
- if(RF)roofs(g,st);props(g,st,id,base);extras(g,st,base);if(!MAP.out)outskirts(g,st,id);else surround(g,st);MAP.deco?.(g,U_(g));if(G.sky?.st)g.glow(38);else if(RF)g.glow(1.3);
- const mats=k=>k==='glass'?(glassM||(glassM=new T.MeshStandardMaterial({color:0x10161b,roughness:.07,metalness:.35,envMapIntensity:1.5}))):k==='lamp'?(lampM||(lampM=new T.MeshBasicMaterial({color:new T.Color(5,3.4,1.6)}))):worldMat(k,{dirt:MAP.roof?.length?0:['adobe','stone','concrete','sheet','cont'].includes(k)&&id!=='us'?.8:0,side:k==='cloth'||k==='leaf'?T.DoubleSide:T.FrontSide,ns:k==='sand'?.8:1});
+ if(G.q>0)dress(g,runs,id);if(RF)roofs(g,st);props(g,st,id,base);extras(g,st,base);if(!MAP.out)outskirts(g,st,id);else surround(g,st);MAP.deco?.(g,U_(g));if(G.sky?.st)g.glow(38);else if(RF)g.glow(1.3);
+ const mats=k=>k==='glass'?glassMat():k==='lamp'?(lampM||(lampM=new T.MeshBasicMaterial({color:new T.Color(5,3.4,1.6)}))):worldMat(k,{dirt:MAP.roof?.length?0:['adobe','stone','concrete','sheet','cont'].includes(k)&&id!=='us'?.8:0,side:k==='cloth'||k==='leaf'?T.DoubleSide:T.FrontSide,ns:k==='sand'?.8:1});
  g.mesh(group,mats);for(const d of decals)group.add(d);decals.length=0;G.scene.add(group);G.sun.shadow.needsUpdate=true;return group}
-let glassM,lampM;const decals=[];
+let lampM;const decals=[];
 function text(s,x,y,z,ry,w,col,flat,al=.85){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');q.translate(128,128);q.font='800 210px "Arial Narrow",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.fillText(s,0,12);if(flat){q.lineWidth=14;q.strokeStyle=col;q.strokeRect(-116,-116,232,232)}q.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){q.globalAlpha=Math.random()*.5;const r=Math.random()**3*13;q.beginPath();q.arc(Math.random()*256-128,Math.random()*256-128,r,0,7);q.fill()}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshStandardMaterial({map:t,transparent:true,opacity:al,roughness:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));if(flat)m.rotation.set(-Math.PI/2,0,ry);else m.rotation.y=ry;m.position.set(x,y,z);m.receiveShadow=true;decals.push(m)}
+/* duvar dipleri: ot, taş, kum ve kar birikintisi. Yalnız görüntü, çarpışmaya girmez */
+function dress(g,runs,id){const ind=id==='liman'||id==='us'||id==='poligon',sn=id==='us',m=G.q>1?1:.5;let n=0;
+ for(const r of runs)for(let i=0;i<r.n;i++){const R=k=>hsh(r.l*53+i,r.t0*19+(r.dx*3+r.dz)*11,k),y=r.ys[r.dx>0||r.dz<0?r.n-1-i:i]??r.y;if(y<-1||roofAt(...(p=>[p[0],p[2]])(r.P(i*S+1.5,y,1))))continue;
+  for(let k=0;k<4*m;k++){const a=(i+R(k+60))*S;if(a<.3||a>r.L-.3)continue;const q=R(k+70),d=.08+R(k+80)*.22,p=r.P(a,y,d);
+   if(sn){if(q<.55)g.blob('snow',p[0],y-.02,p[2],.5+R(k+90)*.7,.1+R(k+95)*.12,.26+R(k+97)*.15,r.ry,[1,1,1],8,4);continue}
+   if(id==='toz'&&q<.4){g.blob('sand',p[0],y-.03,p[2],.45+R(k+90)*.7,.07+R(k+95)*.08,.22+R(k+97)*.16,r.ry,[1.02,1,.97],8,4);continue}
+   if(q<.62){const c=[.52+R(k+91)*.3,.5+R(k+92)*.25,.46+R(k+93)*.2];for(let j=0;j<3;j++){const s=.025+R(k*7+j+100)**2*.075,b=r.P(a+(R(k*7+j+120)-.5)*.6,y,d+R(k*7+j+140)*.22);g.blob('stone',b[0],y+s*.3,b[2],s*1.3,s*.75,s,R(j+k)*6,c,5,3)}}
+   else if(!ind||q>.84){const dry=R(k+98)<.5,h0=.14+R(k+99)*.24;for(let j=0;j<9;j++){const t=R(k*11+j+200)*6.283,o=R(k*11+j+220)*.11,h=h0*(.6+.6*R(k*11+j+240)),l=.05+h*.45*R(k*11+j+260),x=p[0]+Math.cos(t)*o,z=p[2]+Math.sin(t)*o,w=.009+.006*R(j),ux=-Math.sin(t)*w,uz=Math.cos(t)*w,c=dry?[1.75,1.35,.75]:[.95,1.15,.62];g.blade([x-ux,y,z-uz],[x+ux,y,z+uz],[x+Math.cos(t)*l,y+h,z+Math.sin(t)*l],c)}}n++}}
+ return n}
 /* ---------- cephe süsleri: hiçbiri yolu daraltmaz ---------- */
 function facade(g,r,st,id){
  const P=r.P,L=r.L,h=r.h,y0=r.y,ry=r.ry,R=(i,k)=>hsh(r.l*41+i,r.t0*17+(r.dx*3+r.dz)*7,k),bx=(k,a,y,d,w,hh,dd,c,o)=>{const p=P(a,y,d);g.box(k,p[0],p[1],p[2],w,hh,dd,c,ry,o)};
