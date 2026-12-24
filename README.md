@@ -30,7 +30,7 @@ Bilmen gerekenler:
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
 - Herkes aynı sürümü kullanmalı. 2.0.0, eski sürümlerle aynı odaya giremez.
 - Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
-- Battle royale online oynanırken oda sahibinin cihazı 32 kişilik maçı yürütür; odayı bilgisayardan kurmak daha akıcı olur.
+- Battle royale online oynanırken oda sahibinin cihazı bütün maçı yürütür (bilgisayarda 48, telefonda 32 kişi); odayı bilgisayardan kurmak daha akıcı olur.
 
 ### Arkadaşlar ve sesli sohbet
 
