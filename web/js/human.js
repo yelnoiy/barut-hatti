@@ -17,12 +17,17 @@ const UA=.287,FA=.258,TH=.4303,SH=.4056,_q=new T.Quaternion();
 /* iki kemikli ters kinematik: dirsek/diz konumunu verir */
 function ik(a,b,l1,l2,pole,out){const d=_x.subVectors(b,a);let L=d.length();const m=(l1+l2)*.998;if(L>m){d.multiplyScalar(m/L);b.copy(a).add(d);L=m}if(L<.05)L=.05;d.divideScalar(L);const c=cl((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1),h=l1*Math.sqrt(1-c*c),p=_y.copy(pole).addScaledVector(d,-pole.dot(d));if(p.lengthSq()<1e-5)p.set(0,0,-1);p.normalize();return out.copy(a).addScaledVector(d,l1*c).addScaledVector(p,h)}
 const RC=[[0,1],[1,2],[3,4],[1,3],[1,4],[0,3],[0,4],[3,5],[5,6],[4,7],[7,8],[0,9],[0,10],[9,10],[9,11],[11,12],[10,13],[13,14],[9,3],[10,4],[9,4],[10,3]],RL=[[9,12,.42],[10,14,.42],[3,6,.22],[4,8,.22],[0,2,.62],[11,13,.13],[12,14,.12],[3,11,.45],[4,13,.45],[6,0,.16],[8,0,.16]];
-const WR=V(.03,-.047,.095),WL=V(-.024,-.075,.092);
+const WR=V(.03,-.047,.095),WL=V(-.024,-.075,.092),WK=V(.018,-.092,.088),WKL=V(-.018,-.092,.088);
+/* düşük kalitede gerçek gölge yerine ayak altı lekesi */
+let blG,blM;function blob(){if(!blG){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.5,'rgba(0,0,0,.34)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,64,64);blG=new T.PlaneGeometry(1.25,1.25).rotateX(-Math.PI/2);blM=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}const m=new T.Mesh(blG,blM);m.position.y=.02;m.renderOrder=1;return m}
 export class Soldier{
  constructor(team,lo,snow){this.team=team;const g=this.g=new T.Group();this.bones=[];for(let i=0;i<16;i++){const b=new T.Bone();g.add(b);this.bones.push(b)}
-  const m=this.mesh=new T.SkinnedMesh(modelGeo(team==='CT'?(lo?'ctLo':'ct'):(lo?'tLo':'t')),Soldier.mat(team,snow));m.castShadow=m.receiveShadow=true;m.boundingSphere=new T.Sphere(V(0,.9,0),1.7);m.bind(new T.Skeleton(this.bones,INV),new T.Matrix4());g.add(m);
-  this.gun=new T.Mesh();this.gun.castShadow=true;g.add(this.gun);this.gk='';this.ph=Math.random();this.mv=0;this.vx=this.vz=0;this.J=Array.from({length:15},()=>V());this.rag=null;this.rc=0;this.fl=0;this.cr=0;this.pit=0;this.ln=0;this.hy=0;this.air=0;this.sw=0;this.t=Math.random()*9}
- static mat(t,s){const k=t+(s?1:0);return(Soldier.m||(Soldier.m={}))[k]||(Soldier.m[k]=soldierMat((s?SNOWP:PAL)[t]))}
+  const m=this.mesh=new T.SkinnedMesh(modelGeo(team.toLowerCase()+(lo?'Lo':'')),Soldier.mat(team,snow));this.lo=lo;m.castShadow=m.receiveShadow=G.q>0;if(G.q<1)g.add(this.bl=blob());m.boundingSphere=new T.Sphere(V(0,.9,0),1.7);m.bind(new T.Skeleton(this.bones,INV),new T.Matrix4());g.add(m);
+  this.gun=new T.Mesh();this.gun.castShadow=G.q>0;g.add(this.gun);this.gk='';this.ph=Math.random();this.mv=0;this.vx=this.vz=0;this.J=Array.from({length:15},()=>V());this.rag=null;this.rc=0;this.fl=0;this.cr=0;this.pit=0;this.ln=0;this.hy=0;this.air=0;this.sw=0;this.t=Math.random()*9}
+ /* v: birinci şahıs elleri. Ayrı malzeme, iki sahnenin ışıkları farklı olduğu için gölgelendirici her karede değişmesin diye */
+ static mat(t,s,v){const k=t+(s?1:0)+(v?'v':'');return(Soldier.m||(Soldier.m={}))[k]||(Soldier.m[k]=soldierMat((s?SNOWP:PAL)[t],v))}
+ static reset(){for(const k in Soldier.m||{})Soldier.m[k].dispose();Soldier.m={}}
+ lod(d){if(!this.lo)return;const f=this.xs?d>9:d>11;if(f!==this.xs){this.xs=f;this.mesh.geometry=modelGeo(this.team.toLowerCase()+(f?'Xs':'Lo'))}}
  weapon(k,skin){if(this.gk===k+skin)return;this.gk=k+skin;this.k=k;this.gi=gunGeo(k);this.gun.geometry=gunWhole(k);this.gun.material=gunMat(skin)}
  set(i,a,b,r){const q=this.bones[i];q.position.copy(a);basis(_z.copy(b).sub(a).clone(),r,q.quaternion).multiply(BQ[i])}
  /* s: {vx,vz(yerel: sağ, ileri), crouch, pitch, lean, air, reload(0..1|-1), swing(0..1|-1), act} */
@@ -47,7 +52,7 @@ export class Soldier{
   const rt=_v2.crossVectors(fC,up2).normalize().clone(),sR=nk.clone().addScaledVector(rt,.188).addScaledVector(up2,-.066),sL=nk.clone().addScaledVector(rt,-.188).addScaledVector(up2,-.066);J[3].copy(sR);J[4].copy(sL);
   // silah
   const gi=this.gi||{},E=nk.clone().addScaledVector(hd,.135).addScaledVector(hf,.07),gq=aim.clone(),gp=V();let lt=V(),rl=s.reload??-1,sw=s.swing??-1;const rc=this.rc;
-  if(gi.melee){let a=V(.24,-.27,-.36),r=[-.9,.25,-.2];if(sw>=0){const u=sm(sw<.35?sw/.35:1-(sw-.35)/.65),o=sw<.35;a=V(mix(.24,o?-.1:-.16,u),mix(-.27,-.16,u),mix(-.36,-.62,u));r=[-.9-u*.7,.25+u*.9,-.2+u*.5]}gp.copy(a).applyQuaternion(aim).add(E);gq.multiply(_q.setFromEuler(_e.set(...r)));lt=gi.two?V(0,-.16,0).applyQuaternion(gq).add(gp):V(-.2,-.32,-.24).applyQuaternion(aim).add(E)}
+  if(gi.melee){let a=V(.22,-.25,-.36),r=[-.4,.2,.15];if(sw>=0){const u=sm(sw<.35?sw/.35:1-(sw-.35)/.65),o=sw<.35;a=V(mix(.24,o?-.1:-.16,u),mix(-.27,-.16,u),mix(-.36,-.62,u));r=[-.4-u*.85,.2+u*.7,.15+u*.6]}gp.copy(a).applyQuaternion(aim).add(E);gq.multiply(_q.setFromEuler(_e.set(...r)));lt=gi.two?V(0,-.13,0).applyQuaternion(gq).add(gp):V(-.2,-.32,-.24).applyQuaternion(aim).add(E)}
   else if(gi.nade){let a=V(.2,-.24,-.34);if(sw>=0){const u=sw<.45?sm(sw/.45):1-sm((sw-.45)/.55),b=sw<.45;a=b?V(.27,mix(-.24,.12,u),mix(-.34,.14,u)):V(.12,mix(-.2,.1,u),mix(-.5,-.3,u))}gp.copy(a).applyQuaternion(aim).add(E);lt=V(-.08,-.26,-.36).applyQuaternion(aim).add(E)}
   else{const a=gi.pistol?V(.015,-.115,-.53):V(.075,-.15,-.335);a.z+=rc*.05;a.y-=w*run*.03;if(rl>=0){const u=sm(rl*6)*sm((1-rl)*6);gq.multiply(_q.setFromEuler(_e.set(.18*u,.1*u,.3*u)));a.y-=.05*u}if(act){a.set(.12,-.42,-.3)}gp.copy(a).applyQuaternion(aim).add(E);gq.multiply(_q.setFromEuler(_e.set(rc*.1,0,0)));
    const l=gi.lh||[200,40];lt.set(0,l[1]*.001,-l[0]*.001).applyQuaternion(gq).add(gp);
@@ -60,7 +65,7 @@ export class Soldier{
  }
  muzzle(o){const m=this.gi?.mz;if(!m)return o.set(0,1.4,-.5).applyMatrix4(this.g.matrixWorld);return o.set(0,m[1]*.001,-m[0]*.001).applyMatrix4(this.gun.matrixWorld)}
  /* ---------- ölünce beden fizikle yıkılır ---------- */
- die(ix,iy,iz,hs){if(this.rag)return;this.g.updateMatrixWorld(true);const P=this.J.map(p=>p.clone().applyMatrix4(this.g.matrixWorld)),v=1/60;P.forEach((p,i)=>{const h=cl((p.y-this.g.position.y)/1.6,0,1);p.o=p.clone();p.o.x-=(ix*(.4+h)+(this.wvx||0)*.8)*v;p.o.z-=(iz*(.4+h)+(this.wvz||0)*.8)*v;p.o.y-=(iy+.25)*v*h;if(hs&&i===2){p.o.x-=ix*2.4*v;p.o.z-=iz*2.4*v;p.o.y-=.8*v}});
+ die(ix,iy,iz,hs){if(this.rag)return;if(this.bl)this.bl.visible=false;this.g.updateMatrixWorld(true);const P=this.J.map(p=>p.clone().applyMatrix4(this.g.matrixWorld)),v=1/60;P.forEach((p,i)=>{const h=cl((p.y-this.g.position.y)/1.6,0,1);p.o=p.clone();p.o.x-=(ix*(.4+h)+(this.wvx||0)*.8)*v;p.o.z-=(iz*(.4+h)+(this.wvz||0)*.8)*v;p.o.y-=(iy+.25)*v*h;if(hs&&i===2){p.o.x-=ix*2.4*v;p.o.z-=iz*2.4*v;p.o.y-=.8*v}});
   const O=this.O=this.g.position.clone(),w=this.gun.getWorldPosition(V()).sub(O),wq=this.gun.getWorldQuaternion(new T.Quaternion());for(const p of P){p.o.sub(O);p.sub(O)}
   this.rag={P,L:RC.map(([a,b])=>P[a].distanceTo(P[b])),t:0,acc:0,gv:[ix*.6,1.2,iz*.6]};this.g.rotation.set(0,0,0);this.gun.position.copy(w);this.gun.quaternion.copy(wq);this.ragPose()}
  ragStep(dt){const r=this.rag,O=this.O,hw=(x,z)=>hW(x+O.x,z+O.z)-O.y;r.t+=dt;if(r.t>5)return;r.acc=Math.min(r.acc+dt,.05);const h=1/60,P=r.P;while(r.acc>=h){r.acc-=h;
@@ -74,26 +79,26 @@ export class Soldier{
   this.set(4,P[3],P[5],f);this.set(5,P[5],P[6],f);this.set(6,P[4],P[7],f);this.set(7,P[7],P[8],f);this.set(8,P[9],P[11],fh);this.set(9,P[11],P[12],fh);this.set(11,P[10],P[13],fh);this.set(12,P[13],P[14],fh);
   for(const[b,k,a]of[[10,11,12],[13,13,14]]){const d=V().subVectors(P[a],P[k]).normalize(),t=fh.clone().addScaledVector(d,-fh.dot(d)*.7).normalize();this.set(b,P[a],P[a].clone().addScaledVector(t,.16).addScaledVector(d,.05),d.clone().negate())}
   for(const[h,e,w,wo]of[[14,5,6,WR],[15,7,8,WL]]){const d=V().subVectors(P[e],P[w]).normalize(),q=_q.setFromUnitVectors(BK,d).clone(),b=this.bones[h];b.quaternion.copy(q);b.position.copy(P[w]).sub(wo.clone().applyQuaternion(q))}}
- up(){this.rag=null;this.g.rotation.set(0,0,0)}
+ up(){this.rag=null;if(this.bl)this.bl.visible=true;this.g.rotation.set(0,0,0)}
  dispose(){this.g.parent?.remove(this.g);this.mesh.skeleton.dispose()}}
 const _v1=V(),_v2=V(),_e=new T.Euler();
 
 /* ---------- birinci şahıs eller ve silah ---------- */
 const key=(L,t)=>{let i=0;while(i<L.length-2&&t>L[i+1][0])i++;const a=L[i],b=L[i+1],u=sm((t-a[0])/((b[0]-a[0])||1));return a[1].map((v,k)=>mix(v,b[1][k],u))};
-const Z=[0,0,0,0,0,0],SW1=[[0,Z],[.16,[.06,.06,.02,.2,-.6,-.7]],[.42,[-.24,-.02,-.15,-.15,1,-1]],[.58,[-.27,-.04,-.08,-.15,1.15,-.9]],[1,Z]],SW2=[[0,Z],[.18,[-.14,.05,.04,.1,.7,1]],[.44,[.03,-.02,-.17,-.1,-.7,1.1]],[.6,[.06,-.04,-.09,-.1,-.85,.9]],[1,Z]],CH=[[0,Z],[.24,[-.02,.15,.1,.9,-.1,.05]],[.43,[-.12,-.02,-.14,-1.25,.1,-.08]],[.58,[-.12,-.07,-.1,-1.35,.1,-.08]],[1,Z]];
+const Z=[0,0,0,0,0,0],SW1=[[0,Z],[.2,[.04,.05,.05,.3,-.4,-.4]],[.42,[-.17,-.02,-.1,.12,.6,.75]],[.58,[-.24,-.09,-.03,.15,.8,1]],[1,Z]],SW2=[[0,Z],[.2,[-.15,.03,.02,.2,.65,.8]],[.44,[.0,-.01,-.13,.05,-.15,-.5]],[.6,[.07,-.06,-.05,.1,-.35,-.75]],[1,Z]],CH=[[0,Z],[.26,[.0,.07,.07,.6,-.05,.0]],[.44,[-.07,-.05,-.1,-.5,.12,.22]],[.6,[-.08,-.14,-.06,-.62,.15,.28]],[1,Z]];
 export class View{
- constructor(){const g=this.g=new T.Group();G.vscene.add(g);this.gun=new T.Group();g.add(this.gun);this.p=['g','mag','bolt'].map(()=>{const m=new T.Mesh();this.gun.add(m);return m});this.h={};this.team='';this.k='';this.spr={z:[0,0],r:[0,0],t:[0,0],x:[0,0]};this.t=0;this.dr=0;this.sx=this.sy=0;this.ads=0;this.bob=0;this.sw=-1;this.pt=V();this.out=0;this.ins=-1;
+ constructor(){const g=this.g=new T.Group();G.vscene.add(g);this.gun=new T.Group();g.add(this.gun);this.p=['g','mag','bolt'].map(()=>{const m=new T.Mesh();this.gun.add(m);return m});this.h={};this.team='';this.k='';this.spr={z:[0,0],r:[0,0],t:[0,0],x:[0,0]};this.t=0;this.dr=0;this.sx=this.sy=0;this.ads=0;this.bob=0;this.reset=()=>{this.team=this.k=''};this.sw=-1;this.pt=V();this.out=0;this.ins=-1;
   const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.translate(64,64);for(let i=0;i<9;i++){q.rotate(.7+i*.03);const l=i%2?62:42,r=q.createLinearGradient(0,0,l,0);r.addColorStop(0,'#fffbe8');r.addColorStop(.4,'#ffc766');r.addColorStop(1,'rgba(255,90,10,0)');q.fillStyle=r;q.beginPath();q.moveTo(0,-9);q.lineTo(l,0);q.lineTo(0,9);q.fill()}const r=q.createRadialGradient(0,0,1,0,0,36);r.addColorStop(0,'#fff');r.addColorStop(.4,'rgba(255,225,150,.9)');r.addColorStop(1,'rgba(255,140,30,0)');q.fillStyle=r;q.fillRect(-64,-64,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   View.fm=new T.MeshBasicMaterial({map:t,color:new T.Color(4,3.2,2.2),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});this.fl=new T.Mesh(new T.PlaneGeometry(1,1),View.fm);this.fl.visible=false;this.gun.add(this.fl)}
- arms(team,snow){const k=team+snow;if(this.team===k)return;this.team=k;for(const q in this.h)this.g.remove(this.h[q]);const m=Soldier.mat(team,snow);for(const q of['vR','vL','vP'])this.h[q]=new T.Mesh(modelGeo(q),m);this.h.sR=new T.Mesh(modelGeo('slv'),m);this.h.sL=new T.Mesh(modelGeo('slv'),m);for(const q in this.h){this.h[q].frustumCulled=false;this.g.add(this.h[q])}}
- set(k,skin){if(this.k===k&&this.skin===skin)return;const nw=this.k!==k;this.k=k;this.skin=skin;this.i=gunGeo(k);['g','mag','bolt'].forEach((q,n)=>{const m=this.p[n];m.visible=!!this.i[q];m.frustumCulled=false;if(this.i[q]){m.geometry=this.i[q];m.material=gunMat(skin)}m.position.set(0,0,0)});if(nw){this.dr=0;this.sw=-1;this.ins=-1}}
+ arms(team,snow){const k=team+snow;if(this.team===k)return;this.team=k;for(const q in this.h)this.g.remove(this.h[q]);const m=Soldier.mat(team,snow,1),l=G.q<2?'l':'';for(const q of['vR','vL','vP','vK'])this.h[q]=new T.Mesh(modelGeo(q+l),m);this.h.vM=new T.Mesh(modelGeo('vK'+l),m);this.h.vM.scale.x=-1;this.h.sR=new T.Mesh(modelGeo('slv'+l),m);this.h.sL=new T.Mesh(modelGeo('slv'+l),m);for(const q in this.h){this.h[q].frustumCulled=false;this.g.add(this.h[q])}}
+ set(k,skin){if(this.k===k&&this.skin===skin)return;const nw=this.k!==k;this.k=k;this.skin=skin;this.i=gunGeo(k);['g','mag','bolt'].forEach((q,n)=>{const m=this.p[n];m.visible=!!this.i[q];m.frustumCulled=false;if(this.i[q]){m.geometry=this.i[q];m.material=gunMat(skin,1)}m.position.set(0,0,0)});if(nw){this.dr=0;this.sw=-1;this.ins=-1}}
  kick(p,a){const s=this.spr;s.z[1]+=1.9*p*(1-.35*a);s.r[1]+=2.7*p*(1-.7*a);s.t[1]+=(Math.random()-.5)*3.6*p*(1-.6*a);s.x[1]+=(Math.random()-.5)*.4*p*(1-.7*a);this.slide=1;this.fT=.045;this.fl.scale.setScalar(.13+.1*p*Math.random()+.05*p);this.fl.rotation.z=Math.random()*6}
  swing(two){this.sw=0;this.sd=!this.sd;this.two=two}
  /* o: {spd, ads, reload, rs, empty, dx, dy, crouch, air, throwT, act} */
  step(dt,o){
   this.t+=dt;const i=this.i;if(!i)return;const S=this.spr,n=Math.max(1,Math.ceil(dt*140)),h=dt/n;for(const k in S){const s=S[k],[a,b]=k==='z'?[300,24]:[260,19];for(let j=0;j<n;j++){s[1]+=(-a*s[0]-b*s[1])*h;s[0]+=s[1]*h}}
   this.dr=Math.min(1,this.dr+dt/(i.pistol?.32:.46));this.ads+=(o.ads-this.ads)*Math.min(1,dt*(i.pistol?17:13));const A=sm(this.ads),mv=cl(o.spd/5.5,0,1);this.bob+=dt*(4+o.spd*1.55)*(mv>.05?1:0);this.sx+=(cl(o.dx*.9,-.06,.06)-this.sx)*Math.min(1,dt*9);this.sy+=(cl(o.dy*.9,-.05,.05)-this.sy)*Math.min(1,dt*9);
-  const P=i.melee?(i.two?[.12,-.2,-.42]:[.15,-.125,-.4]):i.nade?(i.bomb?[.02,-.24,-.46]:[.15,-.16,-.38]):i.pistol?[.1,-.128,-.43]:[.098,-.148,-.262],ro=i.melee?(i.two?[-.75,.25,.35]:[-.95,.35,.25]):i.bomb?[.35,0,0]:i.nade?[-.1,.2,-.15]:[0,.018,0];
+  const P=i.melee?i.vp:i.nade?(i.bomb?[.02,-.24,-.46]:[.15,-.16,-.38]):i.pistol?[.1,-.128,-.43]:[.098,-.148,-.262],ro=i.melee?i.vr:i.bomb?[.35,0,0]:i.nade?[-.1,.2,-.15]:[0,.018,0];
   let x=P[0],y=P[1],z=P[2],rx=ro[0],ry=ro[1],rz=ro[2];if(i.sy){const ez=(i.pistol?-.36:-.215)+(i.sf>100?.105:i.sf>10?.02:0);x=mix(x,0,A);y=mix(y,-i.sy*.001,A);z=mix(z,ez,A);rx=mix(rx,0,A);ry=mix(ry,0,A)}
   const bq=1-A*.88,br=Math.sin(this.t*1.6)*.0022*bq;x+=Math.cos(this.bob)*.0105*mv*bq+this.sx*.32*bq;y+=-Math.abs(Math.sin(this.bob))*.011*mv*bq+br+this.sy*.26*bq-(o.air?.012:0);rz+=Math.cos(this.bob)*.018*mv*bq-this.sx*.8*bq;ry+=this.sx*1.1*bq;rx+=this.sy*1.0*bq+Math.sin(this.t*1.6+.6)*.003*bq;
   z+=S.z[0]*(1-.25*A);rx+=S.r[0]*(1-.55*A);rz+=S.t[0];x+=S.x[0]*(1-.7*A);y+=S.r[0]*.012;const d=1-sm(this.dr);y-=d*.3;rx-=d*.8;rz+=d*.25;ry+=d*.3;
@@ -115,10 +120,10 @@ export class View{
   if(i.pistol&&o.dry&&r<0)sl=1;mag.visible=!!i.mag&&mh>0;bolt.position.set(0,0,sl*(i.slide||30)*.001);
   this.g.position.set(0,0,0);const gu=this.gun;gu.position.set(x,y,z);gu.rotation.set(rx,ry,rz,'YXZ');gu.updateMatrix();
   // eller
-  const H=this.h,q=gu.quaternion;H.vR.position.copy(gu.position);H.vR.quaternion.copy(q);const useP=i.pistol&&!lq&&!lh;H.vP.visible=!!useP;H.vL.visible=!useP&&!(i.nade&&!i.bomb)&&!(i.melee&&!i.two);const L=useP?H.vP:H.vL;let lp=lh||base;if(i.melee&&i.two)lp=V(0,-.13,0);if(i.bomb)lp=V(-.13,.01,.0);L.quaternion.copy(q);if(i.melee&&i.two)L.quaternion.multiply(_q.setFromEuler(_e.set(1.45,0,0)));if(i.vert&&!lq&&!lh){L.quaternion.multiply(_q.setFromEuler(_e.set(1.25,0,0)))}if(i.bomb){L.quaternion.multiply(_q.setFromEuler(_e.set(0,0,-.7)));}
+  const H=this.h,q=gu.quaternion;const kn=!!i.melee,R_=kn?H.vK:H.vR;H.vR.visible=!kn;H.vK.visible=kn;H.vM.visible=kn&&!!i.two;R_.position.copy(gu.position);R_.quaternion.copy(q);const useP=i.pistol&&!lq&&!lh;H.vP.visible=!!useP;H.vL.visible=!useP&&!(i.nade&&!i.bomb)&&!kn;const L=useP?H.vP:kn?H.vM:H.vL;let lp=lh||base;if(kn)lp=V(0,-(i.two||0)*.001,0);if(i.bomb)lp=V(-.13,.01,.0);L.quaternion.copy(q);if(i.vert&&!lq&&!lh){L.quaternion.multiply(_q.setFromEuler(_e.set(1.25,0,0)))}if(i.bomb){L.quaternion.multiply(_q.setFromEuler(_e.set(0,0,-.7)));}
   L.position.copy(useP?V():lp).applyQuaternion(q).add(gu.position);
   if(this.rb>.01){const bp=V(.055,.05,.092+sl*.078).applyQuaternion(q).add(gu.position);H.vR.position.lerp(bp,this.rb)}
   const elbow=(s,hm,wo,e)=>{const w=wo.clone().applyQuaternion(hm.quaternion).add(hm.position),dd=e.sub(w).normalize();s.position.copy(w).addScaledVector(dd,-.012);s.quaternion.setFromUnitVectors(BK,dd);s.visible=hm.visible};
-  elbow(H.sR,H.vR,WR,V(.24+x*.4,-.40,.16));elbow(H.sL,L,useP?V(-.05,-.072,.095):WL,V(-.27,-.42,.06));
+  elbow(H.sR,R_,kn?WK:WR,kn?V(.27+x*.3,-.37+y*.3,.12):V(.24+x*.4,-.40,.16));elbow(H.sL,L,useP?V(-.05,-.072,.095):kn?WKL:WL,kn?V(-.2,-.42,.08):V(-.27,-.42,.06));
   this.fT=(this.fT||0)-dt;this.fl.visible=this.fT>0&&!!i.mz&&!o.sil;if(i.mz)this.fl.position.set(0,i.mz[1]*.001,-(i.mz[0]+25)*.001);G.vfl.intensity=this.fl.visible?2.2:0;G.vfl.position.set(x,y+.08,z-.55)}
  muzzle(o){const m=this.i?.mz;if(!m)return null;o.set(0,m[1]*.001,-m[0]*.001).applyMatrix4(this.gun.matrix);const k=Math.tan(G.cam.fov*Math.PI/360)/Math.tan(G.vcam.fov*Math.PI/360);o.x*=k;o.y*=k;return o.applyMatrix4(G.cam.matrixWorld)}}

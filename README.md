@@ -24,10 +24,10 @@ Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan 5'e 5 bi
 Bilmen gerekenler:
 
 - Oda sahibi oyunu kapatırsa maç biter. Telefonda oda kuran kişi uygulamadan çıkarsa da öyle.
-- Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır. O sunucu kapalıysa oda açılamaz.
+- Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
+- Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Bazı mobil ve kurumsal ağlar doğrudan bağlantıyı engeller.
-- Herkesin aynı sürümü kullanması gerekir.
+- Herkes son sürümü kullanmalı. 1.0.0 aktarma sunucusunu tanımaz.
 
 ## Oyun
 
@@ -48,6 +48,10 @@ Bilmen gerekenler:
 
 Tuşlar Ayarlar'dan değiştirilebilir.
 
+## Telefonda akıcılık
+
+Oyun ilk açılışta kaliteyi kendi seçer. Kare düşerse çözünürlüğü azaltır, cihaz rahatlayınca geri yükseltir. Takılma sürerse Ayarlar'dan **Kalite: Düşük** seç; telefon ısınıyorsa **Kare sınırı: 30** yap.
+
 ## Kaynaktan çalıştırma
 
 ```
@@ -66,6 +70,9 @@ Sonra `http://127.0.0.1:8123` adresini aç. Paketleri üretmek için:
 | `web/js/net.js` | Oda kodu ve bağlantı |
 | `web/js/world.js`, `gfx.js`, `guns.js`, `human.js` | Harita, çizim, silahlar, askerler |
 | `web/js/ui.js`, `main.js`, `show.js`, `audio.js` | Arayüz, döngü, efektler, ses |
+| `relay/worker.js` | Aktarma sunucusu (Cloudflare Worker ve Durable Object) |
 | `windows/`, `android/` | EXE ve APK kabukları |
+
+Oyunu kendi adına dağıtacaksan `relay/worker.js` dosyasını kendi Cloudflare hesabına kur (Durable Object bağlaması `ODA`, sınıf `Oda`) ve `web/js/net.js` içindeki `RELAY` adresini değiştir.
 
 Kullanılan üçüncü taraf bileşenler: [THIRD-PARTY.md](THIRD-PARTY.md)

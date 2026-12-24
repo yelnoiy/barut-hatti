@@ -15,7 +15,7 @@ let trM,trG,trs=[],cas,cl=[],ci=0,nadeM=new Map(),itemM=new Map(),bombM=null,bom
 export function initShow(){V.view=new View();trM=new T.MeshBasicMaterial({color:new T.Color(5,3.4,1.6),transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false,toneMapped:true});trG=new T.CylinderGeometry(.011,.004,1,5,1).rotateX(Math.PI/2);
  for(let i=0;i<26;i++){const m=new T.Mesh(trG,trM);m.visible=false;m.frustumCulled=false;G.scene.add(m);trs.push({m,t:0})}
  cas=new T.InstancedMesh(new T.CylinderGeometry(.0055,.006,.034,7).rotateX(Math.PI/2),new T.MeshStandardMaterial({color:'#d9a441',metalness:.95,roughness:.3}),48);cas.frustumCulled=false;cas.castShadow=false;const z=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<48;i++){cas.setMatrixAt(i,z);cl.push({t:0})}G.scene.add(cas);
- bombL=new T.PointLight(0xff2010,0,5,1.8);G.scene.add(bombL)}
+ bombL=V.bombL=new T.PointLight(0xff2010,0,5,1.8);G.scene.add(bombL)}
 function tracer(a,b,sp=230){const q=trs.reduce((x,y)=>x.t<y.t?x:y);q.a=a.clone();q.d=b.clone().sub(a);q.L=q.d.length();if(q.L<4)return;q.d.normalize();q.s=0;q.v=sp;q.t=q.L/sp+.02;q.m.quaternion.setFromUnitVectors(tA.set(0,0,1),q.d)}
 function shell(p,rx,rz,big){const c=cl[ci],i=ci;ci=(ci+1)%48;Object.assign(c,{i,t:4,x:p.x,y:p.y,z:p.z,vx:rx*(1.7+R())+(R()-.5)*.6,vy:1.7+R(),vz:rz*(1.7+R())+(R()-.5)*.6,a:R()*6,b:R()*6,w:18+R()*14,s:big?1.7:1,n:0})}
 /* ---------- askerler ---------- */
@@ -23,13 +23,14 @@ export function makeSoldiers(lo){for(const s of V.sol)s?.dispose();V.lo=lo;V.sno
 const mk=e=>{const s=new Soldier(e.team,V.lo,V.snow);s.sw_=-1;s.stp=0;s.g.visible=false;G.scene.add(s.g);return s};
 export function clearShow(){for(const s of V.sol)s?.dispose();V.sol=[];for(const m of[nadeM,itemM]){for(const o of m.values())G.scene.remove(o);m.clear()}if(bombM)bombM.visible=false;bombL.intensity=0;G.smoke.L.length=G.fire.L.length=0;G.decals.clear();for(const t of trs){t.t=0;t.m.visible=false}V.shake=0}
 function spawn(d){const e=S.ents[d.e];let s=V.sol[d.e];if(!s)return;if(s.team!==e.team){s.dispose();s=V.sol[d.e]=mk(e)}s.up();s.g.visible=true;s.sw_=-1;s.g.position.set(e.x,e.y,e.z)}
-const mesh=(k,skin='fabrika')=>{const m=new T.Mesh(gunWhole(k),gunMat(skin));m.castShadow=true;return m};
-export function showStep(dt){
+const mesh=(k,skin='fabrika')=>{const m=new T.Mesh(gunWhole(k),gunMat(skin));m.castShadow=G.q>0;return m};
+const FWD={x:0,z:-1,c:.3},fv=new T.Vector3();
+export function showStep(dt){G.cam.getWorldDirection(fv);const fl=Math.hypot(fv.x,fv.z)||1;FWD.x=fv.x/fl;FWD.z=fv.z/fl;FWD.c=Math.cos(Math.min(1.5,Math.atan(Math.tan(G.cam.fov*Math.PI/360)*G.cam.aspect)+.25));
  S.ents.forEach((e,i)=>{const s=V.sol[i];if(!s||!s.g.visible)return;if(!e.alive&&s.rag){s.pose(null,dt);return}if(!e.alive)return;const me=e===V.hide,k=held(e);
   if(S.role===2&&e!==S.me){if(e.rl>0)e.rl-=dt;const h=V.rs?.[i];}
   s.g.position.set(e.x,e.y,e.z);s.g.rotation.y=e.yaw;s.mesh.visible=s.gun.visible=!me;const c=Math.cos(e.yaw),q=Math.sin(e.yaw);s.wvx=e.vx;s.wvz=e.vz;
   if(s.sw_>=0){s.sw_+=dt/.5;if(s.sw_>=1)s.sw_=-1}s.weapon(k,e.skin||'fabrika');const w=W[k];
-  if(!me||S.role)s.pose({vx:e.vx*c-e.vz*q,vz:-e.vx*q-e.vz*c,crouch:e.crouch,pitch:e.pitch,lean:e.ln,air:e.air,reload:e.rl>0&&w&&w.mag?(w.pel?.4:1-e.rl/(e.rlT||w.rl)):-1,swing:s.sw_,act:e.pl>0||e.def>0?1:0},dt);
+  const cx=e.x-G.cam.position.x,cz=e.z-G.cam.position.z,ds=Math.hypot(cx,cz);s.lod(ds);s.skip=!me&&V.lo&&ds>3&&cx*FWD.x+cz*FWD.z<ds*FWD.c;if((!me||S.role)&&!s.skip)s.pose({vx:e.vx*c-e.vz*q,vz:-e.vx*q-e.vz*c,crouch:e.crouch,pitch:e.pitch,lean:e.ln,air:e.air,reload:e.rl>0&&w&&w.mag?(w.pel?.4:1-e.rl/(e.rlT||w.rl)):-1,swing:s.sw_,act:e.pl>0||e.def>0?1:0},dt);
   // adım sesi
   if(e.spd>2.9&&!e.air&&e.crouch<.4){s.stp+=e.spd*dt;if(s.stp>2.05){s.stp=0;const p=[e.x,e.y+.1,e.z];play(V.snow?'stepS':'step',me?.16:.62,me?null:p,{far:26,ref:2.2,r:.9+R()*.2,occ:!me&&far(...p)<26&&occ(p)})}}});
  for(const q of trs){if(q.t<=0){q.m.visible=false;continue}q.t-=dt;q.s+=q.v*dt;const l=Math.min(7,q.L*.6),h=Math.min(q.L,q.s+l*.5),b=Math.max(0,h-l);if(h-b<.05||b>=q.L-.1){q.t=0;q.m.visible=false;continue}q.m.visible=true;q.m.scale.set(1,1,h-b);q.m.position.copy(q.a).addScaledVector(q.d,(h+b)/2)}
@@ -55,7 +56,7 @@ export function explode(x,y,z,big){const s=big?2.6:1,D=DUST[MID];flashAt(x,y+.8,
  for(let i=0;i<(big?48:20);i++){const a=R()*6.28,q=R()*4*s;G.smoke.add({x:x+(R()-.5)*s,y:y+.3+R()*s,z:z+(R()-.5)*s,vx:Math.cos(a)*q,vy:1+R()*3.2*s,vz:Math.sin(a)*q,t:1.6+R()*2.2*s,s0:.5*s,s1:(1.6+R()*1.3)*s,a:.6,c:i%3?[.12,.11,.1]:D.map(v=>v*.7),d:2.2,f:i%3,r:R()*6,w:R()-.5})}
  for(let i=0;i<22;i++)G.smoke.add({x,y:y+.2,z,vx:(R()-.5)*13,vy:3+R()*7,vz:(R()-.5)*13,t:.8+R()*.8,s0:.035,s1:.035,a:1,hold:.2,c:[.1,.09,.08],g:11,f:3,fl:y});
  G.decals.add(x,hW(x,z),z,0,1,0,big?7:2.6,0);const d=far(x,y,z);V.shake=Math.max(V.shake,(big?1.6:.9)*Math.max(0,1-d/(big?70:22)));play('boom',big?1.5:1.1,d<2?null:[x,y,z],{far:200,ref:big?16:9,rev:.5,occ:d<200&&occ([x,y+.4,z])})}
-function cloud(x,y,z){const n=G.q>1?64:34;for(let i=0;i<n;i++){const a=R()*6.28,r=Math.sqrt(R())*2.7,h=R()*2.4*(1-r/4.5),t=14+R()*2.6,b=.66+R()*.16;G.smoke.add({x:x+Math.cos(a)*r*.12,y:y+.15,z:z+Math.sin(a)*r*.12,vx:Math.cos(a)*r*2.1,vy:h*2.1,vz:Math.sin(a)*r*2.1,d:2.2,t,s0:.35,s1:n>40?1.7:2.1,a:n>40?.62:.8,in:.02,hold:3,c:[b,b,b*1.01],f:i%3,r:R()*6,w:(R()-.5)*3})}}
+function cloud(x,y,z){const n=G.q>1?64:G.q?34:20;for(let i=0;i<n;i++){const a=R()*6.28,r=Math.sqrt(R())*2.7,h=R()*2.4*(1-r/4.5),t=14+R()*2.6,b=.66+R()*.16;G.smoke.add({x:x+Math.cos(a)*r*.12,y:y+.15,z:z+Math.sin(a)*r*.12,vx:Math.cos(a)*r*2.1,vy:h*2.1,vz:Math.sin(a)*r*2.1,d:2.2,t,s0:.35,s1:n>40?1.7:n>30?2.1:2.6,a:n>40?.62:n>30?.8:.92,in:.02,hold:3,c:[b,b,b*1.01],f:i%3,r:R()*6,w:(R()-.5)*3})}}
 export function drop(i){return V.sol[i]}
 /* olaylar */
 export function showEvent(d){const e=S.ents[d.e];switch(d.t){

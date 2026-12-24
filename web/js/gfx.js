@@ -8,8 +8,13 @@ import {UnrealBloomPass} from '../vendor/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from '../vendor/jsm/postprocessing/OutputPass.js';
 
 export const G={ren:null,scene:new T.Scene(),vscene:new T.Scene(),cam:new T.PerspectiveCamera(74,1,.06,420),vcam:new T.PerspectiveCamera(54,1,.01,8),q:2,tex:{},comp:null,time:0,sunDir:new T.Vector3(0,1,0)};
-const Q=[{pr:.7,sh:1024,tex:512,comp:0,sky:512},{pr:1,sh:2048,tex:512,comp:0,sky:512},{pr:1,sh:3072,tex:1024,comp:1,ao:0,sky:1024},{pr:1.25,sh:4096,tex:1024,comp:1,ao:1,sky:1024}];
+const Q=[{pr:.9,sh:2048,tex:512,comp:0,sky:512},{pr:1,sh:2048,tex:512,comp:0,sky:512},{pr:1,sh:3072,tex:1024,comp:1,ao:0,sky:1024},{pr:1.25,sh:4096,tex:1024,comp:1,ao:1,sky:1024}];
 export const quality=()=>Q[G.q];
+const LT=()=>G.q<1;
+/* düşük kalitenin gölge süzgeci: 17 örnek yerine 4 */
+T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(/#else\s*shadow = texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \);/,`#else
+ vec2 sf=fract(shadowCoord.xy*shadowMapSize-.5),st=1./shadowMapSize,sb=(floor(shadowCoord.xy*shadowMapSize-.5)+.5)*st;
+ shadow=mix(mix(texture2DCompare(shadowMap,sb,shadowCoord.z),texture2DCompare(shadowMap,sb+vec2(st.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,sb+vec2(0.,st.y),shadowCoord.z),texture2DCompare(shadowMap,sb+st,shadowCoord.z),sf.x),sf.y);`);
 
 /* ---------- gürültü dokusu ---------- */
 function noiseTex(){
@@ -83,38 +88,42 @@ export function surface(name){
  if(G.tex[name])return G.tex[name];
  const[id,size,dep]=SF[name],px=quality().tex,ren=G.ren,sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),q=fsq();sc.add(q);
  const mat=new T.ShaderMaterial({defines:{M:id,DEPTH:dep.toFixed(5)},uniforms:{uOut:{value:0},uPx:{value:1/px}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:SURF.replace('float(DEPTH)','DEPTH'),depthTest:false,depthWrite:false,toneMapped:false});q.material=mat;
- const out=[0,1,2].map(i=>{const rt=new T.WebGLRenderTarget(px,px,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:G.q>1?8:4,depthBuffer:false,colorSpace:i?T.NoColorSpace:T.SRGBColorSpace});
+ const out=[0,1,2].map(i=>{const rt=new T.WebGLRenderTarget(px,px,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:G.q>1?8:G.q?4:2,depthBuffer:false,colorSpace:i?T.NoColorSpace:T.SRGBColorSpace});
   mat.uniforms.uOut.value=i;const o=ren.getRenderTarget();ren.setRenderTarget(rt);ren.render(sc,cam);ren.setRenderTarget(o);return rt.texture});
  mat.dispose();return G.tex[name]={map:out[0],nrm:out[1],orm:out[2],size}}
 
 /* ---------- dünya malzemesi ---------- */
 const wmats={};
 export function worldMat(name,o={}){
- const key=name+JSON.stringify(o);if(wmats[key])return wmats[key];
- const t=surface(name),m=new T.MeshStandardMaterial({map:t.map,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,vertexColors:true,metalness:1,roughness:1,shadowSide:T.DoubleSide,side:o.side??T.FrontSide,envMapIntensity:o.env??1});
- m.normalScale.setScalar(o.ns??1);
+ const lt=LT(),key=name+JSON.stringify(o)+lt;if(wmats[key])return wmats[key];
+ const t=surface(name),m=lt?new T.MeshLambertMaterial({map:t.map,vertexColors:true,shadowSide:T.DoubleSide,side:o.side??T.FrontSide}):new T.MeshStandardMaterial({map:t.map,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,vertexColors:true,metalness:1,roughness:1,shadowSide:T.DoubleSide,side:o.side??T.FrontSide,envMapIntensity:o.env??1});
+ if(!lt)m.normalScale.setScalar(o.ns??1);
  m.onBeforeCompile=s=>{s.uniforms.uNz={value:G.noise};s.uniforms.uDirt={value:o.dirt??.0};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform sampler2D uNz;uniform float uDirt;')
    .replace('#include <map_fragment>',`#include <map_fragment>
-    vec2 mq=vWp.xz+vWp.yy*vec2(.7,.4);float m1=texture2D(uNz,mq*.021).r,m2=texture2D(uNz,mq*.083+.3).g;
-    diffuseColor.rgb*=.62+.5*m1+.28*m2;
+    ${lt?'float m2=texture2D(uNz,(vWp.xz+vWp.yy*vec2(.7,.4))*.05).g,m1=m2;diffuseColor.rgb*=.62+.78*m2;':`vec2 mq=vWp.xz+vWp.yy*vec2(.7,.4);float m1=texture2D(uNz,mq*.021).r,m2=texture2D(uNz,mq*.083+.3).g;
+    diffuseColor.rgb*=.62+.5*m1+.28*m2;`}
     if(uDirt>0.){float g=smoothstep(1.6,.0,vWp.y+(m2-.5)*1.8);float st=texture2D(uNz,vec2((vWp.x+vWp.z)*.21,vWp.y*.018)).b;diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.50,.42),g*uDirt);diffuseColor.rgb*=mix(1.,.72,smoothstep(.5,.72,st)*uDirt);}`)
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef USE_COLOR_ALPHA\nreflectedLight.indirectDiffuse*=vColor.a;reflectedLight.indirectSpecular*=vColor.a*vColor.a;\n#endif')};
- m.customProgramCacheKey=()=>'w'+(o.dirt?1:0);m.name=name;return wmats[key]=m}
+ m.customProgramCacheKey=()=>'w'+(o.dirt?1:0)+lt;m.name=name;return wmats[key]=m}
 export const setMatDispose=()=>{for(const k in wmats){wmats[k].dispose();delete wmats[k]}for(const k in G.tex){const t=G.tex[k];t.map.dispose();t.nrm.dispose();t.orm.dispose();delete G.tex[k]}};
 
 /* ---------- asker ve silah malzemesi: renk ve ayrıntı köşe kimliğinden ---------- */
 const DET=`
 varying vec3 vBp;varying vec3 vBn;varying vec2 vMt;uniform sampler2D uNz;
+#ifdef LITE
+vec4 tri(vec3 p,vec3 n,float s){return texture2D(uNz,(abs(n.y)>.6?p.xz:p.zy+p.xx*.6)*s);}
+#else
 vec4 tri(vec3 p,vec3 n,float s){n=pow(abs(n),vec3(4.));n/=n.x+n.y+n.z;return texture2D(uNz,p.zy*s)*n.x+texture2D(uNz,p.xz*s)*n.y+texture2D(uNz,p.xy*s)*n.z;}
+#endif
 float dH=0.,dR=.8,dM=0.;`;
 const BUMP=`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(dH),hy=dFdy(dH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr);}`;
-const patch=(m,uni,frag,key)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:{value:G.noise}},uni);
+const patch=(m,uni,frag,key)=>{const lt=LT();if(lt)m.defines={...m.defines,LITE:1};key+=lt+m.type;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:{value:G.noise}},uni);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 mat;varying vec3 vBp;varying vec3 vBn;varying vec2 vMt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;vBn=normal;vMt=mat;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+DET+frag.head).replace('#include <color_fragment>','#include <color_fragment>\n'+frag.color)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=dR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=dM;')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+BUMP).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);')};
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lt?'':BUMP)).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);')};
  m.customProgramCacheKey=()=>key;return m};
 const V=c=>new T.Color(c);
 /* takım renkleri: deri, üst, pantolon, yelek, bot, eldiven, sert parça, cam, donanım, örtü, puşi, ikinci puşi */
@@ -122,8 +131,9 @@ export const PAL={
  CT:{skin:'#b98363',c:['#b98363','#5b6350','#525a48','#4b4a3a','#2b241d','#25272a','#4d5142','#0c0f14','#1b1c1e','#20242a','#6f7a5a','#333a2c'],k1:['#3b4433','#77775a','#2a2f25'],camo:1},
  T:{skin:'#a8714e',c:['#a8714e','#8a7350','#4a443b','#5a4a33','#4a3524','#2b2621','#4a4336','#0b0b0d','#241d17','#2c2925','#b5a88c','#54241c'],k1:['#5e4c33','#a58f68','#3a3125'],camo:.55}};
 export const SNOWP={CT:{...PAL.CT,c:['#b98363','#a9b0b4','#8f979b','#565d60','#23211f','#26292c','#8d9598','#0c0f14','#1b1c1e','#3a4148','#9aa','#556'],k1:['#7e888d','#c8ced1','#5e676c'],camo:1},T:PAL.T};
-export function soldierMat(p){
- const m=new T.MeshStandardMaterial({color:0xffffff}),pal={value:p.c.map(V)},k={value:p.k1.map(V)},cm={value:p.camo},fl={value:0};
+const Mt=(o,v)=>LT()&&!v?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial(o);
+export function soldierMat(p,v){
+ const m=Mt({color:0xffffff},v),pal={value:p.c.map(V)},k={value:p.k1.map(V)},cm={value:p.camo},fl={value:0};
  patch(m,{uP:pal,uK:k,uCm:cm},{head:'uniform vec3 uP[12];uniform vec3 uK[3];uniform float uCm;float fAO=1.;',color:`
   fAO=vMt.y/255.;int id=int(vMt.x+.5);vec4 n1=tri(vBp,vBn,1.7),n2=tri(vBp+3.1,vBn,3.9),n3=tri(vBp,vBn,14.);vec3 c=uP[0];float fine=n3.b;
   float up=fract(vBp.y*22.);
@@ -143,9 +153,9 @@ export function soldierMat(p){
 export const SKINS=[
  {id:'fabrika',n:'Fabrika',lv:1},{id:'col',n:'Çöl',lv:2,m:1,c:['#b89a6a','#8a6d44','#d8c29a']},{id:'orman',n:'Orman',lv:3,m:1,c:['#4a5a34','#2c3a22','#7a7a4c']},{id:'kar',n:'Kar',lv:4,m:1,c:['#d6dce0','#8f9aa3','#f4f6f8']},{id:'sehir',n:'Şehir',lv:6,m:2,c:['#6b7178','#33383e','#a9b0b6']},
  {id:'kizil',n:'Kızıl kaplan',lv:8,m:3,c:['#b3231a','#1a0d0c','#d8452a']},{id:'mavi',n:'Çelik mavisi',lv:10,m:4,c:['#1b3f74','#58789c','#0f2038']},{id:'altin',n:'Altın',lv:14,m:5,c:['#d9a23a','#f0cf7a','#a87420']},{id:'karbon',n:'Karbon',lv:18,m:6,c:['#1a1c1f','#34383d','#0c0d0e']},{id:'cini',n:'Çini',lv:22,m:7,c:['#e9ecec','#12509c','#1a9aa0']}];
-const gm={};
-export function gunMat(skin='fabrika'){
- if(gm[skin])return gm[skin];const s=SKINS.find(q=>q.id===skin)||SKINS[0],m=new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide});
+let gm={};export const gunReset=()=>{for(const k in gm)gm[k].dispose();gm={}};
+export function gunMat(skin='fabrika',v){
+ const gk=skin+(v?'|v':'');if(gm[gk])return gm[gk];const s=SKINS.find(q=>q.id===skin)||SKINS[0],m=Mt({color:0xffffff,side:v||!LT()?T.DoubleSide:T.FrontSide},v);
  patch(m,{uS:{value:(s.c||['#222','#222','#222']).map(V)},uM:{value:s.m||0}},{head:'uniform vec3 uS[3];uniform int uM;float fAO=1.;',color:`
   fAO=vMt.y/255.;int id=int(vMt.x+.5);vec4 n1=tri(vBp,vBn,5.),n3=tri(vBp,vBn,26.),n4=tri(vBp,vBn,70.);vec3 c=vec3(.02);vec3 em=vec3(0.);
   float ed=clamp(length(fwidth(normalize(vNormal)))*1.1,0.,1.);
@@ -157,6 +167,8 @@ export function gunMat(skin='fabrika'){
   else if(id==6){c=vec3(.62,.40,.14);dM=1.;dR=.28;}
   else if(id==7){c=vec3(.015);dR=.88;dH=step(.5,fract(vBp.y*140.))*.0002;}
   else if(id==8){c=vec3(.45,.02,.015);dR=.5;}
+  else if(id==10){float br=texture2D(uNz,vec2(vBp.z*30.,vBp.y*2.)).b;c=vec3(.40,.395,.385)*(.72+.5*br);dM=.35;dR=.32+.2*br;}
+  else if(id==11){c=vec3(.86,.85,.83)*(.85+.25*n3.r);dM=.4;dR=.2+.1*n4.b;}
   else {c=vec3(1.,.08,.04);em=c*6.;}
   if(uM>0&&(id==4||id==1&&uM!=5&&uM!=4||id==2)){float a=n1.r+(n3.g-.5)*.12;vec3 k=uS[0];
    if(uM==1){k=mix(k,uS[1],smoothstep(.49,.505,a));k=mix(k,uS[2],smoothstep(.56,.575,n1.g));dM=.05;dR=.66;}
@@ -170,7 +182,7 @@ export function gunMat(skin='fabrika'){
   if(id<=4){c=mix(c,vec3(.36,.35,.34),ed*.35*smoothstep(.4,.7,n3.r));dR=mix(dR,.35,ed*.3);}
   c*=mix(.6,1.,fAO);diffuseColor.rgb=c;totalEmissiveRadiance+=em;`},'gun');
  const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 totalEmissiveRadiance=emissive;vec4 diffuseColor=vec4(diffuse,opacity);')};
- return gm[skin]=m}
+ return gm[gk]=m}
 
 /* ---------- gökyüzü: bir kez küp dokuya pişirilir, aydınlatma da ondan gelir ---------- */
 export const SKY={
@@ -201,6 +213,7 @@ export function setSky(id,sunPos){
  const tm=G.ren.toneMapping;G.ren.toneMapping=T.NoToneMapping;new T.CubeCamera(.1,50,skyRT).update(G.ren,sc);
  const pm=new T.PMREMGenerator(G.ren);envRT=pm.fromCubemap(skyRT.texture);pm.dispose();G.ren.toneMapping=tm;mat.dispose();
  for(const S of[G.scene,G.vscene]){S.environment=envRT.texture;S.environmentIntensity=s.env}
+ if(LT())G.scene.environment=null;G.hemi.color.set(s.zen).lerp(V(s.hor),.55);G.hemi.groundColor.set(s.gnd).multiplyScalar(.55);G.hemi.intensity=Math.max(2.6,s.env*4.8);
  G.scene.background=skyRT.texture;G.scene.fog=new T.Fog(V(s.fog),s.fd[0],s.fd[1]);
  G.sun.color.set(s.sunC);G.sun.intensity=s.sunI;G.vsun.color.set(s.sunC);G.vI=s.sunI;G.ren.toneMappingExposure=s.exp;
  G.sun.target.position.set(51,0,51);G.sun.position.set(51,0,51).addScaledVector(d,120);G.sun.target.updateMatrixWorld();
@@ -236,14 +249,14 @@ class Decals{constructor(n){this.n=n;this.i=0;const g=new T.PlaneGeometry(1,1);t
 /* ---------- kurulum ve kare ---------- */
 class ViewPass extends Pass{constructor(){super();this.needsSwap=false}render(r,w,rd){r.setRenderTarget(rd);const a=r.autoClear;r.autoClear=false;r.clearDepth();r.render(G.vscene,G.vcam);r.autoClear=a}}
 export function initGfx(canvas,q){
- G.q=q;const ren=G.ren=new T.WebGLRenderer({canvas,antialias:q<2&&q>0,powerPreference:'high-performance',stencil:false});ren.shadowMap.enabled=true;ren.shadowMap.type=q>1?T.PCFSoftShadowMap:T.PCFShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.autoClear=false;ren.info.autoReset=false;
+ G.q=q;const ren=G.ren=new T.WebGLRenderer({canvas,antialias:q<2&&q>0,powerPreference:'high-performance',stencil:false});ren.shadowMap.enabled=true;ren.toneMapping=T.ACESFilmicToneMapping;ren.autoClear=false;ren.info.autoReset=false;
  G.noise=noiseTex();G.puff=puffTex();G.cam.rotation.order='YXZ';G.scene.add(G.cam);
  G.sun=new T.DirectionalLight(0xffffff,4);G.sun.castShadow=true;G.sun.shadow.mapSize.setScalar(quality().sh);G.sun.shadow.bias=-.00025;G.sun.shadow.normalBias=.045;G.sun.shadow.radius=q>1?1.6:1;G.scene.add(G.sun,G.sun.target);
  G.vsun=new T.DirectionalLight(0xffffff,3);G.vscene.add(G.vsun,G.vsun.target);G.vfl=new T.PointLight(0xffb060,0,3,1.6);G.vscene.add(G.vfl);
- G.flash=[0,1,2].map(()=>{const l=new T.PointLight(0xffa850,0,14,1.8);G.scene.add(l);return l});G.fi=0;
+ G.hemi=new T.HemisphereLight(0xffffff,0x888888,0);G.scene.add(G.hemi);G.flash=[0,1,2].map(()=>{const l=new T.PointLight(0xffa850,0,14,1.8);G.scene.add(l);return l});G.fi=0;
  G.smoke=new Parts(q>1?900:420,false);G.fire=new Parts(q>1?500:240,true);G.scene.add(G.smoke.m,G.fire.m);G.decals=new Decals(q>1?260:120);G.scene.add(G.decals.m);
  setupQ();addEventListener('resize',size)}
-function setupQ(){const ren=G.ren;G.comp?.dispose();G.comp=null;const c=quality();
+function setupQ(){const ren=G.ren,lt=LT();ren.shadowMap.type=G.q>1?T.PCFSoftShadowMap:lt?T.BasicShadowMap:T.PCFShadowMap;G.hemi.visible=lt;G.flash.forEach((l,i)=>{l.visible=!lt||!i});G.fi=0;G.comp?.dispose();G.comp=null;const c=quality();
  if(c.comp){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});const p=G.comp=new EffectComposer(ren,rt);p.addPass(new RenderPass(G.scene,G.cam));
   if(c.ao){const a=G.ao=new GTAOPass(G.scene,G.cam,4,4);a.updateGtaoMaterial({radius:.38,distanceExponent:1.6,thickness:1,scale:1.15,samples:12});a.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});a.blendIntensity=.8;a.overrideVisibility=function(){const c=this._visibilityCache;this.scene.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.material?.transparent)o.visible=false})};p.addPass(a)}else G.ao=null;
   p.addPass(new ViewPass());G.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.05);p.addPass(G.bloom);p.addPass(new OutputPass())}
@@ -251,14 +264,14 @@ function setupQ(){const ren=G.ren;G.comp?.dispose();G.comp=null;const c=quality(
 export function setQuality(q){if(q===G.q)return;const tx=Q[q].tex!==quality().tex;G.q=q;G.sun.shadow.mapSize.setScalar(quality().sh);G.sun.shadow.map?.dispose();G.sun.shadow.map=null;setupQ();return tx}
 G.scale=1;
 export function size(){const w=innerWidth||1,h=innerHeight||1,pr=Math.min(devicePixelRatio||1,quality().pr*(G.q<2?1.25:1))*G.scale;G.ren.setPixelRatio(pr);G.ren.setSize(w,h,false);G.comp?.setPixelRatio(pr);G.comp?.setSize(w,h);G.cam.aspect=G.vcam.aspect=w/h;G.cam.updateProjectionMatrix();G.vcam.updateProjectionMatrix()}
-let shN=0;
+let shN=0;export const shadowOnce=()=>{G.ren.shadowMap.needsUpdate=true};
 export function render(dt,showView){
  G.time+=dt;const s=G.scene.fog;if(s)for(const p of[G.smoke]){p.m.material.uniforms.fc.value.copy(s.color);p.m.material.uniforms.fr.value.set(s.near,s.far)}
  G.smoke.step(dt,G.cam);G.fire.step(dt,G.cam);for(const l of G.flash)l.intensity*=Math.exp(-dt*22);
- G.ren.shadowMap.autoUpdate=G.q>1||(++shN%2===0);G.vscene.visible=showView;G.ren.info.reset();
+ G.ren.shadowMap.autoUpdate=G.q>1||G.q>0&&(++shN%2===0);G.vscene.visible=showView;G.ren.info.reset();
  // el modelinin ışığı kamerayla birlikte döner
  G.vsun.position.copy(G.sunDir).applyQuaternion(G.cam.quaternion.clone().invert()).multiplyScalar(3);G.vsun.intensity+=((G.vlit??1)*G.vI-G.vsun.intensity)*Math.min(1,dt*8);
  G.vscene.environmentRotation.setFromQuaternion(G.cam.quaternion.clone().invert());
  if(G.comp)G.comp.render(dt);else{G.ren.setRenderTarget(null);G.ren.clear();G.ren.render(G.scene,G.cam);G.ren.clearDepth();if(showView)G.ren.render(G.vscene,G.vcam)}}
-export function flashAt(x,y,z,i=30,d=14){const l=G.flash[G.fi=(G.fi+1)%3];l.position.set(x,y,z);l.intensity=i;l.distance=d}
+export function flashAt(x,y,z,i=30,d=14){const l=G.flash[G.fi=G.q<1?0:(G.fi+1)%3];l.position.set(x,y,z);l.intensity=i;l.distance=d}
 export {T};

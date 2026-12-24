@@ -74,6 +74,12 @@ function handP(){const F=[];for(let i=0;i<4;i++){const y=-.026-i*.0195;F.push(fi
  F.push(chain([[-.026,-.012,.05],[-.04,.004,.026],[-.041,.012,-.006],[-.036,.013,-.032]],[.0155,.0135,.0115,.0095],.008));
  const palm=uni(.016,box([-.034,-.05,.032],[.013,.04,.03],.012,.1),ell([-.022,-.055,.052],[.022,.042,.018]),cone([-.028,-.05,.05],[-.05,-.075,.1],.026,.029));
  return uni(.006,uni(.0045,...F),palm)}
+/* bıçak tutan yumruk: sap Y ekseninde, ağız yukarı; bilek arkadan ve alttan gelir. Sol el bunun aynadaki görüntüsüdür */
+function handK(){const F=[];for(let i=0;i<4;i++){const y=-.0145-i*.0198,s=[1,1.03,1,.93][i];F.push(finger([[.016,y-.004,.033],[.0305*s,y,.009],[.0255*s,y+.001,-.0195],[.004,y,-.0275*s],[-.0165*s,y-.001,-.0185],[-.0218*s,y-.002,.004],[-.0125,y-.003,.0165]],.0098))}
+ F.push(chain([[.008,-.026,.044],[-.0135,-.004,.034],[-.0245,.0045,.010],[-.0225,.0035,-.0145]],[.0158,.0132,.0112,.0094],.008));
+ const palm=uni(.016,box([.0215,-.045,.026],[.0115,.041,.021],.0105,.1),ell([.005,-.05,.034],[.021,.042,.016]),cone([.013,-.055,.037],[.018,-.092,.088],.0265,.028));
+ const kn=uni(.004,...[0,1,2,3].map(i=>ell([.0315,-.0145-i*.0198,.007],[.0085,.0092,.0115])));
+ return uni(.006,uni(.0042,...F),palm,kn)}
 const sleeve=()=>off(uni(.02,cone([0,0,0],[0,0,.3],.036,.056),cone([0,0,-.004],[0,0,.016],.0385,.0385)),p=>.0036*sin(p[2]*120+sin(p[0]*50+p[1]*44)*2)*cl(p[2]*14,0,1)+.0016*sin(p[2]*260+p[0]*60)*cl(p[2]*14,0,1));
 const watch=()=>uni(.003,isect(sub(cone([0,0,-.04],[0,0,.06],.0475,.0475),cone([0,0,-.05],[0,0,.07],.041,.041)),box([0,0,.022],[.1,.1,.009],.003)),box([0,.046,.022],[.017,.007,.019],.004));
 
@@ -121,7 +127,7 @@ const body=t=>{const A=[0,1,2,4,5,6,7],L=[
  return L};
 const vm=(f,h)=>[{...hand(f,14,h)}];
 const slv=()=>[{f:sleeve(),m:M.top,b:[15],h:.0068,...O([-.08,-.08,-.055],[.08,.08,.37])},{f:watch(),m:M.gear,b:[15],h:.0042,...O([-.06,-.06,0],[.06,.07,.05])}];
-const JOB={ct:[body('CT'),1.22],t:[body('T'),1.22],ctLo:[body('CT'),2.1],tLo:[body('T'),2.1],vR:[vm(handR(),.0036),1],vL:[vm(handL(),.0036),1],vP:[vm(handP(),.0036),1],slv:[slv(),1]};
+const JOB={ct:[body('CT'),1.22],t:[body('T'),1.22],ctLo:[body('CT'),2.1],tLo:[body('T'),2.1],ctXs:[body('CT'),3.9],tXs:[body('T'),3.9],vR:[vm(handR(),.0036),1],vL:[vm(handL(),.0036),1],vP:[vm(handP(),.0036),1],vK:[vm(handK(),.0034),1],slv:[slv(),1],vRl:[vm(handR(),.0036),1.8],vLl:[vm(handL(),.0036),1.8],vPl:[vm(handP(),.0036),1.8],vKl:[vm(handK(),.0034),1.8],slvl:[slv(),1.8]};
 const head={bones:BONES,models:{}},bufs=[];let at=0;const put=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),o=at;bufs.push(b);at+=b.length;const pad=(4-at%4)%4;if(pad){bufs.push(Buffer.alloc(pad));at+=pad}return o};
 for(const k in JOB){const g=build(...JOB[k]),n=g.P.length/3;head.models[k]={n,i:g.I.length,P:put(Float32Array.from(g.P)),N:put(Int8Array.from(g.N.map((v,i)=>v*127).flatMap((v,i)=>i%3===2?[v,0]:[v]))),C:put(Uint8Array.from(g.C)),SI:put(Uint8Array.from(g.SI)),SW:put(Uint8Array.from(g.SW)),I:put(n>65535?Uint32Array.from(g.I):Uint16Array.from(g.I)),w:n>65535?4:2};console.log(k,n,'köşe',g.I.length/3,'üçgen')}
 fs.writeFileSync('web/models.bin',Buffer.concat(bufs));fs.writeFileSync('web/js/models.js','export default '+JSON.stringify(head)+';\n');console.log((at/1e6).toFixed(2)+' MB');

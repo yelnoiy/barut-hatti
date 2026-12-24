@@ -40,4 +40,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## PeerJS sunucusu
 
-Oyun PeerJS kitaplığını içermez; yalnızca projenin herkese açık eşleşme sunucusunu (`0.peerjs.com`) ve aktarma sunucularını kullanır.
+Oyun PeerJS kitaplığını içermez; yalnızca projenin herkese açık eşleşme sunucusunu (`0.peerjs.com`) kullanır.
