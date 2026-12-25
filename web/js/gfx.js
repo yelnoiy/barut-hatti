@@ -4,11 +4,12 @@ import {EffectComposer} from '../vendor/jsm/postprocessing/EffectComposer.js';
 import {Pass} from '../vendor/jsm/postprocessing/Pass.js';
 import {RenderPass} from '../vendor/jsm/postprocessing/RenderPass.js';
 import {GTAOPass} from '../vendor/jsm/postprocessing/GTAOPass.js';
-import {IsinPass} from './isin.js';
+import {IsinPass,FxaaPass,LAMBA} from './isin.js';
+import {coz,OLC} from './gayar.js';
 import {UnrealBloomPass} from '../vendor/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from '../vendor/jsm/postprocessing/OutputPass.js';
 
-export const G={ren:null,scene:new T.Scene(),vscene:new T.Scene(),cam:new T.PerspectiveCamera(74,1,.06,420),vcam:new T.PerspectiveCamera(54,1,.01,8),q:2,tex:{},comp:null,time:0,sunDir:new T.Vector3(0,1,0)};
+export const G={ren:null,scene:new T.Scene(),vscene:new T.Scene(),cam:new T.PerspectiveCamera(74,1,.06,420),vcam:new T.PerspectiveCamera(54,1,.01,8),q:2,gx:coz(2),tex:{},comp:null,time:0,sunDir:new T.Vector3(0,1,0)};
 const Q=[{pr:.9,sh:2048,tex:512,comp:0,sky:512},{pr:1,sh:2048,tex:512,comp:0,sky:512},{pr:1,sh:3072,tex:1024,comp:1,ao:0,sky:1024},{pr:1.25,sh:4096,tex:1024,comp:1,ao:1,sky:1024}];
 export const quality=()=>Q[G.q];
 const LT=()=>G.q<1;
@@ -16,6 +17,15 @@ const LT=()=>G.q<1;
 T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(/#else\s*shadow = texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \);/,`#else
  vec2 sf=fract(shadowCoord.xy*shadowMapSize-.5),st=1./shadowMapSize,sb=(floor(shadowCoord.xy*shadowMapSize-.5)+.5)*st;
  shadow=mix(mix(texture2DCompare(shadowMap,sb,shadowCoord.z),texture2DCompare(shadowMap,sb+vec2(st.x,0.),shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,sb+vec2(0.,st.y),shadowCoord.z),texture2DCompare(shadowMap,sb+st,shadowCoord.z),sf.x),sf.y);`);
+/* Ultra gölge: gölgeyi düşüren uzaklaştıkça kenar yumuşar. shadowRadius 8'den büyükse açık, üstü yarıçap katsayısı */
+T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace('float getShadow(',`float yumusak(sampler2D m,vec2 sz,vec3 c,float K){
+  float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.2832,R=K*.13,b=0.,n=0.;
+  for(int i=0;i<10;i++){float f=float(i)*2.39996+a,r=sqrt((float(i)+.5)/10.)*R;float z=unpackRGBAToDepth(textureLod(m,c.xy+vec2(cos(f),sin(f))*r,0.));if(z<c.z-r*.8-.0004){b+=z;n+=1.;}}
+  if(n<.5)return 1.;float w=clamp((c.z-b/n)*K,1.1/sz.x,R),s=0.;
+  for(int i=0;i<18;i++){float f=float(i)*2.39996+a,r=sqrt((float(i)+.5)/18.)*w;s+=step(c.z-r*.7,unpackRGBAToDepth(textureLod(m,c.xy+vec2(cos(f),sin(f))*r,0.)));}
+  return s/18.;}
+ float getShadow(`).replace(/#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)/,`#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+   if(shadowRadius>8.)shadow=yumusak(shadowMap,shadowMapSize,shadowCoord.xyz,shadowRadius-8.);else{`).replace(/(\) \* \( 1\.0 \/ 9\.0 \);)(\s*#elif defined\( SHADOWMAP_TYPE_VSM \))/,'$1}$2');
 
 /* güneşe bakan pus ısınır; son renk ayarı telefonda da bilgisayarda da aynı yerden geçer */
 const chunk=(k,a,b)=>{const t=T.ShaderChunk[k];if(!t.includes(a))throw new Error('Gölgelendirici parçası değişmiş: '+k);T.ShaderChunk[k]=t.replace(a,b)};
@@ -34,7 +44,9 @@ const BNC=`#if NUM_DIR_LIGHTS > 0
 #endif
 `;
 /* hava durumu yüzeylere işler: x ıslaklık, y kar, z gece ışığı, w zaman */
-const ENVU={value:new T.Vector4()},BNU={value:new T.Color(.06,.054,.046)};
+const ENVU={value:new T.Vector4()},BNU={value:new T.Color(.06,.054,.046)},
+/* x saçılım, y kenar ışığı, z ince ayrıntı, w kabartma */GXU={value:new T.Vector4(1,1,1,1)};
+/* su: x yüzey yüksekliği, y ışık kırılması gücü, z var mı */export const SUU={value:new T.Vector4(-99,0,0,0)};
 
 /* ---------- gürültü dokusu ---------- */
 function noiseTex(){
@@ -126,6 +138,23 @@ export function surface(name){
 
 /* ---------- dünya malzemesi ---------- */
 const wmats={};
+/* derinlikli yüzeyler: taş araları ve tuğla derzleri bakış açısına göre gerçekten çukurlaşır (yükseklik, gölge haritasının kırmızı kanalından) */
+const KAB={stone:.030,pave:.034,tugla:.026,kiremit:.04};
+const POM=`vec2 pU=vMapUv;if(uGx.w>.5){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vMapUv),s1=dFdy(vMapUv);float uz=length(vViewPosition),kf=1.-smoothstep(9.,16.,uz);
+ if(kf>0.){vec3 N=normalize(vNormal)*(gl_FrontFacing?1.:-1.),a0=cross(q1,N),a1=cross(N,q0),tt=a0*s0.x+a1*s1.x,tb=a0*s0.y+a1*s1.y;float dt=max(dot(tt,tt),dot(tb,tb));if(dt>0.){float iv=inversesqrt(dt);vec3 V=normalize(vViewPosition);vec3 tv=vec3(dot(V,tt)*iv,dot(V,tb)*iv,max(dot(V,N),.22));
+  vec2 kay=tv.xy/tv.z*KABA*kf;const float SY=12.;float h=0.,oh=0.,ob=0.;vec2 u=pU,ou=u;for(float i=0.;i<SY;i++){float z=1.-smoothstep(.45,.93,textureGrad(roughnessMap,u,s0,s1).r);if(h>=z)break;ou=u;oh=h;ob=z;h+=1./SY;u-=kay/SY;}
+  float z=1.-smoothstep(.45,.93,textureGrad(roughnessMap,u,s0,s1).r),x=h-z,y=ob-oh;pU=mix(u,ou,clamp(x/max(x+y,.001),0.,1.));}}}
+#define vMapUv pU
+#define vNormalMapUv pU
+#define vRoughnessMapUv pU
+#define vMetalnessMapUv pU
+#define vAoMapUv pU
+`;
+const BUMP=`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(dH),hy=dFdy(dH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);/* piksel boyundaki pürüz karıncalanmasın: eğim sınırlı */float gm_=length(gr);gr*=min(1.,abs(dt)*.32/max(gm_,1e-9));vec3 nn=abs(dt)*normal-gr;float nl=dot(nn,nn);if(nl>0.)normal=nn*inversesqrt(nl);}`;
+/* suyun tabana düşürdüğü oynak ışık ağları; yalnız güneş gören yerde */
+const SUK=`if(uSu.y>0.&&vWp.y<uSu.x){float sd=uSu.x-vWp.y,tt=uEnv.w;vec2 cq=vWp.xz+vWp.y*.6;float c1=texture2D(uNz,cq*.085+tt*vec2(.013,.009)).r,c2=texture2D(uNz,cq*.097-tt*vec2(.011,.014)+.4).g,c3=1.-abs(c1-c2)*7.;c3=pow(clamp(c3,0.,1.),5.);
+ reflectedLight.directDiffuse*=1.+uSu.y*(c3*2.6-.28)*smoothstep(0.,.25,sd)*exp(-sd*.35);}
+`;
 /* düzensiz yüzeylerde döşeme tekrarını kırar: gürültüye göre kaydırılmış iki örnek karışır */
 const ORG={sand:1,snow:1,asphalt:1,concrete:1,grass:1,soil:1,plaster:1,adobe:1},TILE='float tlK;vec4 tl_;vec4 tileOf(vec3 p){float k=texture2D(uNz,(p.xz+p.yy*vec2(.7,.4))*.017).r*22.,i=floor(k);tlK=smoothstep(.25,.75,k-i);tl_=vec4(fract(sin(vec2(i,i+31.))*vec2(43.7,71.3)),fract(sin(vec2(i+1.,i+32.))*vec2(43.7,71.3)));return tl_;}',
 NTIL=`#ifdef USE_NORMALMAP_TANGENTSPACE
@@ -136,37 +165,40 @@ export function worldMat(name,o={}){
  const es=o.esya,yp=name==='leaf',tx=(k,s)=>{let ok;const p=new Promise(r=>ok=r);bek.add(p);p.then(()=>bek.delete(p));return aTex(k,s,ok)};if(yp)o={...o,side:T.DoubleSide};
  const t=yp?{map:tx('yaprak',1)}:es?lt?{map:tx(name+'_c',1)}:{map:tx(name+'_c',1),nrm:tx(name+'_n'),orm:tx(name+'_m')}:surface(name),m=yp&&!lt?new T.MeshStandardMaterial({map:t.map,vertexColors:true,metalness:0,roughness:.72,shadowSide:T.DoubleSide,side:T.DoubleSide,envMapIntensity:o.env??1}):lt?new T.MeshLambertMaterial({map:t.map,vertexColors:true,shadowSide:T.DoubleSide,side:o.side??T.FrontSide}):new T.MeshStandardMaterial({map:t.map,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,vertexColors:true,metalness:1,roughness:1,shadowSide:T.DoubleSide,side:o.side??T.FrontSide,envMapIntensity:o.env??1});
  if(yp)m.alphaTest=.42;else if(!lt){m.normalScale.setScalar(o.ns??1);if(es)m.normalScale.y*=-1}
- m.onBeforeCompile=s=>{s.uniforms.uNz={value:G.noise};s.uniforms.uDirt={value:o.dirt??.0};s.uniforms.uEnv=ENVU;s.uniforms.uBnc=BNU;
+ m.onBeforeCompile=s=>{s.uniforms.uNz={value:G.noise};s.uniforms.uDirt={value:o.dirt??.0};s.uniforms.uEnv=ENVU;s.uniforms.uBnc=BNU;s.uniforms.uGx=GXU;s.uniforms.uSu=SUU;const kb=!lt&&!yp&&!es&&KAB[name];
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_INSTANCING\nvWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
-  if(yp){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uEnv;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.xz+=vec2(sin(uEnv.w*1.7+position.x*1.3+position.y),cos(uEnv.w*1.3+position.z*1.1+position.y*.7))*.022;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0')).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.55;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=1.35;reflectedLight.indirectSpecular*=.35;reflectedLight.indirectDiffuse+=reflectedLight.directDiffuse*.1;\n#include <aomap_fragment>')}
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform sampler2D uNz;uniform float uDirt;uniform vec4 uEnv;uniform vec3 uBnc;float wWet=0.,wPud=0.,wSnw=0.;'+(ORG[name]&&!lt?TILE:''))
-   .replace('#include <map_fragment>',`${ORG[name]&&!lt?'vec4 tl=tileOf(vWp);vec4 sampledDiffuseColor=mix(texture2D(map,vMapUv+tl.xy),texture2D(map,vMapUv+tl.zw),tlK);diffuseColor*=sampledDiffuseColor;':'#include <map_fragment>'}
+  if(yp){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uEnv;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.xz+=vec2(sin(uEnv.w*1.7+position.x*1.3+position.y),cos(uEnv.w*1.3+position.z*1.1+position.y*.7))*.022;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0')).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.55;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=1.35;reflectedLight.indirectSpecular*=.35;reflectedLight.indirectDiffuse+=reflectedLight.directDiffuse*.1;'+(lt?'':'if(uGx.x>.5){/* güneş arkadan vurunca yaprak yeşil yanar */float gr=pow(clamp(dot(normalize(-vViewPosition),directLight.direction),0.,1.),3.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(.75,1.,.3)*RECIPROCAL_PI*(.18+1.5*gr);}')+'\n#include <aomap_fragment>')}
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform sampler2D uNz;uniform float uDirt;uniform vec4 uEnv,uGx,uSu;uniform vec3 uBnc;float wInc=0.,wIr=0.;float wWet=0.,wPud=0.,wSnw=0.;'+(ORG[name]&&!lt?TILE:''))
+   .replace('#include <map_fragment>',`${kb?POM.replace('KABA',(kb).toFixed(3)):''}${ORG[name]&&!lt?'vec4 tl=tileOf(vWp);vec4 sampledDiffuseColor=mix(texture2D(map,vMapUv+tl.xy),texture2D(map,vMapUv+tl.zw),tlK);diffuseColor*=sampledDiffuseColor;':'#include <map_fragment>'}
     ${lt?'float m2=texture2D(uNz,(vWp.xz+vWp.yy*vec2(.7,.4))*.05).g,m1=m2;diffuseColor.rgb*=.62+.78*m2;':`vec2 mq=vWp.xz+vWp.yy*vec2(.7,.4);float m1=texture2D(uNz,mq*.021).r,m2=texture2D(uNz,mq*.083+.3).g;
     diffuseColor.rgb*=.62+.5*m1+.28*m2;`}
     if(uDirt>0.){float g=smoothstep(1.6,.0,vWp.y+(m2-.5)*1.8);float st=texture2D(uNz,vec2((vWp.x+vWp.z)*.21,vWp.y*.018)).b;diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.50,.42),g*uDirt);diffuseColor.rgb*=mix(1.,.72,smoothstep(.5,.72,st)*uDirt);}
     #include <color_fragment>
+    ${lt||yp?'':`/* yakından bakınca görünen ince pütür */float wUz=length(vViewPosition);if(uGx.z>0.&&wUz<13.){vec3 aN=abs(inverseTransformDirection(normalize(vNormal),viewMatrix));vec2 iq=aN.y>.6?vWp.xz:aN.x>aN.z?vWp.zy:vWp.xy;vec4 i1=texture2D(uNz,iq*1.9),i2=texture2D(uNz,iq*6.3+.4);float ik=uGx.z*(1.-smoothstep(5.,13.,wUz));wInc=((i1.b-.5)*.0030+(i2.b-.5)*.0011+(i2.a-.5)*.0004)*ik;wIr=(i1.g-.5)*.34*ik;diffuseColor.rgb*=1.+((i2.b-.5)*.34+(i1.b-.5)*.30)*ik;}`}
     {vec3 wN=inverseTransformDirection(normalize(vNormal),viewMatrix);float acik=1.;
     #ifdef USE_COLOR_ALPHA
      acik=smoothstep(.22,.5,vColor.a);
     #endif
      if(uEnv.x>0.){wWet=uEnv.x*acik;float yat=smoothstep(.8,.97,wN.y),su=texture2D(uNz,vWp.xz*.031+.17).r*.72+texture2D(uNz,vWp.xz*.19).g*.28;wPud=wWet*yat*smoothstep(.525,.585,su);diffuseColor.rgb*=mix(1.,mix(${lt?'.92,.7':'.8,.5'},wPud),wWet);}
-     if(uEnv.y>0.){float kr=texture2D(uNz,vWp.xz*.11).r*.6+texture2D(uNz,vWp.xz*.7).g*.4;wSnw=uEnv.y*acik*smoothstep(.45,.85,wN.y+(kr-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.86+.2*kr),wSnw*.93);}}`)
+     if(uEnv.y>0.){float kr=texture2D(uNz,vWp.xz*.11).r*.6+texture2D(uNz,vWp.xz*.7).g*.4;wSnw=uEnv.y*acik*smoothstep(.45,.85,wN.y+(kr-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.86+.2*kr),wSnw*.93);}}
+    if(uSu.z>.5&&vWp.y<uSu.x+.5){float sd=uSu.x-vWp.y;/* kıyıda ıslak kum, altta suyun rengi */diffuseColor.rgb*=mix(1.,.62,smoothstep(-.42,-.05,sd+(m2-.5)*.3));if(sd>0.)diffuseColor.rgb*=exp(-sd*vec3(1.25,.34,.26));}`)
    .replace('#include <color_fragment>\n    {vec3 wN','@@').replace('#include <color_fragment>','').replace('@@','#include <color_fragment>\n    {vec3 wN')
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,roughnessFactor*.55,wWet),.045,wPud);roughnessFactor=mix(roughnessFactor,.85,wSnw);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+wIr,.04,1.);roughnessFactor=mix(mix(roughnessFactor,roughnessFactor*.55,wWet),.045,wPud);roughnessFactor=mix(roughnessFactor,.85,wSnw);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-max(wSnw,wPud);')
-   .replace('#include <normal_fragment_maps>',(ORG[name]&&G.q>1?NTIL:'#include <normal_fragment_maps>')+(lt?'':`
+   .replace('#include <normal_fragment_maps>',(ORG[name]&&G.q>1?NTIL:'#include <normal_fragment_maps>')+(lt?'':(yp?'':'\nif(wInc!=0.){float dH=wInc;'+BUMP+'}')+`
 if(wPud+wSnw>0.){vec3 gN=normalize(vNormal);
 #ifdef DOUBLE_SIDED
  gN*=faceDirection;
 #endif
  vec2 hp=vWp.xz*.9;vec2 dl=(texture2D(uNz,hp+uEnv.w*vec2(.11,.07)).rg+texture2D(uNz,hp*1.7-uEnv.w*vec2(.09,.13)).gr-1.)*.022;
  normal=normalize(mix(normal,normalize(gN+(viewMatrix*vec4(dl.x,0.,dl.y,0.)).xyz),max(wPud*.97,wSnw*.7)));}`))
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef USE_COLOR_ALPHA\nreflectedLight.indirectDiffuse*=vColor.a;reflectedLight.indirectSpecular*=mix(vColor.a*vColor.a,1.5,wPud);\n#endif\n'+BNC.replace('metalnessB',lt?'0.':'metalnessFactor').replace('uBnc','uBnc*(.35+.65*vColor.a)'))};
+   .replace('#include <aomap_fragment>',SUK+'#include <aomap_fragment>\n#ifdef USE_COLOR_ALPHA\nreflectedLight.indirectDiffuse*=vColor.a;reflectedLight.indirectSpecular*=mix(vColor.a*vColor.a,1.5,wPud);\n#endif\n'+BNC.replace('metalnessB',lt?'0.':'metalnessFactor').replace('uBnc','uBnc*(.35+.65*vColor.a)'))};
  m.customProgramCacheKey=()=>'w'+(yp?'y':es?'e':'')+(o.dirt?1:0)+lt+(ORG[name]?G.q>1?2:1:0);m.name=name;return wmats[key]=m}
 /* cam: göğü yansıtır; gece bazı pencerelerde ışık yanar. Yere paralel ve alçak camlar (su, araç) yanmaz */
 let glassM;export const glassMat=()=>{if(glassM)return glassM;const m=glassM=new T.MeshStandardMaterial({color:0x10161b,roughness:.07,metalness:.35,envMapIntensity:1.5});m.onBeforeCompile=s=>{s.uniforms.uEnv=ENVU;s.uniforms.uNz={value:G.noise};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform vec4 uEnv;uniform sampler2D uNz;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform vec4 uEnv;uniform sampler2D uNz;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   {vec3 yN=inverseTransformDirection(normalize(vNormal),viewMatrix);if(yN.y>.95&&vWp.y<1.2){vec2 r=(texture2D(uNz,vWp.xz*.16+uEnv.w*vec2(.013,.009)).rg+texture2D(uNz,vWp.xz*.37-uEnv.w*vec2(.017,.012)).gr-1.)*.13/(1.+length(vViewPosition)*.03);normal=normalize(normal+(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz);}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    if(uEnv.z>0.&&vWp.y>1.75){vec3 wN=inverseTransformDirection(normalize(vNormal),viewMatrix);if(abs(wN.y)<.3){float u=abs(wN.x)>.5?vWp.z:vWp.x;vec3 cl=floor(vec3(vWp.x/3.,vWp.y/2.6,vWp.z/3.)+wN*.02);float r=fract(sin(dot(cl,vec3(12.99,78.23,37.72)))*4375.85);
     float per=smoothstep(.32,.5,abs(fract(u*2.6+r)-.5)+texture2D(uNz,vec2(u*.4,vWp.y*.1)).r*.12);float is=step(1.-.42*uEnv.z,r)*(.55+.45*fract(r*91.))*(.5+.5*per)*(.72+.28*smoothstep(0.,2.6,mod(vWp.y,2.6)));totalEmissiveRadiance+=mix(vec3(1.5,.82,.34),vec3(1.05,1.,.8),step(.93,r))*is*1.15;}}`)};return m};
 export const setMatDispose=()=>{for(const k in wmats){wmats[k].dispose();delete wmats[k]}for(const k in G.tex){const t=G.tex[k];t.map.dispose();t.nrm.dispose();t.orm.dispose();t.rts.forEach(r=>{r.olu=1;r.dispose()});delete G.tex[k]}};
@@ -180,14 +212,13 @@ vec4 tri(vec3 p,vec3 n,float s){return texture2D(uNz,(abs(n.y)>.6?p.xz:p.zy+p.xx
 vec4 tri(vec3 p,vec3 n,float s){n=pow(abs(n),vec3(4.));n/=max(n.x+n.y+n.z,1e-5);return texture2D(uNz,p.zy*s)*n.x+texture2D(uNz,p.xz*s)*n.y+texture2D(uNz,p.xy*s)*n.z;}
 #endif
 float dH=0.,dR=.8,dM=0.;`;
-const BUMP=`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(dH),hy=dFdy(dH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);vec3 nn=abs(dt)*normal-gr;float nl=dot(nn,nn);if(nl>0.)normal=nn*inversesqrt(nl);}`;
 const NTN=`{int id_=int(vMt.x+.5);if(id_==3||id_==0){vec3 nt=texture2D(uTn,vUvs).xyz*2.-1.;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUvs),s1=dFdy(vUvs);vec3 a0=cross(q1,normal),a1=cross(normal,q0);vec3 tt=a0*s0.x+a1*s1.x,tb=-(a0*s0.y+a1*s1.y);float dt=max(dot(tt,tt),dot(tb,tb));if(dt>0.)normal=normalize(mat3(tt*inversesqrt(dt),tb*inversesqrt(dt),normal)*nt);}}`;
-const NTG=NTN.replace('id_==3||id_==0','id_>15&&uGl>.5').replace('uTn','uGn');
-const patch=(m,uni,frag,key)=>{const lt=LT();if(lt)m.defines={...m.defines,LITE:1};key+=lt+m.type;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:{value:G.noise},uBnc:BNU},uni);
+const NTG=NTN.replace('id_==3||id_==0','id_>15&&uGl>.5').replace('uTn','uGn').replace('vec3 nt=texture2D(uGn,vUvs).xyz*2.-1.;','vec3 nt=texture2D(uGn,vUvs).xyz;nt=dot(nt,nt)<.02?vec3(0.,0.,1.):nt*2.-1.;');
+const patch=(m,uni,frag,key)=>{const lt=LT();if(lt)m.defines={...m.defines,LITE:1};key+=lt+m.type;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:{value:G.noise},uBnc:BNU,uGx:GXU},uni);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 mat;varying vec3 vBp;varying vec3 vBn;varying vec2 vMt;'+(frag.uv?'attribute vec2 uvs;varying vec2 vUvs;':'')+(frag.vh||'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;vBn=normal;vMt=mat;'+(frag.uv?'vUvs=uvs;':'')+(frag.vtx||''));
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+DET+'uniform vec3 uBnc;'+(frag.uv?'varying vec2 vUvs;':'')+frag.head).replace('#include <color_fragment>','#include <color_fragment>\n'+frag.color)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+DET+'uniform vec3 uBnc;uniform vec4 uGx;'+(frag.uv?'varying vec2 vUvs;':'')+frag.head).replace('#include <color_fragment>','#include <color_fragment>\n'+frag.color)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=dR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=dM;')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lt?'':(frag.uv?frag.uv===2?NTG:NTN:'')+BUMP)).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);\n'+BNC.replace('metalnessB','dM*.6').replace('uBnc','uBnc*1.5*fAO')+(frag.rim?lt?RIM.replace('*9.','*5.'):RIM:''))};
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lt?'':(frag.uv?frag.uv===2?NTG:NTN:'')+BUMP)).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);\n'+BNC.replace('metalnessB','dM*.6').replace('uBnc','uBnc*1.5*fAO')+(frag.rim?lt?RIM.replace('*9.','*5.'):RIM+DERI:''))};
  m.customProgramCacheKey=()=>key;return m};
 const V=c=>new T.Color(c);
 /* takım renkleri: deri, üst, pantolon, yelek, bot, eldiven, sert parça, cam, donanım, örtü, puşi, ikinci puşi */
@@ -197,9 +228,15 @@ export const PAL={
 PAL.Z={skin:'#8b8d78',c:['#7d8a62','#5b5a50','#32363c','#46443c','#2b241d','#25201b','#4a4336','#d8e060','#241d17','#2c2925','#6f7a5a','#4a120c'],k1:['#4a4a42','#6a685c','#26282b'],camo:.7};PAL.R={skin:'#c09070',c:['#c09070','#d8d4c8','#35507a','#35507a','#4a3524','#2b2621','#d8d4c8','#0b0b0d','#241d17','#2c2925','#b5a88c','#54241c'],k1:['#d8d4c8','#c8c2b4','#35507a'],camo:0};PAL.V={skin:'#b98363',c:['#b98363','#1d2430','#1b212c','#1b212c','#120e0c','#b98363','#1d2430','#0b0b0d','#241d17','#2c2925','#1d2430','#1d2430'],k1:['#1d2430','#1d2430','#1d2430'],camo:0};
 export const SNOWP={V:PAL.V,CT:{...PAL.CT,c:['#b98363','#a9b0b4','#8f979b','#565d60','#23211f','#26292c','#8d9598','#0c0f14','#1b1c1e','#3a4148','#9aa','#556'],k1:['#7e888d','#c8ced1','#5e676c'],camo:1},T:PAL.T,Z:PAL.Z,R:PAL.R};
 const Mt=(o,v)=>LT()&&!v?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial(o);
-const RIM='{float rm=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);rm*=rm*rm;reflectedLight.indirectDiffuse+=(diffuseColor.rgb+.05)*uBnc*rm*9.;}';
+const RIM='{float rm=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);rm*=rm*rm;reflectedLight.indirectDiffuse+=(diffuseColor.rgb+.05)*uBnc*rm*9.*uGx.y;}';
+/* deri: ışık derinin içinde dağılır, gölge sınırı kızarır, arkadan vuran güneş kulağı yakar */
+const DERI='if(uGx.x>.5&&id==0){float nl=dot(normal,directLight.direction),d0=clamp(nl,0.,1.);vec3 sw=clamp((vec3(nl)+vec3(.42,.17,.10))/vec3(1.42,1.17,1.10),0.,1.);sw=sw*sw*vec3(1.12,1.08,1.05);float gr=pow(clamp(dot(normalize(-vViewPosition),directLight.direction),0.,1.),4.);reflectedLight.directDiffuse+=directLight.color*RECIPROCAL_PI*diffuseColor.rgb*(max(sw-d0,vec3(0.))+vec3(1.,.24,.12)*gr*.5)*fAO;}';
 /* asker dokusu: sol yarı baş (gerçek renk), sağ yarı yelek. a: renk, n: normal */
-const atex={};export const aTex=(k,srgb,ok)=>{const v=atex[k];if(v){if(ok)v.hz?ok():v.bk.push(ok)}else{const bt=()=>{t.hz=1;t.bk.forEach(f=>f());t.bk=0},t=atex[k]=new T.TextureLoader().load('tex/'+k+'.webp',bt,undefined,bt);t.bk=ok?[ok]:[];t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace}return atex[k]};
+/* silah dokusu: çözme işi ana akışı durdurmaz, karta yüklenince bellekten atılır; düşük kalitede yarı boy */
+const bitTex=(k,bt)=>{const t=new T.Texture();t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};fetch('tex/'+k+'.webp').then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,o)).then(b=>G.q<2&&b.width>512?createImageBitmap(b,{...o,resizeWidth:b.width>>1,resizeHeight:b.height>>1,resizeQuality:'high'}):b).then(b=>{t.image=b;t.onUpdate=()=>{b.close();t.onUpdate=null};t.needsUpdate=true;bt()}).catch(bt);return t};
+const atex={};export const aTex=(k,srgb,ok)=>{const v=atex[k];if(v){if(ok)v.hz?ok():v.bk.push(ok)}else{const bt=()=>{t.hz=1;t.bk.forEach(f=>f());t.bk=0},t=atex[k]=/^[sv]_/.test(k)?bitTex(k,()=>bt()):new T.TextureLoader().load('tex/'+k+'.webp',bt,undefined,bt);t.bk=ok?[ok]:[];t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace}return atex[k]};
+export const dokuVar=tx=>!!(atex['s_'+tx+'_c']?.hz&&atex['s_'+tx+'_m']?.hz);
+export const dokuGel=tx=>Promise.all(['c','m'].map((q,i)=>new Promise(r=>aTex('s_'+tx+'_'+q,!i,r))));
 /* harita değişirken eski eşyaların dokusu ekran kartından atılır; gerekirse kendiliğinden geri yüklenir */
 export const esyaBosalt=()=>{for(const k in atex)if(k.startsWith('h_'))atex[k].dispose()};
 export function soldierMat(p,v,tk='ct'){
@@ -226,7 +263,7 @@ export function soldierMat(p,v,tk='ct'){
   else {vec2 g=abs(fract(vec2(vBp.x+vBp.z,vBp.y)*34.)-.5);float ck=step(.29,max(g.x,g.y))*step(.2,n2.b);c=mix(uP[10],uP[11],ck)*(.7+.55*n3.r);dR=.96;dH=n3.a*.001;}
   if(uTk>1.5){if(id==0){c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.32)*vec3(.92,1.,.80);c=mix(c,c*vec3(.42,.36,.42),smoothstep(.5,.72,n2.r)*.65);float ag=smoothstep(.13,.02,length((vBp-vec3(0.,1.585,-.10))*vec3(1.,1.15,.7)))+smoothstep(.62,.74,n1.r)*.8;c=mix(c,vec3(.13,.008,.006),clamp(ag*(.45+n3.r),0.,.92));dR=mix(.55,.25,clamp(ag,0.,1.));}else if(id<=6){float kb=smoothstep(.60,.74,n1.g+(n2.g-.5)*.4+smoothstep(.9,1.35,vBp.y)*.08);c=mix(c*.8,vec3(.10,.014,.010),kb*.75);c=mix(c,vec3(.10,.08,.06),smoothstep(.45,.0,vBp.y)*n2.r);}}
   else if(uTk>.5&&id==1&&vBn.z<.1){float yk=vBp.y-1.10,gn=abs(vBp.x);if(yk>0.&&gn<yk*.30+.008){c=vec3(.78,.79,.80)*(.8+.25*n3.r);if(gn<.022+yk*.012)c=vec3(.30,.02,.03)*(.8+.4*n3.r);}else if(gn<.008)c*=.45;}
-  c*=mix(.62,1.,fAO);diffuseColor.rgb=c;`,rim:1},'sold');m.uflash=fl;return m}
+  ${v?'dH*=.4;':''}c*=mix(.62,1.,fAO);diffuseColor.rgb=c;`,rim:1},v?'soldv':'sold');m.uflash=fl;return m}
 const yuzRenk=p=>{const k=V(p.c[0]);return new T.Vector3(Math.min(1.6,k.r/.485),Math.min(1.6,k.g/.226),Math.min(1.6,k.b/.125))};
 
 /* silah: mat.x = malzeme (0 çelik,1 polimer,2 ahşap,3 mat metal,4 kaplanabilir gövde,5 cam,6 pirinç,7 kauçuk,8 kırmızı,9 parlayan) */
@@ -237,10 +274,13 @@ export const SKINS=[
 /* atölyede yapılan kaplama: z + desen + üç renk (her biri 3 hane) */
 export const ozSkin=id=>{const m=/^z([1-7])([0-9a-f]{3})([0-9a-f]{3})([0-9a-f]{3})$/.exec(id||'');return m?{id,n:'Kendi kaplaman',m:+m[1],c:[m[2],m[3],m[4]].map(h=>'#'+[...h].map(q=>q+q).join(''))}:null};
 export const skinBul=id=>SKINS.find(q=>q.id===id)||ozSkin(id);
+/* metal: gölgede gökyüzü yüzünden laciverte dönmesin, güneşte bembeyaz patlamasın */
+const METAL='reflectedLight.indirectSpecular*=fAO*fAO;{float iL=dot(reflectedLight.indirectSpecular,vec3(.3,.55,.15));reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(iL)*vec3(1.03,1.,.96),.78);float sL=max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b));reflectedLight.directSpecular/=1.+sL*.9;}';
+/* kabartma dokusu olmayan silahlar */const NYOK=new Set(['mp9','mk14']);
 let gm={};export const gunReset=()=>{for(const k in gm)gm[k].dispose();gm={}};
 export function gunMat(skin='fabrika',v,tx){
  const gk=skin+(v?'|v':'')+(tx?'|'+tx:'');if(gm[gk])return gm[gk];const s=skinBul(skin)||SKINS[0],m=Mt({color:0xffffff,side:v||!LT()?T.DoubleSide:T.FrontSide},v);
- const gl={value:0},du=tx?{uGc:{value:aTex('s_'+tx+'_c',1)},uGn:{value:LT()&&!v?null:aTex('s_'+tx+'_n')},uGm:{value:aTex('s_'+tx+'_m')},uGl:gl}:{};if(tx)gl.value=1;
+ let hz=0;const gl={value:0},yk=()=>{if(++hz>1)gl.value=1},du=tx?{uGc:{value:aTex('s_'+tx+'_c',1,yk)},uGn:{value:LT()&&!v||NYOK.has(tx)?null:aTex('s_'+tx+'_n')},uGm:{value:aTex('s_'+tx+'_m',0,yk)},uGl:gl}:{};
  patch(m,{uS:{value:(s.c||['#222','#222','#222']).map(V)},uM:{value:s.m||0},...du},{uv:tx?2:0,head:(tx?'uniform sampler2D uGc,uGn,uGm;uniform float uGl;':'')+'uniform vec3 uS[3];uniform int uM;float fAO=1.;',color:`
   fAO=vMt.y/255.;int id=int(vMt.x+.5);bool tx=id>15;if(tx)id-=16;vec4 n1=tri(vBp,vBn,5.),n3=tri(vBp,vBn,26.),n4=tri(vBp,vBn,70.);vec3 c=vec3(.02);vec3 em=vec3(0.);bool boy=false;
   float ed=clamp(length(fwidth(normalize(vNormal)))*1.1,0.,1.);
@@ -268,10 +308,10 @@ export function gunMat(skin='fabrika',v,tx){
    else if(uM==6){vec2 q=vec2(vBp.z,vBp.y+vBp.x)*150.;float w=mod(floor(q.x)+floor(q.y),2.);k=mix(uS[0],uS[1],w*.8);dM=.3;dR=.24+.2*w;}
    else {vec2 q=vec2(vBp.z,vBp.y)*24.;vec2 g=fract(q)-.5;float r=length(g),an=atan(g.y,g.x);float pt=smoothstep(.02,.0,abs(r-.27-.09*cos(an*8.))-.03);float dt=smoothstep(.1,.08,r);k=mix(k,uS[1],pt);k=mix(k,uS[2],dt);k=mix(k,uS[1],smoothstep(.46,.48,max(abs(g.x),abs(g.y))));dM=.05;dR=.16;}
    c=k*(.82+.3*n3.r);boy=true;}
-  ${tx?'if(tx&&uGl>.5){vec3 gc=texture2D(uGc,vUvs).rgb,gm=texture2D(uGm,vUvs).rgb;if(boy){c*=clamp(.55+1.6*sqrt(dot(gc,vec3(.3,.5,.2))),.5,1.5);dR=mix(dR,gm.g,.35);}else{c=id>11?c*clamp(.6+3.*dot(gc,vec3(.3,.5,.2)),.6,1.5):gc*(.84+.32*n3.r);dR=clamp(gm.g*(.88+.3*n4.b),.12,1.);dM=gm.b;c+=vec3(.060,.062,.066)*dM+.006;}dH=0.;fAO*=gm.r;}else ':''}
+  ${tx?'if(tx&&uGl>.5){vec3 gc=texture2D(uGc,vUvs).rgb,gm=texture2D(uGm,vUvs).rgb;if(boy){c*=clamp(.55+1.6*sqrt(dot(gc,vec3(.3,.5,.2))),.5,1.5);dR=mix(dR,gm.g,.35);}else{c=id>11?c*clamp(.6+3.*dot(gc,vec3(.3,.5,.2)),.6,1.5):gc*(.84+.32*n3.r);dR=clamp(gm.g*(.88+.3*n4.b),.30,1.);dM=gm.b*.86;c=max(c+vec3(.058,.057,.055)*dM+.007,vec3(.016));}dH=0.;fAO*=gm.r;}else ':''}
   if(id<=4||id>11){c=mix(c,vec3(.36,.35,.34),ed*.35*smoothstep(.4,.7,n3.r));dR=mix(dR,.35,ed*.3);}
   c*=mix(.6,1.,fAO);diffuseColor.rgb=c;totalEmissiveRadiance+=em;`},'gun'+(tx?'t':''));
- const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 totalEmissiveRadiance=emissive;vec4 diffuseColor=vec4(diffuse,opacity);')};
+ const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 totalEmissiveRadiance=emissive;vec4 diffuseColor=vec4(diffuse,opacity);').replace('reflectedLight.indirectSpecular*=fAO*fAO;',METAL)};
  return gm[gk]=m}
 
 /* ---------- gökyüzü: bir kez küp dokuya pişirilir, aydınlatma da ondan gelir ---------- */
@@ -285,12 +325,13 @@ SKY.poligon=SKY.liman;
 let envRT=null,skyRT=null;
 /* saat ve hava: haritanın gökyüzü renklerini değiştirir */
 const mix3=(a,b,k)=>'#'+V(a).lerp(V(b),k).getHexString();
-export function skyOf(id,tod,wx){let s={...SKY[id]};if(tod==='gece'&&!s.st)s={...s,zen:'#0b1428',hor:'#22314d',gnd:'#1a2230',sunC:'#8fb0f0',sunI:1.55,env:1.7,clC:'#5a6a86',hill:'#141d2e',fog:'#1a2438',exp:1.4,el:.7,st:1,fd:[14,Math.min(170,s.fd[1])]};else if(tod==='aksam')s={...s,zen:'#3a4a7a',hor:'#f0955a',sunC:'#ffa560',sunI:Math.min(4.4,s.sunI),env:s.env*.8,clC:'#ffbf95',hill:mix3(s.hill,'#7a4a50',.5),fog:'#d99c78',el:.24,exp:s.exp*1.05};else if(tod==='sabah')s={...s,zen:'#5a86b8',hor:'#f3d3b0',sunC:'#ffdcb0',sunI:Math.min(3.6,s.sunI),el:.3,fog:'#e2cdb8'};
+export function skyOf(id,tod,wx){let s={...SKY[id]};if(tod==='gece'&&!s.st)s={...s,zen:'#0c1322',hor:'#26324a',gnd:'#1c2230',sunC:'#a6bfec',sunI:1.55,env:1.7,clC:'#5a6a86',hill:'#141d2e',fog:'#1a2438',exp:1.4,el:.7,st:1,fd:[14,Math.min(170,s.fd[1])]};else if(tod==='aksam')s={...s,zen:'#3a4a7a',hor:'#f0955a',sunC:'#ffa560',sunI:Math.min(4.4,s.sunI),env:s.env*.8,clC:'#ffbf95',hill:mix3(s.hill,'#7a4a50',.5),fog:'#d99c78',el:.24,exp:s.exp*1.05};else if(tod==='sabah')s={...s,zen:'#5a86b8',hor:'#f3d3b0',sunC:'#ffdcb0',sunI:Math.min(3.6,s.sunI),el:.3,fog:'#e2cdb8'};
  const n=s.st;if(wx==='yagmur')s={...s,zen:mix3(s.zen,n?'#101620':'#6a7580',.75),hor:mix3(s.hor,n?'#1a222c':'#98a2a8',.8),sunI:s.sunI*(n?.6:.28),env:s.env*(n?1.05:1.15),cl:.98,clC:n?'#3a4250':'#9aa2a8',fog:mix3(s.fog,n?'#1a222c':'#98a2a8',.8),fd:[8,Math.min(s.fd[1],115)]};else if(wx==='sis')s={...s,hor:mix3(s.hor,n?'#28303c':'#c6cbcc',.85),zen:mix3(s.zen,n?'#1a222e':'#b4bcc0',.7),sunI:s.sunI*.3,fog:n?'#28303c':'#c6cbcc',fd:[2,48],cl:.95,clC:n?'#3a4250':'#d0d4d5'};else if(wx==='kar')s={...s,hor:mix3(s.hor,n?'#2c3646':'#d6dce2',.8),zen:mix3(s.zen,n?'#182030':'#9fabb8',.7),sunI:s.sunI*.42,cl:.95,clC:n?'#465064':'#e4e8ec',fog:n?'#2c3646':'#d6dce2',fd:[8,95]};return s}
 /* iki gökyüzü arasında yumuşak geçiş; oyun içinde hava ve saat böyle değişir */
 let gkK='',PM=null;export const gokK=()=>gkK;
 export function gokGec(id,sp,E,a,b,u){const n=Math.round(u*24),k=u>=1?`${b[1]}|${b[2]}|1`:`${a[1]}|${a[2]}>${b[1]}|${b[2]}|${n}`;if(k===gkK)return false;const A=skyOf(id,a[1],a[2]),B=skyOf(id,b[1],b[2]);let s=B;u=n/24;if(u<1){s={...B};for(const q in A){const x=A[q],y=B[q]??0;s[q]=q==='st'?(u<.5?x:y):typeof x==='number'?x+(y-x)*u:Array.isArray(x)?x.map((v,i)=>v+(y[i]-v)*u):typeof x==='string'&&x[0]==='#'?mix3(x,y,u):y}if(B.st&&u<.5)s.st=0;if(!A.st&&!B.st)delete s.st}
  const w=q=>(a[2]===q?1-u:0)+(b[2]===q?u:0);setSky(id,sp,E,b[1],b[2],s,w('yagmur'),w('kar'));gkK=k;return true}
+const poz=()=>{if(G.sky)G.ren.toneMappingExposure=G.sky.exp*(G.gx.ton?1.3:1.42)};
 export function setSky(id,sunPos,E=102,tod,wx,S0,yg=wx==='yagmur'?1:0,kg=wx==='kar'?1:0){
  gkK=`${tod||''}|${wx||''}|1`;const s=G.sky=S0||skyOf(id,tod,wx);ENVU.value.set(yg,id==='ada2'?Math.max(.55,kg):kg,s.st?1:s.el<.3?.55:0,0);BNU.value.set(s.gnd).lerp(V(s.st?'#6f86b8':'#8a8078'),s.st?.7:.35).multiplyScalar(s.st?.42:s.el<.36?.3:.2);const d=G.sunDir.set(sunPos[2]-51,0,sunPos[4]-51).normalize();d.y=s.el;d.normalize();
  const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,toneMapped:false,uniforms:{Z:{value:V(s.zen)},H:{value:V(s.hor)},Gd:{value:V(s.gnd)},Sc:{value:V(s.sunC)},Cc:{value:V(s.clC)},Hi:{value:V(s.hill)},D:{value:d},Cl:{value:s.cl},St:{value:s.st?1:0}},
@@ -314,9 +355,9 @@ export function setSky(id,sunPos,E=102,tod,wx,S0,yg=wx==='yagmur'?1:0,kg=wx==='k
  for(const S of[G.scene,G.vscene]){S.environment=envRT.texture;S.environmentIntensity=s.env}
  if(LT())G.scene.environment=null;G.hemi.color.set(s.zen).lerp(V(s.hor),.55);G.hemi.groundColor.set(s.gnd).multiplyScalar(.55);G.hemi.intensity=Math.max(2.6,s.env*4.8);
  G.scene.background=skyRT.texture;G.scene.fog=new T.Fog(V(s.fog),s.fd[0],s.fd[1]);
- G.sun.color.set(s.sunC);G.sun.intensity=s.sunI;G.vsun.color.set(s.sunC);G.vI=s.sunI;G.ren.toneMappingExposure=s.exp*1.42;
+ G.sun.color.set(s.sunC);G.sun.intensity=s.sunI;G.vsun.color.set(s.sunC);G.vI=s.sunI;poz();
  G.sun.target.position.set(E/2,0,E/2);G.sun.position.set(E/2,0,E/2).addScaledVector(d,120);G.sun.target.updateMatrixWorld();
- const h=Math.max(45,Math.min(78,E*.765)),sh=G.sun.shadow;Object.assign(sh.camera,{left:-h,right:h,top:h,bottom:-h,near:10,far:240});sh.camera.updateProjectionMatrix();sh.needsUpdate=true}
+ const h=Math.max(45,Math.min(78,E*.765)),sh=G.sun.shadow;Object.assign(sh.camera,{left:-h,right:h,top:h,bottom:-h,near:10,far:240});sh.camera.updateProjectionMatrix();yaric();sh.needsUpdate=true}
 /* büyük haritada güneşin gölge karesi oyuncuyu izler */
 let fx=1e9,fz=1e9;export function followSun(x,z){x=Math.round(x/6)*6;z=Math.round(z/6)*6;if(x===fx&&z===fz&&G.sun.target.position.x===x)return;fx=x;fz=z;G.sun.target.position.set(x,0,z);G.sun.position.set(x,0,z).addScaledVector(G.sunDir,130);G.sun.target.updateMatrixWorld()}
 
@@ -350,34 +391,47 @@ class Decals{constructor(n){this.n=n;this.i=0;const g=new T.PlaneGeometry(1,1);t
 
 /* ---------- kurulum ve kare ---------- */
 class ViewPass extends Pass{constructor(){super();this.needsSwap=false}render(r,w,rd){r.setRenderTarget(rd);const a=r.autoClear;r.autoClear=false;r.clearDepth();r.render(G.vscene,G.vcam);r.autoClear=a}}
-export function initGfx(canvas,q){
- G.q=q;const ren=G.ren=new T.WebGLRenderer({canvas,antialias:q<2&&q>0,powerPreference:'high-performance',stencil:false});ren.shadowMap.enabled=true;ren.toneMapping=T.AgXToneMapping;ren.autoClear=false;ren.info.autoReset=false;
+/* gölge kamerasının enine göre yumuşama katsayısı (güneşin görünen çapı) */
+const yaric=()=>{const s=G.sun.shadow;s.radius=G.gx.golge>2?8+230*.030/(s.camera.right*2):G.q>1?1.6:1};
+const GB=[2048,2048,3072,4096];
+export function initGfx(canvas,q,gx){
+ G.q=q;G.gx=coz(q,gx);const ren=G.ren=new T.WebGLRenderer({canvas,antialias:q<2&&q>0,powerPreference:'high-performance',stencil:false});ren.shadowMap.enabled=true;ren.toneMapping=T.AgXToneMapping;ren.autoClear=false;ren.info.autoReset=false;
  G.noise=noiseTex();G.puff=puffTex();G.cam.rotation.order='YXZ';G.scene.add(G.cam);
- G.sun=new T.DirectionalLight(0xffffff,4);G.sun.castShadow=true;G.sun.shadow.mapSize.setScalar(quality().sh);G.sun.shadow.bias=-.00025;G.sun.shadow.normalBias=.045;G.sun.shadow.radius=q>1?1.6:1;G.scene.add(G.sun,G.sun.target);
+ G.sun=new T.DirectionalLight(0xffffff,4);G.sun.castShadow=true;G.sun.shadow.mapSize.setScalar(GB[G.gx.golge]);G.sun.shadow.bias=-.00025;G.sun.shadow.normalBias=.045;G.scene.add(G.sun,G.sun.target);
  G.vsun=new T.DirectionalLight(0xffffff,3);G.vscene.add(G.vsun,G.vsun.target);G.vfl=new T.PointLight(0xffb060,0,3,1.6);G.vscene.add(G.vfl);
  G.hemi=new T.HemisphereLight(0xffffff,0x888888,0);G.scene.add(G.hemi);G.flash=[0,1,2].map(()=>{const l=new T.PointLight(0xffa850,0,14,1.8);G.scene.add(l);return l});G.fi=0;
  G.smoke=new Parts(q>1?900:420,false);G.fire=new Parts(q>1?500:240,true);G.scene.add(G.smoke.m,G.fire.m);G.decals=new Decals(q>1?260:120);G.scene.add(G.decals.m);
  setupQ();addEventListener('resize',size)}
-function setupQ(){const ren=G.ren,lt=LT();ren.shadowMap.type=G.q>1?T.PCFSoftShadowMap:lt?T.BasicShadowMap:T.PCFShadowMap;G.hemi.visible=lt;G.flash.forEach((l,i)=>{l.visible=!lt||!i});G.fi=0;G.comp?.dispose();G.comp=null;const c=quality();
- if(c.comp){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});const p=G.comp=new EffectComposer(ren,rt);p.addPass(new RenderPass(G.scene,G.cam));
-  if(c.ao){const a=G.ao=new GTAOPass(G.scene,G.cam,4,4);a.updateGtaoMaterial({radius:.38,distanceExponent:1.6,thickness:1,scale:1.15,samples:12});a.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});a.blendIntensity=.8;/* yarı çözünürlükte hesaplanır, birleştirirken büyütülür */{const f=a.setSize;a.setSize=function(w,h){f.call(this,Math.ceil(w*.5),Math.ceil(h*.5))}}a.overrideVisibility=function(){const c=this._visibilityCache;this.scene.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.material?.transparent||o.material?.alphaTest>0)o.visible=false})};p.addPass(a);G.isin=new IsinPass(G.cam,a);p.addPass(G.isin)}else G.ao=G.isin=null;
-  p.addPass(new ViewPass());G.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.05);{/* tek bir geçersiz piksel parlamayla bütün ekrana yayılmasın */const h=G.bloom.materialHighPassFilter;h.fragmentShader=h.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.);texel=min(texel,vec4(60000.));');h.needsUpdate=true}p.addPass(G.bloom);/* güneş hüzmesi, keskinlik ve köşe karartma son geçişin içinde: ayrı geçiş açılmaz */
-  const o=G.rays=new OutputPass(),m=o.material,K='gl_FragColor = texture2D( tDiffuse, vUv );';if(!m.fragmentShader.includes(K))throw new Error('Son geçiş değişmiş');Object.assign(o.uniforms,{sp:{value:new T.Vector3()},sc:{value:new T.Color()},px:{value:new T.Vector2(1,1)},as:{value:1}});
-  m.fragmentShader=m.fragmentShader.replace('void main() {',`uniform vec3 sp,sc;uniform vec2 px;uniform float as;
+function setupQ(){const ren=G.ren,lt=LT(),x=G.gx;ren.shadowMap.type=x.golge>1?T.PCFSoftShadowMap:x.golge<1?T.BasicShadowMap:T.PCFShadowMap;ren.toneMapping=x.ton?T.ACESFilmicToneMapping:T.AgXToneMapping;poz();yaric();GXU.value.set(x.sss,x.rim,x.ayr?1:0,x.ayr>1?1:0);SUU.value.y=x.su&&SUU.value.z?1:0;
+ G.hemi.visible=lt;G.flash.forEach((l,i)=>{l.visible=!lt||!i});G.fi=0;if(G.comp){for(const p of G.comp.passes)p.dispose?.();G.comp.renderTarget1.depthTexture?.dispose();G.comp.renderTarget2.depthTexture?.dispose();G.comp.dispose()}G.comp=G.ao=G.isin=G.bloom=null;
+ if(x.comp){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:x.aa>1?4:0});rt.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);const p=G.comp=new EffectComposer(ren,rt);/* kopya derinlik aynı belleği paylaşır, okurken yazılmasın */p.renderTarget2.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);p.addPass(new RenderPass(G.scene,G.cam));
+  if(x.gbuf){const a=G.ao=new GTAOPass(G.scene,G.cam,4,4);a.output=GTAOPass.OUTPUT.Off;a.needsSwap=false;a.updateGtaoMaterial({radius:x.ao>2?.5:.38,distanceExponent:1.6,thickness:1,scale:1.15,samples:[8,8,12,16][x.ao]});a.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:[8,8,12,16][x.ao]});/* yarı çözünürlükte hesaplanır, birleştirirken büyütülür */{const f=a.setSize;a.setSize=function(w,h){f.call(this,Math.ceil(w*.5),Math.ceil(h*.5))}}a.overrideVisibility=function(){/* saydamlar ve büyük haritada uzaktakiler yüzey yönü çizimine girmez */const c=this._visibilityCache,k=G.cam.position,uz=G.big?95:1e9,sak=o=>{c.set(o,true);o.visible=false},gez=o=>{if(!o.visible||o.isBone)return;const m=o.material;if(m){if(o.isPoints||o.isLine||o.isSprite||m.transparent||m.alphaTest>0)return sak(o);if(G.big&&!o.isSkinnedMesh){const b=o.boundingSphere||o.geometry.boundingSphere;if(b&&uzC.copy(b.center).applyMatrix4(o.matrixWorld).distanceTo(k)-b.radius*o.matrixWorld.getMaxScaleOnAxis()>uz)return sak(o)}}for(const q of o.children)gez(q)};gez(this.scene);this.scene.matrixWorldAutoUpdate=false};a.restoreVisibility=function(){for(const[o,v]of this._visibilityCache)o.visible=v;this._visibilityCache.clear();this.scene.matrixWorldAutoUpdate=true};
+   /* yalnız yansıma ya da seken ışık açıksa yüzey yönü çizilir, gölge hesabı atlanır */if(!x.ao)a.renderPass=()=>{};p.addPass(a)}
+  if(x.gbuf||x.temas||x.sis){G.isin=new IsinPass(G.cam,G.ao,x,G.noise);p.addPass(G.isin)}
+  p.addPass(new ViewPass());if(x.parla){G.bloom=new UnrealBloomPass(new T.Vector2(4,4),x.parla>1?.26:.15,x.parla>1?.6:.35,1.05);/* tek bir geçersiz piksel parlamayla bütün ekrana yayılmasın */const h=G.bloom.materialHighPassFilter;h.fragmentShader=h.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.);texel=min(texel,vec4(60000.));');h.needsUpdate=true;p.addPass(G.bloom)}/* güneş hüzmesi, keskinlik ve köşe karartma son geçişin içinde: ayrı geçiş açılmaz */
+  const o=G.rays=new OutputPass(),m=o.material,K='gl_FragColor = texture2D( tDiffuse, vUv );';if(!m.fragmentShader.includes(K))throw new Error('Son geçiş değişmiş');Object.assign(o.uniforms,{sp:{value:new T.Vector3()},sc:{value:new T.Color()},px:{value:new T.Vector2(1,1)},as:{value:1},tn:{value:x.ton}});
+  m.fragmentShader=m.fragmentShader.replace('void main() {',`uniform vec3 sp,sc;uniform vec2 px;uniform float as,tn;
    vec3 sm(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;return (c.r>=0.&&c.g>=0.&&c.b>=0.)?min(c,vec3(60.)):vec3(0.);}
    void main() {`).replace(K,`vec2 u=vUv;vec3 c=sm(u);float l=dot(c,vec3(.33));vec3 b=(sm(u+vec2(px.x,0.))+sm(u-vec2(px.x,0.))+sm(u+vec2(0.,px.y))+sm(u-vec2(0.,px.y)))*.25;c=max(c+clamp(c-b,-.12*(l+.05),.12*(l+.05))*.7,0.);
     if(sp.z>0.){vec2 d=(sp.xy-u)/16.;float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),a=0.,w=1.;vec2 p=u+d*j;for(int i=0;i<16;i++){float q=dot(sm(clamp(p,0.,1.)),vec3(.33));a+=smoothstep(1.1,3.2,q)*w;w*=.93;p+=d;}
      vec2 e=(sp.xy-u)*vec2(as,1.);c+=sc*a*sp.z*.0105*exp(-dot(e,e)*1.5);}
-    vec2 v=(u-.5)*vec2(mix(1.,as,.35),1.);c*=1.-.28*smoothstep(.16,.62,dot(v,v)*1.25);{float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,1.2),0.);c=.2*pow(c/.2,vec3(1.16));c*=mix(vec3(.95,1.,1.07),vec3(1.03,1.,.965),smoothstep(.02,.6,L));}gl_FragColor=vec4(c,1.);`);p.addPass(o)}
+    vec2 v=(u-.5)*vec2(mix(1.,as,.35),1.);c*=1.-.28*smoothstep(.16,.62,dot(v,v)*1.25);{float L=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(L),c,mix(1.2,1.08,tn)),0.);c=.2*pow(c/.2,vec3(mix(1.16,.95,tn)));c*=mix(vec3(.95,1.,1.07),vec3(1.03,1.,.965),smoothstep(.02,.6,L));}gl_FragColor=vec4(c,1.);`);p.addPass(o);if(x.aa===1||x.aa===3)p.addPass(new FxaaPass())}
  size()}
-export function setQuality(q){if(q===G.q)return;const tx=Q[q].tex!==quality().tex;G.q=q;G.sun.shadow.mapSize.setScalar(quality().sh);G.sun.shadow.map?.dispose();G.sun.shadow.map=null;setupQ();return tx}
+const golgeYeni=()=>{const h=G.sun.shadow;h.mapSize.setScalar(GB[G.gx.golge]);h.map?.dispose();h.map=null;G.ren.shadowMap.needsUpdate=true};
+export function setQuality(q,gx){const e=G.gx;G.gx=coz(q,gx);if(q===G.q){/* tek tek efektler: harita yeniden kurulmaz */if(e.golge!==G.gx.golge)golgeYeni();setupQ();if(e.golge!==G.gx.golge)for(const S of[G.scene,G.vscene])S.traverse(o=>{for(const m of[o.material].flat())if(m)m.needsUpdate=true});size();return false}
+ const tx=Q[q].tex!==quality().tex;G.q=q;golgeYeni();setupQ();return tx}
 G.scale=1;
-export function size(){const w=innerWidth||1,h=innerHeight||1,pr=Math.min(devicePixelRatio||1,quality().pr*(G.q<2?1.25:1))*G.scale;G.ren.setPixelRatio(pr);G.ren.setSize(w,h,false);G.comp?.setPixelRatio(pr);G.comp?.setSize(w,h);G.cam.aspect=G.vcam.aspect=w/h;G.cam.updateProjectionMatrix();G.vcam.updateProjectionMatrix()}
+export function size(){const w=innerWidth||1,h=innerHeight||1,pr=Math.min(devicePixelRatio||1,quality().pr*(G.q<2?1.25:1))*G.scale*OLC[G.gx.olc];G.ren.setPixelRatio(pr);G.ren.setSize(w,h,false);if(G.comp)for(const p of G.comp.passes)if(p instanceof FxaaPass)G.fx=p;G.comp?.setPixelRatio(pr);G.comp?.setSize(w,h);G.cam.aspect=G.vcam.aspect=w/h;G.cam.updateProjectionMatrix();G.vcam.updateProjectionMatrix()}
 const sunP=new T.Vector3(),sunF=new T.Vector3();let shN=0;export const shadowOnce=()=>{G.ren.shadowMap.needsUpdate=true};
+/* birleştirme geçişine güneş, sis ve en yakın lambalar */
+const uzC=new T.Vector3(),iA=new T.Color(),iL=[];let lN=0;
+function isik(){const u=G.isin.u,s=G.sky,h=G.sun.shadow,wx=ENVU.value;if(!s)return;u.tS.value=h.map?.texture||null;u.Sm.value=h.matrix;u.Lw.value.copy(G.sunDir);u.Lv.value.copy(G.sunDir).transformDirection(G.cam.matrixWorldInverse);u.Lc.value.copy(G.sun.color).multiplyScalar(Math.min(4,G.sun.intensity)*(s.st?1.3:1));u.gsK.value=s.st?.35:.3+.075*Math.min(4.5,G.sun.intensity);u.aoK.value=.68;u.lG.value=s.st?17:G.ic?8:0;
+ u.Am.value.copy(G.scene.fog?.color||iA.set(0x888888)).multiplyScalar(s.st?.24:.34);/* yoğunluk: açık havada ince toz, sabah ve akşam daha çok, sis ve yağmurda belirgin */const uz=G.scene.fog?.far||200,sisli=uz<60,k=sisli?.028:wx.x>.4?.012:wx.y>.4?.008:s.st?.0075:s.el<.36?.0085:.0045;u.yo.value.set(k*(G.ic?1.5:1),G.big?Math.min(6,Math.max(0,G.cam.position.y-8)):0,G.big?.05:.10,sisli?48:80);u.za.value=G.time;
+ if(lN++%12===0){iL.length=0;const c=G.cam.position;if(G.lamps&&(s.st||G.ic))for(const l of G.lamps){const d=(l[0]-c.x)**2+(l[1]-c.y)**2+(l[2]-c.z)**2;if(d<4900)iL.push([d,l])}iL.sort((a,b)=>a[0]-b[0]);for(let i=0;i<LAMBA;i++){const q=iL[i];if(q)u.lm.value[i].set(q[1][0],q[1][1],q[1][2],(s.st?.075:.04)*(1-q[0]/4900));else u.lm.value[i].w=0}}}
 export function render(dt,showView){
  G.time+=dt;ENVU.value.w=G.time%600;G.kare?.(dt);const s=G.scene.fog;if(s)for(const p of[G.smoke]){p.m.material.uniforms.fc.value.copy(s.color);p.m.material.uniforms.fr.value.set(s.near,s.far)}
  G.smoke.step(dt,G.cam);G.fire.step(dt,G.cam);for(const l of G.flash)l.intensity*=Math.exp(-dt*22);
- /* gölge haritası karede bir kez çizilir: otomatikte ortam gölgesi geçişi onu ikinci kez çizdiriyordu */{const m=G.ren.shadowMap;m.autoUpdate=false;/* zorlanınca önce gölge seyrekleşir, sonra ortam gölgesi kapanır */if(G.q>1&&G.scale>.9||G.q>0&&++shN%2===0)m.needsUpdate=true;if(G.ao)G.ao.enabled=G.scale>.8;if(G.isin)G.isin.enabled=G.rt!==false&&G.ao.enabled&&G.scale>.9}G.vscene.visible=showView;G.ren.info.reset();
+ /* gölge haritası karede bir kez çizilir: otomatikte ortam gölgesi geçişi onu ikinci kez çizdiriyordu */{const m=G.ren.shadowMap;m.autoUpdate=false;/* zorlanınca önce gölge seyrekleşir, sonra ortam gölgesi kapanır */if(G.q>1&&G.scale>.9||G.q>0&&++shN%2===0)m.needsUpdate=true;if(G.ao)G.ao.enabled=G.scale>.75;if(G.isin){G.isin.enabled=G.scale>.75;isik()}}G.suYan?.();G.vscene.visible=showView;G.ren.info.reset();
  // el modelinin ışığı kamerayla birlikte döner
  G.vsun.position.copy(G.sunDir).applyQuaternion(G.cam.quaternion.clone().invert()).multiplyScalar(3);G.vsun.intensity+=((G.vlit??1)*G.vI-G.vsun.intensity)*Math.min(1,dt*8);
  G.vscene.environmentRotation.setFromQuaternion(G.cam.quaternion.clone().invert());

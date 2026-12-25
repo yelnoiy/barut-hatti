@@ -15,7 +15,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Barut Hattı")]
 [assembly: AssemblyProduct("Barut Hattı")]
-[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
 
 /* Tek dosyalık kabuk: oyun ve WebView2 kitaplıkları EXE'nin içinde durur, ilk açılışta LocalAppData'ya açılır. */
 static class Program {
@@ -63,6 +63,26 @@ class Win : Form {
   void Bildir(string s, string m) {
     try { BeginInvoke((Action)(() => { try { web.CoreWebView2.ExecuteScriptAsync("window.__update&&window.__update('" + s + "','" + m.Replace("\\", "/").Replace("'", " ").Replace("\r", " ").Replace("\n", " ") + "')"); } catch { } })); } catch { }
   }
+  /* ayarlar güncellemeden ve tarayıcı belleğinden bağımsız bir dosyada durur; yarım yazılırsa yedek okunur */
+  string ayar;
+  static bool Saglam(string s) { return s != null && s.Length > 2 && s.Length < 4000000 && s[0] == '{' && s[s.Length - 1] == '}'; }
+  string AyarOku() {
+    foreach (var p in new[] { ayar, ayar + ".yedek" }) try { if (File.Exists(p)) { var s = File.ReadAllText(p).Trim(); if (Saglam(s)) return s; } } catch { }
+    return null;
+  }
+  void AyarYaz(string s) {
+    if (!Saglam(s)) return;
+    try {
+      Directory.CreateDirectory(Path.GetDirectoryName(ayar));
+      File.WriteAllText(ayar + ".yeni", s);
+      if (File.Exists(ayar)) File.Replace(ayar + ".yeni", ayar, ayar + ".yedek"); else File.Move(ayar + ".yeni", ayar);
+    } catch { }
+  }
+  static string JsMetin(string s) {
+    var b = new System.Text.StringBuilder("\"");
+    foreach (char c in s) if (c < 32 || c > 126 || c == '"' || c == '\\' || c == '<') b.Append("\\u").Append(((int)c).ToString("x4")); else b.Append(c);
+    return b.Append('"').ToString();
+  }
   protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); if (gun != null && gun.Hazir) gun.Uygula(); }
 
   public Win(string root, string dir, string[] args) {
@@ -73,6 +93,7 @@ class Win : Form {
     bool windowed = Array.IndexOf(args, "--pencere") >= 0;
     string profile = "profile", extra = "";
     foreach (var a in args) { if (a.StartsWith("--profil=")) profile = "profile-" + Path.GetFileName(a.Substring(9)); if (a.StartsWith("--remote-debugging-port=")) extra = " " + a; }
+    ayar = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BarutHatti", profile == "profile" ? "ayarlar.json" : "ayarlar-" + profile.Substring(8) + ".json");
     if (!windowed) SetFull(true);
     Load += async (s, e) => {
       try {
@@ -87,9 +108,10 @@ class Win : Form {
         c.WindowCloseRequested += (o, x) => Close();
         c.PermissionRequested += (o, x) => { if (x.PermissionKind == CoreWebView2PermissionKind.Microphone && x.Uri.StartsWith("https://barut.example/")) x.State = CoreWebView2PermissionState.Allow; };
         c.NewWindowRequested += (o, x) => x.Handled = true;
-        c.WebMessageReceived += (o, x) => { string m = x.TryGetWebMessageAsString(); if (m == "quit") Close(); if (m == "full") SetFull(!full); if (m == "surum") Process.Start("https://github.com/yelnoiy/barut-hatti/releases/latest");
+        c.WebMessageReceived += (o, x) => { string m = x.TryGetWebMessageAsString(); if (m != null && m.StartsWith("ayar|") && x.Source.StartsWith("https://barut.example/")) { AyarYaz(m.Substring(5)); return; } if (m == "quit") Close(); if (m == "full") SetFull(!full); if (m == "surum") Process.Start("https://github.com/yelnoiy/barut-hatti/releases/latest");
           if (m == "yenile" && gun != null && gun.Hazir) { gun.Ac = true; Close(); }
           if (m != null && m.StartsWith("indir|") && x.Source.StartsWith("https://barut.example/")) { var q = m.Split('|'); if (q.Length == 3 && (gun == null || gun.Bitti)) { gun = new Guncelle(q[1], q[2], Bildir); gun.Basla(); } } };
+        string ay = AyarOku(); if (ay != null) await c.AddScriptToExecuteOnDocumentCreatedAsync("if(location.origin==='https://barut.example')window.__ayar=" + JsMetin(ay));
         c.Navigate("https://barut.example/index.html?app=exe");
         web.Focus();
       } catch (WebView2RuntimeNotFoundException) {

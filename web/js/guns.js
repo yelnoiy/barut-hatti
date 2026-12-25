@@ -131,12 +131,12 @@ export const NADES={he:{n:'El bombası',p:300,d:'Patlar, alan hasarı verir'},fl
 /* dokulu ve düz parçaları tek geometride birleştirir */
 export const birles=l=>{l=l.map(g=>g.index?g.toNonIndexed():g);if(l.some(g=>g.attributes.uvs))l=l.map(g=>{if(g.attributes.uvs)return g;const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setAttribute('uvs',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return q});return l.length>1?mergeGeometries(l):l[0]};
 /* silahların gövde renkleri: {kaynak malzeme: yeni malzeme}; 'mag1' yalnız şarjörü, 'bolt4' yalnız kapağı boyar */
-const BOYA={usp:{4:15},p250:{4:14},canik:{1:12,4:15},sar9:{1:15,4:0},five7:{1:12},deagle:{4:14},tec9:{4:0},mac10:{4:0},uzi:{4:0},mp9:{4:15},mp7:{4:12},ump:{4:15},p90:{4:15},nova:{1:15},xm:{4:0},galil:{2:15},an94:{2:15},bizon:{2:15},famas:{4:15},sg:{4:15},aug:{4:13,1:15},mpt76:{4:12,1:12},knt76:{4:12},kcr:{4:15},bora:{4:12},ssg:{1:13},awp:{4:13},vector:{4:15,1:15},g36c:{1:15},tavor:{1:12},scar:{4:12,mag4:12},fal:{4:0},aa12:{4:15,1:15},barrett:{4:12},m249:{4:0},negev:{4:15},pkm:{4:0},svd:{4:0},gl:{4:13},arbalet:{4:13,1:15},he:{4:13},smoke:{4:15},bomb:{4:13},minigun:{4:15}};
+const BOYA={galil:{2:15},an94:{2:15},bizon:{2:15},famas:{4:15},mpt76:{4:12,1:12},knt76:{4:12},kcr:{4:15},scar:{4:12,mag4:4},gl:{4:13}};
 const C={};export const hook={att:null};
 /* 'ak+5': AK, 5 numaralı eklenti bitleriyle */
 export function gunGeo(k){if(C[k])return C[k];const[b,m]=k.split('+');return C[k]=m?hook.att(gunGeo(b),+m):boya(F[b](),BOYA[b])}
 const boya=(g,r)=>{if(r)for(const k of['g','mag','bolt']){const m=g[k]?.attributes.mat;if(m)for(let i=0;i<m.count;i++){const x=m.getX(i),t=x>15?16:0,y=r[(k==='g'?'':k)+(x-t)]??r[x-t];if(y!==undefined)m.setX(i,y+t)}}return g};
 let one={};
-export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k);return one[k]=birles([g.g,g.mag,g.bolt].filter(Boolean))}
+export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k),t=birles([g.g,g.mag,g.bolt].filter(Boolean));/* çift tabanca simgede ve yerde yan yana */return one[k]=g.dual?birles([t,t.clone().applyMatrix4(new T.Matrix4().makeRotationX(.5).setPosition(-.05,-.05,-.13))]):t}
 export const gunTx=k=>gunGeo(k).tx;
 export const GUNKEYS=Object.keys(F);

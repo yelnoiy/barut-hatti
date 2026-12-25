@@ -18,6 +18,68 @@ Hepsi sadeleştirildi, birleştirildi, yeniden renklendirildi ya da yeniden doku
 | punkduck_wireless_headset | punkduck |
 | elvs_male_coveralls_1, elvs_male_shirt_untucked_bd1 | Elvaerwyn |
 
+Sketchfab silah, eşya ve araç modelleri, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ile. Hepsi değiştirildi: üçgen sayısı azaltıldı, parçalara ayrıldı, dokuları yeniden üretildi (`web/silah.bin`, `web/tasit.bin`, `web/tex/s_*.webp`, `web/tex/v_*.webp`).
+
+| Oyundaki yeri | Özgün model | Yapımcı |
+|---|---|---|
+| Glock 17/18 | [pistol GLOCK](https://sketchfab.com/3d-models/c6ae87582d5344c08b971527b102fa76) | king1of1kings |
+| USP | [Heckler & Koch USP Pistol](https://sketchfab.com/3d-models/972e3643000246e8959a6df509557bcc) | Urpo |
+| P250 | [SIG SAUER M17 P320](https://sketchfab.com/3d-models/e0c9faadfa3843ac8ecfd92b12b90e31) | RBG_illustrations |
+| Canik | [Walther P99](https://sketchfab.com/3d-models/8b8153f8d1594f598961b2345f47da9b) | tel-roman |
+| SAR9 | [Game-Ready : CZ 75 TS Czechmate](https://sketchfab.com/3d-models/455fc253735b4dd7a072fb64ae816ef6) | Akshay Kumar |
+| Five-seveN | [FN57](https://sketchfab.com/3d-models/d45a8f79a7c6447baefdc07bb4e49dea) | darthrevan271 |
+| Desert Eagle | [Desert Eagle](https://sketchfab.com/3d-models/334462df58b942759122567fa0b81113) | Minte Elseviers |
+| Tec-9 | [Submachine Gun](https://sketchfab.com/3d-models/85d319704eba40678af7e64df81ec58d) | J.J.West |
+| MAC-10 | [Ingram Mac 10](https://sketchfab.com/3d-models/a8d93858e7a2476db389ba3c05ca5a85) | Faheem Yusuf |
+| MP9 | [MP9](https://sketchfab.com/3d-models/9e6fa52550f84b2096905a7bde56d63a) | altncaglar |
+| MP5 | [MP5](https://sketchfab.com/3d-models/02e368d18936406eae0f84b21562d6d2) | Siedh |
+| MP7 | [MP7](https://sketchfab.com/3d-models/d64bdb37ae224897917f6ad65a35a562) | Siedh |
+| UMP | [UMP-45 (FREE)](https://sketchfab.com/3d-models/53ec6320f1c84960a5d49fa0b7a11480) | Vinoskii |
+| P90 | [SMG_90](https://sketchfab.com/3d-models/3b5371ff0db24407ab592997e5038ad3) | TORI106 |
+| Uzi | [Micro Uzi](https://sketchfab.com/3d-models/b63e34393404494b9463db6111932961) | FFeller |
+| Uzi (temel aldığı model) | [IMI Micro Uzi](https://sketchfab.com/models/353942bb48f840b48b3056a878ec2117) | dimaushakov123 |
+| Vector | [Kriss Vector](https://sketchfab.com/3d-models/47e55aeceb8d441493f77330a33d28b8) | Robin Vandenberghe |
+| Thompson | [Thompson M1A1 V2](https://sketchfab.com/3d-models/c206d286719e49fb8a0c1e90bb45e435) | FJH |
+| MP40 | [MP 40](https://sketchfab.com/3d-models/75e55a79d10b4bca97184dd99b976ded) | Sebastian Kansik |
+| SG 553 | [SG553 Assault Rifle](https://sketchfab.com/3d-models/92a2efa3086b4eec8ee93b910ce77aa1) | wburton |
+| AUG | [AUG](https://sketchfab.com/3d-models/8c976dec8f834784a6c77f77cf7fca93) | Foxx Assets |
+| G36C | [G36C](https://sketchfab.com/3d-models/5d6ff011ef7141d9b91ccd4f62f6cb50) | BrunoszwaPl |
+| Tavor | [Bullpup Rifle](https://sketchfab.com/3d-models/227e8ab28dde4c9e82e2c93e8d5b6705) | DJMaesen |
+| SCAR | [SCAR L](https://sketchfab.com/3d-models/48141819356643559761da09dd9e7841) | DelthorGames |
+| FAL | [FAL](https://sketchfab.com/3d-models/945238a836dd4d369f7d132b83074db5) | Shorty_Digitan |
+| Mk 14 | [Low Poly MK14](https://sketchfab.com/3d-models/9361b80c46184ab6b59f0920c1531b1a) | austincford |
+| Nova | [Classic Shotgun - Remington M31](https://sketchfab.com/3d-models/9f64764395c54cc7a67fd8a29b9dbabf) | minghauLoh |
+| XM1014 | [Renelli M4 (J.Wck CH2) Brand-Friendly version](https://sketchfab.com/3d-models/7e472e24152246708cac8b6f1613c7a8) | 8sianDude |
+| SPAS-12 | [Spas 12](https://sketchfab.com/3d-models/614140daf5e4467fa0e36b6c23d70621) | Luiz Bueno |
+| AA-12 | [AA 12](https://sketchfab.com/3d-models/fd2da447b2d04a2bbbae750855d1a524) | Arjun Perayil |
+| Negev | [LMG](https://sketchfab.com/3d-models/8c24d7374ea64bdab1c30f49c69d5ed8) | DJMaesen |
+| M249 | [M249 Machine Gun](https://sketchfab.com/3d-models/bf0105376a2d4c37926f3ce95316460d) | Kendrick Russell |
+| PKM | [PKP_pecheneg](https://sketchfab.com/3d-models/ee7b308b1a7d45479776aa1ca57faf0f) | chipmunkman |
+| MG42 | [MG42](https://sketchfab.com/3d-models/325abbe1c6614dd58480db5557c4c7a2) | AlbertoGalindo3D |
+| Minigun | [M134 handheld (Minigun)](https://sketchfab.com/3d-models/8f008c3e18934707a834cde8c72364f5) | Alexander_Borisevich |
+| Bombaatar | [Revolver Grenade Launcher](https://sketchfab.com/3d-models/11d54faae71c4d3090c6407b4f4a40af) | ShariffButler726 |
+| Roketatar | [RPG-7](https://sketchfab.com/3d-models/01c0fa7bb9e0439cac27264b3119a3fd) | Tactical_Gamer |
+| Bora | [Sniper rifle GameReady Free](https://sketchfab.com/3d-models/e520b234140049e7890db0b6c29d3925) | pashtetuser |
+| SSG | [Steyr SSG08](https://sketchfab.com/3d-models/140677fa03ed4703a9353ff4d5441914) | Yulia_vet.doc |
+| AWP | [AWM Rifle](https://sketchfab.com/3d-models/1dd45b1330e4420088de41e97d3a45b3) | pbk |
+| SVD | [SVD (Dragunov sniper rifle)](https://sketchfab.com/3d-models/2ac78fb5a0eb40f5a02a5b0a9f566abf) | LeroyCake |
+| Barrett | [M107 Sniper Rifle](https://sketchfab.com/3d-models/63a2768a60954e3990658da4e2683f71) | zacharykozak |
+| Arbalet | [CrossBow ZHNETS](https://sketchfab.com/3d-models/df1cdde9889348c590c701303496b6d1) | Andrewbezg |
+| Bıçak | [M9 Bayonet knife](https://sketchfab.com/3d-models/eb61a59f65e449d2a2eabbaef76a4a43) | Michael Karel |
+| Karambit | [Karambit](https://sketchfab.com/3d-models/dfd7606f189a413681305a39b8841ce8) | Diamonddogkz |
+| Flaş | [Flashbang grenade](https://sketchfab.com/3d-models/2799b0b859c74db6ae8752fdc6bb4c04) | Nikolay Kudrin |
+| Sis bombası | [M18 Smoke Grenade](https://sketchfab.com/3d-models/46343925ad0e47cf927e66da7953c372) | Vanillatography |
+| El bombası | [Grenade M67](https://sketchfab.com/3d-models/aed63c3b9ab34404877f99b6e14f4b68) | Zahar Kobyakov |
+| Molotof | [Molotov Cocktail](https://sketchfab.com/3d-models/ed00b521c7cb48ec930e42d9adf5ff17) | cjsavage56 |
+| C4 | [Simple Old C4](https://sketchfab.com/3d-models/43d3b6a933b04aea8006d790627f9555) | Blender3D |
+| Mayın | [Anti-tank mine](https://sketchfab.com/3d-models/95919557fa3144fb95f8e97a445f1c52) | Aleksandr Golovinov |
+| Yay | [Recurve Bow](https://sketchfab.com/3d-models/a2385a27e8a4416a829a08469196a6ce) | JeanStroh |
+| Motosiklet | [Akt Tt Ds 200 repainted](https://sketchfab.com/3d-models/c32f7b87090d4ce4b10c76e844dc86cd) | e-restrepo1114 |
+| Kamyon | [heavy army truck summer version (Russia)](https://sketchfab.com/3d-models/30159432e6254041803d192ab2cc0766) | Anton_M |
+| Zırhlı araç | [BTR 80A](https://sketchfab.com/3d-models/5e4b7a1b18c04ac68fcd76036feebfc8) | Alexandr Zhilkin |
+| Helikopter | [Helicopter](https://sketchfab.com/3d-models/91366449ce6842f784748a914e29d641) | irs1182 |
+| Tekne | [Assault Boat](https://sketchfab.com/3d-models/0d4fca4f2e014cd7b6aefd4653b1508c) | tnnv |
+
 ### CC0
 
 - [MakeHuman](http://www.makehumancommunity.org/) temel gövdesi, hedefleri ve iskeleti; topluluk varlıklarından toigo_gloves_short (MargaretToigo), learning_mma_fighting_gloves (learning), mindfront_aksel_skin (Mindfront), onlytheghosts_old_eurasian_male (OnlyTheGhosts), skin_male_african_middleage (Mindfront), old_slavic_male ve middleage_slavic_male (jartur69), viking_male (rehmanpolanski), light_skin_male_ginger (toigo). Lisans, varlık paketlerinin listesindeki kayda göredir.

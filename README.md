@@ -28,7 +28,7 @@ Bilmen gerekenler:
 - Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
 - Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır. İlk aktarma sunucusuna ulaşılamazsa sırayla beş yedek denenir.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Herkes aynı sürümü kullanmalı. 3.0.0, eski sürümlerle aynı odaya giremez.
+- Herkes aynı sürümü kullanmalı. 3.1.0, eski sürümlerle aynı odaya giremez.
 - Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
 - Battle royale online oynanırken oda sahibinin cihazı bütün maçı yürütür (bilgisayarda 48, telefonda 32 kişi); odayı bilgisayardan kurmak daha akıcı olur.
 
