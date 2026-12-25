@@ -1,7 +1,7 @@
 // Oyun durumunu sahneye çevirir: askerler, silahlar, mermi izleri, patlamalar, kan, kovanlar, sesler.
 import {G,T,gunMat,flashAt} from './gfx.js';
 import {Soldier,View} from './human.js';
-import {gunGeo,gunWhole} from './guns.js';
+import {gunGeo,gunWhole,gunTx} from './guns.js';
 import {HK,S,W,cur,eye,leanOff,angd,isM,wp,mk as gk,dirOf} from './game.js';
 import {floorAt,ground,hW,cast,MAP,MID,N,S as CS,K} from './world.js';
 import {play,shotSnd,listener,ring} from './audio.js';
@@ -26,7 +26,7 @@ export function makeSoldiers(lo){for(const s of V.sol)s?.dispose();V.lo=lo;V.sno
 const mk=e=>{const s=new Soldier(e.lk||e.team,V.lo,V.snow,e.out);s.sw_=-1;s.stp=0;s.g.visible=false;G.scene.add(s.g);return s};
 export function clearShow(){for(const s of V.sol)s?.dispose();V.sol=[];for(const m of[nadeM,itemM]){for(const o of m.values())G.scene.remove(o);m.clear()}if(bombM)bombM.visible=false;bombL.intensity=0;G.smoke.L.length=G.fire.L.length=0;clearModes();G.decals.clear();for(const t of trs){t.t=0;t.m.visible=false}V.shake=0}
 function spawn(d){const e=S.ents[d.e];let s=V.sol[d.e];if(!s)return;if(s.team!==(e.lk||e.team)||s.out!==(e.out||'')){s.dispose();s=V.sol[d.e]=mk(e)}s.up();s.g.visible=true;s.sw_=-1;s.g.position.set(e.x,e.y,e.z)}
-const mesh=(k,skin='fabrika')=>{const m=new T.Mesh(gunWhole(k),gunMat(skin));m.castShadow=G.q>0;return m};
+const mesh=(k,skin='fabrika')=>{const m=new T.Mesh(gunWhole(k),gunMat(skin,0,gunTx(k)));m.castShadow=G.q>0;return m};
 const FWD={x:0,z:-1,c:.3},fv=new T.Vector3();
 export function showStep(dt){V.fr=(V.fr||0)+1;G.cam.getWorldDirection(fv);const fl=Math.hypot(fv.x,fv.z)||1;FWD.x=fv.x/fl;FWD.z=fv.z/fl;FWD.c=Math.cos(Math.min(1.5,Math.atan(Math.tan(G.cam.fov*Math.PI/360)*G.cam.aspect)+.25));
  S.ents.forEach((e,i)=>{const s=V.sol[i];if(!s||!s.g.visible)return;if(!e.alive&&s.rag){s.pose(null,dt);return}if(!e.alive)return;const me=e===V.hide,k=held(e);

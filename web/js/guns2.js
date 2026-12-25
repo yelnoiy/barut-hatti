@@ -1,7 +1,7 @@
 // 2.0 silahları ve eklentiler. Ölçüler guns.js ile aynı: milimetre, namlu ileri (f), yukarı (y).
 import * as T from 'three';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
-import {F,B,Mm,hook,grip,guard,curveMag,irons,dot,scope,supp,pistol,ar,ak,sniper,shotgun} from './guns.js';
+import {F,B,Mm,hook,birles,grip,guard,curveMag,irons,dot,scope,supp,pistol,ar,ak,sniper,shotgun} from './guns.js';
 const{ST,PO,WD,MT,SK,GL,BR,RB,RD,GW,BL,ED}=Mm;
 const trig=(b,f=42)=>b.ext([[f,8],[f+5,8],[f+3,-5],[f+6,-15],[f+2,-16],[f-3,-5]],6,ST,{b:1});
 const stock=(b,f0,l,y0,y1,id=PO,w=32)=>b.ext([[f0,y1],[f0-l,y1-4],[f0-l-4,y1-14],[f0-l-6,y0-66],[f0-l+8,y0-70],[f0-l*.45,y0-14],[f0,y0]],w,id,{b:7,s:2}).bx(f0-l-14,f0-l-3,y0-68,y1-6,w,RB,{b:3});
@@ -84,5 +84,5 @@ export function withAtt(base,m){const i={...base},b=new B(),[mf,my]=i.mz;let ex=
  const lf=i.pistol?70:Math.min(mf-60,(i.lh?.[0]||150)+70),ly=i.pistol?6:(i.lh?.[1]||40);if(m&8){b.bx(lf-24,lf+22,ly+2,ly+20,14,MT,{x:i.pistol?0:24,b:3}).cy(3,lf+22,lf+23,ly+11,GW,{x:i.pistol?0:24,n:10});i.las=[lf+23,ly+11]}
  if(m&64){const x=i.pistol?0:-25,y=ly-(i.pistol&&m&8?16:-10);b.cy(11,lf-34,lf+30,y,MT,{x}).cy(14,lf+18,lf+40,y,MT,{x}).cy(12,lf+40,lf+40.6,y,ED,{x});i.fen=1}
  if(m&32&&!i.pistol){const f=(i.lh?.[0]||180)+4,y=(i.lh?.[1]||40)-18;b.ext([[f-14,y+12],[f+16,y+12],[f+11,y-64],[f-12,y-64]],26,PO,{b:8,s:2});i.lh=[f,y-30];i.vert=1}
- const e=b.p.g.length?b.end({}).g:null;if(e)i.g=mergeGeometries([i.g,e]);if(m&16&&i.mag){i.mag=i.mag.clone().scale(1,1.32,1);i.mag.computeBoundingSphere()}i.g.computeBoundingSphere();return i}
+ const e=b.p.g.length?b.end({}).g:null;if(e)i.g=birles([i.g,e]);if(m&16&&i.mag){i.mag=i.mag.clone().scale(1,1.32,1);i.mag.computeBoundingSphere()}i.g.computeBoundingSphere();return i}
 hook.att=withAtt;

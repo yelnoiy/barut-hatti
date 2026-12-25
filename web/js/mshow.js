@@ -1,6 +1,6 @@
 // Oyun türlerinin sahnedeki parçaları: bölge halkaları, bayrak, künye, rehine ve saklambaç eşyaları.
 import {G,T,gunMat} from './gfx.js';
-import {gunWhole} from './guns.js';
+import {gunWhole,gunTx} from './guns.js';
 import {Soldier} from './human.js';
 import {S} from './game.js';
 import {hW} from './world.js';
@@ -24,7 +24,7 @@ const kill=o=>{G.scene.remove(o);o.traverse?.(q=>{if(q.isMesh&&!q.userData.sh){q
 export function clearModes(){for(const z of zones){G.scene.remove(z);z.material.dispose()}zones.length=0;for(const o of objs.values())o.s?o.s.dispose():G.scene.remove(o.m);objs.clear();for(const o of props.values())kill(o.g);props.clear()}
 export const isProp=e=>S.md?.R?.[e.id]?.startsWith?.('p:');
 export function modeShow(dt){const m=S.md||{},Z=m.z||[];for(let i=0;i<Math.max(zones.length,Z.length);i++){const q=Z[i];if(!q){if(zones[i])zones[i].visible=false;continue}const z=zone(i),cp=S.mode==='parkur';z.visible=S.mode!=='vip'||S.me?.team==='CT'||S.phase==='over';z.position.set(q.x,q.y,q.z);z.scale.set(q.r,cp?1.1:1.7,q.r);z.material.uniforms.C.value.set(cp?(i<=(S.me?.cpn??-1)?'#6bd08a':'#ffd257'):q.o>=0?COL[S.side[q.o]]:COL.yok);z.material.uniforms.p.value=q.p||0}
- const seen=new Set();for(const q of m.o||[]){if(S.mode==='br'&&q.g!==S.me?.g)continue;const id=q.k+(q.id??q.n??q.g);seen.add(id);let o=objs.get(id);if(o&&q.k==='bayrak'&&o.tm!==S.side[q.g]){G.scene.remove(o.m);objs.delete(id);o=null}if(!o){o={};if(q.k==='rehine'){o.s=new Soldier('R',V.lo,false);o.s.gun.visible=false;G.scene.add(o.s.g);o.m=o.s.g}else{const g=gunWhole(q.k),c=q.k==='bayrak'?(o.tm=S.side[q.g]):0;o.m=new T.Mesh(g,q.k==='bayrak'?flagM(c):gunMat('fabrika'));o.m.castShadow=G.q>0;G.scene.add(o.m)}objs.set(id,o)}
+ const seen=new Set();for(const q of m.o||[]){if(S.mode==='br'&&q.g!==S.me?.g)continue;const id=q.k+(q.id??q.n??q.g);seen.add(id);let o=objs.get(id);if(o&&q.k==='bayrak'&&o.tm!==S.side[q.g]){G.scene.remove(o.m);objs.delete(id);o=null}if(!o){o={};if(q.k==='rehine'){o.s=new Soldier('R',V.lo,false);o.s.gun.visible=false;G.scene.add(o.s.g);o.m=o.s.g}else{const g=gunWhole(q.k),c=q.k==='bayrak'?(o.tm=S.side[q.g]):0;o.m=new T.Mesh(g,q.k==='bayrak'?flagM(c):gunMat('fabrika',0,gunTx(q.k)));o.m.castShadow=G.q>0;G.scene.add(o.m)}objs.set(id,o)}
   const c=q.by>=0?S.ents[q.by]:null;if(o.s){const e=c;if(e){const s=Math.sin(e.yaw),k=Math.cos(e.yaw);o.m.position.set(e.x+s*.34,e.y+.62-e.crouch*.4,e.z+k*.34);o.m.rotation.y=e.yaw;o.s.pose({vx:0,vz:0,crouch:.9,pitch:.5,lean:0,reload:-1,swing:-1,act:0},dt)}else{o.m.position.set(q.x,q.y,q.z);o.s.pose({vx:0,vz:0,crouch:1,pitch:-.5,lean:0,reload:-1,swing:-1,act:1},dt)}o.s.gun.visible=false;o.m.visible=!(c&&c===V.hide)}
   else if(c){o.m.position.set(c.x+Math.sin(c.yaw)*.2,c.y+.75-c.crouch*.4,c.z+Math.cos(c.yaw)*.2);o.m.rotation.set(0,c.yaw,.12);o.m.visible=c!==V.hide}else{o.m.visible=true;const f=q.k==='kunye';o.m.position.set(q.x,q.y+(f?.55+Math.sin(S.time*2.4+q.id)*.08:0),q.z);o.m.rotation.set(0,f?S.time*1.8:.4,0);if(f)o.m.scale.setScalar(2.4)}}
  for(const[k,o]of objs)if(!seen.has(k)){o.s?o.s.dispose():G.scene.remove(o.m);objs.delete(k)}

@@ -3,6 +3,7 @@ import {G,T,worldMat} from './gfx.js';
 import {DY,SG,MAP,N,S as CS,K,hW,dynStep,dynReset,dynSet,roofAt,ENV,blocked} from './world.js';
 import {S,ev,W,wp,cur,foe,boomAt,dirOf,angd} from './game.js';
 import {play} from './audio.js';
+import {esyaGeo,esyaMat,esyaBoy} from './esya.js';
 import {explode} from './show.js';
 const R=Math.random,auth=()=>S.role!==2,cl=(v,a,b)=>v<a?a:v>b?b:v;
 const mid=o=>o.t==='kapi'||o.t==='cam'?[o.x,o.y+1.2,o.z]:[o.x,o.y+.6,o.z];
@@ -34,11 +35,11 @@ export function zipStep(e,dt,jump){const q=e.zip;if(!e.alive){e.zip=0;return}if(
 /* ---------- görüntü ---------- */
 let D=[],grp=null,glM=null;const mt=(n,c)=>{const m=worldMat(n);return m},tint=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set([...c,1],i*4);g.setAttribute('color',new T.BufferAttribute(a,4));return g};
 const box=(w,h,d,c)=>tint(new T.BoxGeometry(w,h,d),c),mesh=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=G.q>0;return o};
-export function dynBuild(){if(grp){G.scene.remove(grp);grp.traverse(o=>o.geometry?.dispose())}grp=new T.Group();G.scene.add(grp);D=[];glM=glM||new T.MeshStandardMaterial({color:'#bcd6dc',transparent:true,opacity:.22,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide,envMapIntensity:1.6});
+export function dynBuild(){if(grp){G.scene.remove(grp);grp.traverse(o=>{if(!o.userData.ort)o.geometry?.dispose()})}grp=new T.Group();G.scene.add(grp);D=[];glM=glM||new T.MeshStandardMaterial({color:'#bcd6dc',transparent:true,opacity:.22,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide,envMapIntensity:1.6});
  for(const o of DY){const g=new T.Group();if(o.t==='kapi'){const p=new T.Group();p.add(mesh(box(o.w,o.h,.07,[.62,.5,.4]),mt('wood')).translateX(o.w/2).translateY(o.h/2));for(const s of[-1,1])p.add(mesh(box(.05,.2,.05,[.8,.75,.6]),mt('metal')).translateX(o.w-.14).translateY(1.05).translateZ(s*.07));p.position.set(-o.w/2,0,0);g.add(p);g.p=p;for(const s of[-1,1])g.add(mesh(box(.12,o.h+.1,.18,[.5,.5,.52]),mt('metal')).translateX(s*(o.w/2+.05)).translateY(o.h/2));g.add(mesh(box(o.w+.24,.12,.18,[.5,.5,.52]),mt('metal')).translateY(o.h+.06));
    if(3-o.w>.3)for(const s of[-1,1])g.add(mesh(box((3-o.w)/2,o.h+.1,.14,[.8,.8,.8]),mt('concrete')).translateX(s*(o.w/2+(3-o.w)/4)).translateY(o.h/2));const top=(roofAt(o.x+.01,o.z+.01)||3.4)-o.h-.1;if(top>.1)g.add(mesh(box(3,top,.14,[.85,.85,.83]),mt('concrete')).translateY(o.h+.1+top/2));if(o.ax)g.rotation.y=Math.PI/2}
   else if(o.t==='cam'){const q=new T.Mesh(new T.PlaneGeometry(o.w,o.h),glM);q.position.y=o.h/2;q.renderOrder=3;g.add(q);g.q=q;for(const y of[.03,o.h])g.add(mesh(box(o.w,.07,.09,[.4,.42,.45]),mt('metal')).translateY(y));for(let x=-o.w/2;x<=o.w/2+.01;x+=o.w/Math.max(1,Math.round(o.w/3)))g.add(mesh(box(.06,o.h,.08,[.4,.42,.45]),mt('metal')).translateX(x).translateY(o.h/2));if(o.ax)g.rotation.y=Math.PI/2}
-  else if(o.t==='varil'){const b=mesh(tint(new T.CylinderGeometry(.4,.4,1.12,18),[.95,.16,.1]),mt('metal'));b.position.y=.56;g.add(b);for(const y of[.38,.76]){const r=mesh(tint(new T.CylinderGeometry(.425,.425,.05,18),[.7,.12,.08]),mt('metal'));r.position.y=y;g.add(r)}const l=mesh(tint(new T.CylinderGeometry(.405,.405,.2,18,1,true),[1.4,1.1,.2]),mt('plaster'));l.position.y=.57;g.add(l)}
+  else if(o.t==='varil'){const b=mesh(esyaGeo('varil1'),esyaMat('varil1',1)),s=esyaBoy('varil1');b.scale.set(.82/s[0],1.12/s[1],.82/s[2]);b.rotation.y=(o.x*7+o.z*3)%6.28;b.userData.ort=1;g.add(b)}
   else{const X=(o.x+o.w/2)*CS,Z=(o.z+o.d/2)*CS;const b=mesh(box(o.w*CS-.1,.16,o.d*CS-.1,[.7,.72,.75]),mt('metal'));b.position.y=-.08;g.add(b);for(const s of[-1,1])for(const q of[-1,1]){const r=mesh(box(.05,1,.05,[1.1,.85,.2]),mt('metal'));r.position.set(s*(o.w*CS/2-.12),.5,q*(o.d*CS/2-.12));g.add(r)}g.position.set(X,o.y,Z);grp.add(g);D.push(g);continue}
   g.position.set(o.x,o.y,o.z);grp.add(g);D.push(g)}weather();torch()}
 export function dynShow(dt){DY.forEach((o,i)=>{const g=D[i];if(!g)return;if(o.t==='kapi'){const t=o.on?0:1.75;g.p.rotation.y+=(t-g.p.rotation.y)*Math.min(1,dt*9)}else if(o.t==='cam')g.q.visible=!!o.on;else if(o.t==='varil')g.visible=!!o.on;else g.position.y=o.y});wStep(dt);tStep()}

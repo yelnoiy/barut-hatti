@@ -1,9 +1,13 @@
 // Danslar, kıyafetler ve amblemler. Yalnızca görünüm; oyunun dengesine etkisi yoktur.
 const s=Math.sin,c=Math.cos,ab=Math.abs,mx=Math.max;
-/* her dans zamana göre: kalça x,y; dönüş; sağ ve sol el; sağ ve sol ayak [yana, yukarı, ileri(eksi)] */
+/* k: hazır animasyon klibi. Diğerleri zamana göre: kalça x,y; dönüş; sağ ve sol el; sağ ve sol ayak [yana, yukarı, ileri(eksi)] */
 export const DANS={
- selam:{n:'Selam',fr:1,f:t=>({x:0,y:0,ry:0,r:[.13,1.6,-.13],l:[-.3,.86,.02],a:[0,0,0],b:[0,0,0]})},
- zafer:{n:'Zafer yumruğu',fr:1,f:t=>{const k=ab(s(t*5.4));return{x:0,y:-.04+.05*k,ry:.12*s(t*2.7),r:[.3,1.42+.42*k,-.12],l:[-.34,1.02,-.16],a:[.03,0,.02],b:[-.03,0,-.02]}}},
+ selam:{n:'Selam',fr:1,f:t=>({k:'sel',t,x:0,y:0,ry:0})},
+ zafer:{n:'Zafer yumruğu',fr:1,f:t=>({k:'zaf',t,x:0,y:0,ry:0})},
+ sevinc:{n:'Sevinç',fr:1,f:t=>({k:'cos',t,x:0,y:0,ry:0})},
+ carliston:{n:'Çarliston',f:t=>({k:'char',t,x:0,y:0,ry:0})},
+ dalga:{n:'Vücut dalgası',f:t=>({k:'vuc',t,x:0,y:0,ry:0})},
+ pompa:{n:'Kol pompası',f:t=>({k:'kol',t,x:0,y:0,ry:0})},
  halay:{n:'Halay',fr:1,f:t=>{const b=t*5.6,u=mx(0,s(b)),v=mx(0,-s(b));return{x:.07*s(b/2),y:-.02+.05*ab(s(b)),ry:0,r:[.62,1.4+.05*s(b),-.06],l:[-.62,1.4+.05*s(b),-.06],a:[0,.2*u,-.34*u],b:[0,.2*v,-.34*v]}}},
  zeybek:{n:'Zeybek',f:t=>{const b=t*1.9,d=mx(0,s(b))**5;return{x:.05*s(b),y:-.36*d,ry:.9*s(b*.5),r:[.6,1.66+.07*s(b*2),-.1],l:[-.6,1.66-.07*s(b*2),-.1],a:[.03,mx(0,-s(b))*.2,-.2*mx(0,-s(b))],b:[-.04,0,.26*d]}}},
  horon:{n:'Horon',f:t=>{const b=t*11;return{x:.02*s(t*31),y:-.05+.03*ab(s(b)),ry:.05*s(t*3),r:[.36,1.74+.05*s(t*23),-.08],l:[-.36,1.74+.05*s(t*23+1),-.08],a:[0,.12*mx(0,s(b)),-.16*mx(0,s(b))],b:[0,.12*mx(0,-s(b)),-.16*mx(0,-s(b))]}}},

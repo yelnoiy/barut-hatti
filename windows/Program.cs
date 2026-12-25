@@ -2,6 +2,11 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -10,7 +15,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Barut Hattı")]
 [assembly: AssemblyProduct("Barut Hattı")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 
 /* Tek dosyalık kabuk: oyun ve WebView2 kitaplıkları EXE'nin içinde durur, ilk açılışta LocalAppData'ya açılır. */
 static class Program {
@@ -31,6 +36,7 @@ static class Program {
       return b == null ? null : Assembly.Load(b);
     };
     Application.EnableVisualStyles();
+    Guncelle.Temizle();
     try { Start(args); } catch (Exception e) { MessageBox.Show("Oyun açılamadı.\n\n" + e.Message, "Barut Hattı"); }
   }
 
@@ -51,7 +57,13 @@ static class Program {
 
 class Win : Form {
   readonly WebView2 web = new WebView2();
-  bool full; FormWindowState old;
+  bool full; FormWindowState old; Guncelle gun;
+
+  /* indirme başka iş parçacığında döner; oyuna haber pencerenin kendi sırasında gider */
+  void Bildir(string s, string m) {
+    try { BeginInvoke((Action)(() => { try { web.CoreWebView2.ExecuteScriptAsync("window.__update&&window.__update('" + s + "','" + m.Replace("\\", "/").Replace("'", " ").Replace("\r", " ").Replace("\n", " ") + "')"); } catch { } })); } catch { }
+  }
+  protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); if (gun != null && gun.Hazir) gun.Uygula(); }
 
   public Win(string root, string dir, string[] args) {
     Text = "Barut Hattı"; BackColor = Color.Black; ClientSize = new Size(1280, 720);
@@ -75,7 +87,9 @@ class Win : Form {
         c.WindowCloseRequested += (o, x) => Close();
         c.PermissionRequested += (o, x) => { if (x.PermissionKind == CoreWebView2PermissionKind.Microphone && x.Uri.StartsWith("https://barut.example/")) x.State = CoreWebView2PermissionState.Allow; };
         c.NewWindowRequested += (o, x) => x.Handled = true;
-        c.WebMessageReceived += (o, x) => { string m = x.TryGetWebMessageAsString(); if (m == "quit") Close(); if (m == "full") SetFull(!full); if (m == "surum") System.Diagnostics.Process.Start("https://github.com/yelnoiy/barut-hatti/releases/latest"); };
+        c.WebMessageReceived += (o, x) => { string m = x.TryGetWebMessageAsString(); if (m == "quit") Close(); if (m == "full") SetFull(!full); if (m == "surum") Process.Start("https://github.com/yelnoiy/barut-hatti/releases/latest");
+          if (m == "yenile" && gun != null && gun.Hazir) { gun.Ac = true; Close(); }
+          if (m != null && m.StartsWith("indir|") && x.Source.StartsWith("https://barut.example/")) { var q = m.Split('|'); if (q.Length == 3 && (gun == null || gun.Bitti)) { gun = new Guncelle(q[1], q[2], Bildir); gun.Basla(); } } };
         c.Navigate("https://barut.example/index.html?app=exe");
         web.Focus();
       } catch (WebView2RuntimeNotFoundException) {
@@ -88,5 +102,68 @@ class Win : Form {
     if (f == full) return; full = f;
     if (f) { old = WindowState; WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.None; WindowState = FormWindowState.Maximized; }
     else { FormBorderStyle = FormBorderStyle.Sizable; WindowState = old; }
+  }
+}
+
+/* Kendini güncelleme: yeni EXE eskisinin yanına iner, özeti doğrulanır. Oyun kapanırken küçük bir .bat bırakılır;
+   o da oyunun kapanmasını bekler, dosyaları değiştirir, istenmişse yenisini açar ve kendini siler. */
+class Guncelle {
+  const string Kaynak = "https://github.com/yelnoiy/barut-hatti/releases/download/";
+  static readonly string Exe = Application.ExecutablePath, Yeni = Exe + ".yeni", Eski = Exe + ".eski";
+  readonly string url, sha; readonly Action<string, string> haber;
+  public volatile bool Hazir, Bitti; public bool Ac;
+  public Guncelle(string u, string s, Action<string, string> h) { url = u; sha = s.ToLowerInvariant(); haber = h; }
+
+  /* yarım kalan ya da işi biten dosyalar bir sonraki açılışta silinir */
+  public static void Temizle() { foreach (var f in new[] { Yeni, Eski }) try { if (File.Exists(f)) File.Delete(f); } catch { } }
+
+  public void Basla() { new Thread(Indir) { IsBackground = true }.Start(); }
+
+  void Indir() {
+    try {
+      if (!Regex.IsMatch(url, "^" + Regex.Escape(Kaynak) + "[0-9A-Za-z._/-]+\\.exe$") || !Regex.IsMatch(sha, "^[0-9a-f]{64}$")) throw new Exception("Güncelleme adresi geçersiz.");
+      ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+      FileStream f;
+      try { f = new FileStream(Yeni, FileMode.Create, FileAccess.Write, FileShare.None); }
+      catch (Exception) { Bitti = true; haber("yazilmaz", ""); return; }
+      var r = (HttpWebRequest)WebRequest.Create(url); r.UserAgent = "BarutHatti"; r.Timeout = 30000; r.ReadWriteTimeout = 30000;
+      byte[] ozet;
+      using (f) using (var y = r.GetResponse()) using (var g = y.GetResponseStream()) using (var h = SHA256.Create()) {
+        long top = y.ContentLength, al = 0; int son = -1, n; var b = new byte[65536];
+        if (top > 400L * 1024 * 1024) throw new Exception("Dosya beklenenden büyük.");
+        while ((n = g.Read(b, 0, b.Length)) > 0) {
+          f.Write(b, 0, n); h.TransformBlock(b, 0, n, null, 0); al += n;
+          int yz = top > 0 ? (int)(al * 100 / top) : 0; if (yz != son) { son = yz; haber("iniyor", yz.ToString()); }
+        }
+        h.TransformFinalBlock(b, 0, 0); ozet = h.Hash;
+      }
+      if (BitConverter.ToString(ozet).Replace("-", "").ToLowerInvariant() != sha) throw new Exception("İnen dosya bozuk, yeniden dene.");
+      Hazir = true; Bitti = true; haber("hazir", "");
+    } catch (Exception e) { Temizle(); Bitti = true; haber("hata", e.Message); }
+  }
+
+  /* .bat yalnızca İngilizce harf içerir; yollar ortam değişkeniyle geçer, böylece Türkçe harfli ve boşluklu klasörler bozulmaz */
+  public void Uygula() {
+    try {
+      string bat = Path.Combine(Path.GetTempPath(), "barut-guncelle-" + Guid.NewGuid().ToString("N") + ".bat");
+      File.WriteAllText(bat, string.Join("\r\n", new[] {
+        "@echo off", "set N=0",
+        ":bekle",
+        "\"%SystemRoot%\\System32\\tasklist.exe\" /nh /fi \"PID eq %BH_PID%\" 2>nul | \"%SystemRoot%\\System32\\find.exe\" \" %BH_PID% \" >nul",
+        "if errorlevel 1 goto tasi",
+        "set /a N+=1", "if %N% geq 40 goto son",
+        "\"%SystemRoot%\\System32\\ping.exe\" -n 2 127.0.0.1 >nul", "goto bekle",
+        ":tasi",
+        "move /y \"%BH_EXE%\" \"%BH_EXE%.eski\" >nul 2>nul", "if errorlevel 1 goto son",
+        "move /y \"%BH_EXE%.yeni\" \"%BH_EXE%\" >nul 2>nul", "if errorlevel 1 goto geri",
+        "if not \"%BH_AC%\"==\"1\" goto sil",
+        "start \"\" \"%BH_EXE%\"", "if errorlevel 1 goto geri",
+        ":sil", "del /f /q \"%BH_EXE%.eski\" >nul 2>nul", "goto son",
+        ":geri", "move /y \"%BH_EXE%.eski\" \"%BH_EXE%\" >nul 2>nul", "if \"%BH_AC%\"==\"1\" start \"\" \"%BH_EXE%\"",
+        ":son", "(goto) 2>nul & del /f /q \"%~f0\"", "" }), System.Text.Encoding.ASCII);
+      var p = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe", "/d /c \"\"" + bat + "\"\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() };
+      p.EnvironmentVariables["BH_EXE"] = Exe; p.EnvironmentVariables["BH_PID"] = Process.GetCurrentProcess().Id.ToString(); p.EnvironmentVariables["BH_AC"] = Ac ? "1" : "0";
+      Process.Start(p);
+    } catch { }
   }
 }

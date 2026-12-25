@@ -1,6 +1,6 @@
 // Battle royale görüntüsü: uçak, paraşüt, jeep, sandık, yerdeki ganimet, alan duvarı, büyük harita ve üst yazılar.
 import {G,T,gunMat} from './gfx.js';
-import {gunWhole} from './guns.js';
+import {gunWhole,gunTx} from './guns.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {S,W,ND,HOOK,cur,dirOf,angd,mark,mk,foe} from './game.js';
 import {N,S as CS,cast,floorAt,bigGroup} from './world.js';
@@ -36,7 +36,7 @@ let wall=null,pl=null,cars=[],chute=new Map(),crates=new Map(),items=new Map(),i
 export function clearBr(){if(!on)return;on=false;for(const o of[wall,pl,...cars,...chute.values(),...crates.values(),...items.values()])if(o)G.scene.remove(o);wall=pl=null;cars=[];chute.clear();crates.clear();items.clear();motor(0,1);$m()&&mapOpen(false)}
 const put=o=>{G.scene.add(o);on=true;return o};
 const wallM=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,uniforms:{t:{value:0},r:{value:1}},vertexShader:'varying vec2 u;varying float h;void main(){u=uv;h=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;varying float h;uniform float t,r;void main(){float a=.2+.12*step(.86,fract(u.x*r*.5+t*.05))+.1*step(.9,fract(h*18.-t*.25));gl_FragColor=vec4(.16,.5,1.05,a*(1.-h*.75));}'});
-const itemMesh=o=>{const w=W[o.k]||ND[o.k];if(w){const m=new T.Mesh(gunWhole(o.at?o.k+'+'+o.at:o.k),gunMat('fabrika'));m.castShadow=G.q>0;m.position.set(o.x,o.y+.05,o.z);m.rotation.set(0,o.r||0,H2,'YXZ');return m}const m=mesh(MK[o.k]?o.k:'ek');m.position.set(o.x,o.y+.01,o.z);m.rotation.y=o.r||0;return m};
+const itemMesh=o=>{const w=W[o.k]||ND[o.k];if(w){const m=new T.Mesh(gunWhole(o.at?o.k+'+'+o.at:o.k),gunMat('fabrika',0,gunTx(o.k)));m.castShadow=G.q>0;m.position.set(o.x,o.y+.05,o.z);m.rotation.set(0,o.r||0,H2,'YXZ');return m}const m=mesh(MK[o.k]?o.k:'ek');m.position.set(o.x,o.y+.01,o.z);m.rotation.y=o.r||0;return m};
 export function brShow(dt){if(S.mode!=='br'||!S.md?.sd){clearBr();return}const c=G.cam.position;lootReady();carFollow();
  const z=ring();if(S.md.s){if(!wall){wall=put(new T.Mesh(new T.CylinderGeometry(1,1,1,96,1,true).translate(0,.5,0),wallM()));wall.frustumCulled=false;wall.renderOrder=4}wall.position.set(z.x,-3,z.z);wall.scale.set(Math.max(.1,z.r),130,Math.max(.1,z.r));wall.material.uniforms.t.value=S.time;wall.material.uniforms.r.value=Math.max(4,Math.round(z.r))}
  const p=plane();if(p){if(!pl)pl=put(mesh('ucak','m'));pl.position.set(p.x,p.y,p.z);pl.rotation.set(0,p.yaw,Math.sin(S.time*.7)*.02);pl.visible=Math.hypot(p.x-c.x,p.z-c.z)<520}else if(pl){G.scene.remove(pl);pl=null}

@@ -2,13 +2,16 @@
 import * as T from 'three';
 import {mergeGeometries,toCreasedNormals} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 const K=.001,ST=0,PO=1,WD=2,MT=3,SK=4,GL=5,BR=6,RB=7,RD=8,GW=9,BL=10,ED=11;
-export const Mm={ST,PO,WD,MT,SK,GL,BR,RB,RD,GW,BL,ED};
+export const TN=12,OL=13,PC=14,KG=15;/* çöl, zeytin, parlak çelik, koyu gri */
+export const Mm={TN,OL,PC,KG,ST,PO,WD,MT,SK,GL,BR,RB,RD,GW,BL,ED};
+/* keskin köşeleri kısa yaylarla yumuşatır: gövdeler kutu gibi durmaz */
+const yuv=(p,k=1)=>{if(!k||p.length>40)return p;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[a,b]of p){x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}const mn=Math.min(x1-x0,y1-y0);if(mn<14)return p;const R=Math.min(9,mn*.16)*k,o=[],n=p.length;for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],l=Math.hypot(...u),m=Math.hypot(...v),d=(u[0]*v[0]+u[1]*v[1])/(l*m);if(l<6||m<6||d<-.94){o.push(b);continue}const r=Math.min(R,l*.42,m*.42),s=[b[0]+u[0]/l*r,b[1]+u[1]/l*r],e=[b[0]+v[0]/m*r,b[1]+v[1]/m*r];for(const t of d<-.6?[0,1]:[0,.35,.65,1]){const q=1-t;o.push([q*q*s[0]+2*q*t*b[0]+t*t*e[0],q*q*s[1]+2*q*t*b[1]+t*t*e[1]])}}return o};
 export class B{
  constructor(){this.p={g:[],mag:[],bolt:[]};this.t='g'}
  to(t){this.t=t;return this}
  put(g,id,ao=255){if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Uint8Array(n*2);for(let i=0;i<n;i++){a[i*2]=id;a[i*2+1]=ao}g.setAttribute('mat',new T.BufferAttribute(a,2));this.p[this.t].push(g);return this}
  /* pts: [ileri, yukarı] mm; w: genişlik; x: yan kayma */
- ext(pts,w,id,o={}){const b=Math.min(o.b??1.6,w*.45),s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])));for(const h of o.h||[])s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],p[1]))));
+ ext(pts,w,id,o={}){pts=yuv(pts,o.yv);const b=Math.min(o.b??1.6,w*.45),s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])));for(const h of o.h||[])s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],p[1]))));
   let g=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:o.s??1,curveSegments:8});g.translate(0,0,-(w-2*b)/2);g.deleteAttribute('uv');g=toCreasedNormals(g,o.cr??.55);
   const m=new T.Matrix4().set(0,0,K,(o.x||0)*K,0,K,0,0,-K,0,0,0,0,0,0,1);g.applyMatrix4(m);return this.put(g,id,o.ao)}
  bx(f0,f1,y0,y1,w,id,o={}){return this.ext([[f0,y0],[f1,y0],[f1,y1],[f0,y1]],w,id,o)}
@@ -125,9 +128,15 @@ export const F={
  bomb(){const b=new B();for(let i=0;i<3;i++)b.bx(-80,80,-40,20,30,SK,{x:(i-1)*33,b:4,s:2});b.bx(-30,36,20,36,72,PO,{b:3}).bx(-18,6,35,38,46,GL,{b:1});for(let i=0;i<12;i++)b.bx(12+(i/4|0)*7,17+(i/4|0)*7,35,39,6,MT,{x:-14+(i%4)*9,b:1});b.vy(3,36,42,-22,GW,{x:22,n:10}).bx(-66,-58,-42,22,104,RB,{b:2}).bx(58,66,-42,22,104,RB,{b:2});return b.end({nade:1,bomb:1})}};
 export const MELEE={bicak:{n:'Taktik bıçak',dmg:45,rpm:110,range:2.2,lv:1},karambit:{n:'Karambit',dmg:45,rpm:120,range:2.1,lv:3},pala:{n:'Pala',dmg:52,rpm:92,range:2.5,lv:5},levye:{n:'Levye',dmg:52,rpm:92,range:2.5,lv:7},balta:{n:'Balta',dmg:70,rpm:70,range:2.6,two:1,lv:10},katana:{n:'Katana',dmg:60,rpm:88,range:2.8,two:1,lv:15},musta:{n:'Muşta',dmg:36,rpm:150,range:1.9,lv:2},tava:{n:'Tava',dmg:55,rpm:88,range:2.2,lv:2},sopa:{n:'Beyzbol sopası',dmg:60,rpm:78,range:2.6,two:1,lv:4},kurek:{n:'Kürek',dmg:62,rpm:74,range:2.7,two:1,lv:6},kelebek:{n:'Kelebek bıçak',dmg:46,rpm:125,range:2.1,lv:8},yatagan:{n:'Yatağan',dmg:58,rpm:90,range:2.7,lv:9},balyoz:{n:'Balyoz',dmg:95,rpm:48,range:2.7,two:1,spd:.98,lv:12},kalkan:{n:'Kılıç ve kalkan',dmg:55,rpm:80,range:2.6,shield:1,spd:.92,lv:14}};
 export const NADES={he:{n:'El bombası',p:300,d:'Patlar, alan hasarı verir'},flash:{n:'Flaş',p:200,d:'Bakanı kör eder'},smoke:{n:'Sis',p:300,d:'Görüşü 15 saniye keser'},molotof:{n:'Molotof',p:400,d:'Yere düşünce yanar'},yapiskan:{n:'Yapışkan bomba',p:400,d:'Değdiği yere yapışır'},c4:{n:'C4',p:500,d:'At, sonra Kullan tuşuyla patlat'},mayin:{n:'Mayın',p:400,d:'Üstüne basan düşmanda patlar'},fbicak:{n:'Fırlatma bıçağı',p:250,d:'Sessiz, isabet ederse ağır yaralar'},sahte:{n:'Sahte ses bombası',p:100,d:'Silah sesi çıkarıp düşmanı şaşırtır'}};
+/* dokulu ve düz parçaları tek geometride birleştirir */
+export const birles=l=>{l=l.map(g=>g.index?g.toNonIndexed():g);if(l.some(g=>g.attributes.uvs))l=l.map(g=>{if(g.attributes.uvs)return g;const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setAttribute('uvs',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));return q});return l.length>1?mergeGeometries(l):l[0]};
+/* silahların gövde renkleri: {kaynak malzeme: yeni malzeme}; 'mag1' yalnız şarjörü, 'bolt4' yalnız kapağı boyar */
+const BOYA={usp:{4:15},p250:{4:14},canik:{1:12,4:15},sar9:{1:15,4:0},five7:{1:12},deagle:{4:14},tec9:{4:0},mac10:{4:0},uzi:{4:0},mp9:{4:15},mp7:{4:12},ump:{4:15},p90:{4:15},nova:{1:15},xm:{4:0},galil:{2:15},an94:{2:15},bizon:{2:15},famas:{4:15},sg:{4:15},aug:{4:13,1:15},mpt76:{4:12,1:12},knt76:{4:12},kcr:{4:15},bora:{4:12},ssg:{1:13},awp:{4:13},vector:{4:15,1:15},g36c:{1:15},tavor:{1:12},scar:{4:12,mag4:12},fal:{4:0},aa12:{4:15,1:15},barrett:{4:12},m249:{4:0},negev:{4:15},pkm:{4:0},svd:{4:0},gl:{4:13},arbalet:{4:13,1:15},he:{4:13},smoke:{4:15},bomb:{4:13},minigun:{4:15}};
 const C={};export const hook={att:null};
 /* 'ak+5': AK, 5 numaralı eklenti bitleriyle */
-export function gunGeo(k){if(C[k])return C[k];const[b,m]=k.split('+');return C[k]=m?hook.att(gunGeo(b),+m):F[b]()}
+export function gunGeo(k){if(C[k])return C[k];const[b,m]=k.split('+');return C[k]=m?hook.att(gunGeo(b),+m):boya(F[b](),BOYA[b])}
+const boya=(g,r)=>{if(r)for(const k of['g','mag','bolt']){const m=g[k]?.attributes.mat;if(m)for(let i=0;i<m.count;i++){const x=m.getX(i),t=x>15?16:0,y=r[(k==='g'?'':k)+(x-t)]??r[x-t];if(y!==undefined)m.setX(i,y+t)}}return g};
 let one={};
-export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k);return one[k]=mergeGeometries([g.g,g.mag,g.bolt].filter(Boolean))}
+export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k);return one[k]=birles([g.g,g.mag,g.bolt].filter(Boolean))}
+export const gunTx=k=>gunGeo(k).tx;
 export const GUNKEYS=Object.keys(F);

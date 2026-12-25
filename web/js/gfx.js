@@ -109,29 +109,35 @@ void main(){S s=surf(vUv);
  else if(uOut==1){float e=uPx;float k=float(DEPTH);float hx=surf(vUv+vec2(e,0)).h-surf(vUv-vec2(e,0)).h,hy=surf(vUv+vec2(0,e)).h-surf(vUv-vec2(0,e)).h;vec3 n=normalize(vec3(-hx*k/e,-hy*k/e,1.));gl_FragColor=vec4(n*.5+.5,1.);}
  else gl_FragColor=vec4(s.o,clamp(s.r,.04,1.),s.m,1.);}`;
 // ad: [kimlik, döşeme boyu m, normal derinliği]
-export const SF={adobe:[0,3.2,.006],stone:[1,3.2,.0075],concrete:[2,3.6,.0045],sheet:[3,3,.006],sand:[4,4.2,.007],pave:[5,3,.0075],asphalt:[6,4,.0035],snow:[7,4.5,.018],wood:[8,1.5,.008],cont:[9,2.4,.012],metal:[10,2,.003],cloth:[11,1.6,.002],grass:[12,3.4,.009],tile:[13,3.6,.0025],soil:[14,4,.008],plaster:[15,3,.0015]};
+export const SF={adobe:[0,2.8,.006],stone:[1,3,.0075],concrete:[2,3,.0045],sheet:[3,2,.006],sand:[4,3,.007],pave:[5,2.2,.0075],asphalt:[6,4,.0035],snow:[7,3.2,.018],wood:[8,1.8,.008],cont:[9,2.4,.012],metal:[10,2,.003],cloth:[11,1.6,.002],grass:[12,2.4,.009],tile:[13,3.6,.0025],soil:[14,3.6,.008],plaster:[15,2.6,.0015],cuval:[11,.55,.002],kiremit:[3,3,.006],tugla:[1,2.8,.0075],kabuk:[8,1.2,.008]};
+/* fotoğraf dokuları (tex/y_*.webp): önce hesaplanan yüzey çizilir, dosya gelince aynı hedefe basılır */
+const FOTO={adobe:1,stone:1,concrete:1,sheet:1,sand:1,pave:1,asphalt:1,snow:1,wood:1,cont:1,metal:1,grass:1,soil:1,plaster:1,cuval:1,kiremit:1,tugla:1,kabuk:1},bek=new Set();
+export const dokuBekle=(ms=8000)=>Promise.race([Promise.all([...bek]),new Promise(r=>setTimeout(r,ms))]);
+const foto=(name,rts)=>['c','n','m'].forEach((h,i)=>{const p=new Promise(ok=>new T.TextureLoader().load('tex/y_'+name+'_'+h+'.webp',t=>{if(!rts[i].olu){if(!i)t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;const ren=G.ren,sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),q=fsq();sc.add(q);q.material=new T.ShaderMaterial({uniforms:{t:{value:t}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,1.);}',depthTest:false,depthWrite:false,toneMapped:false});const o=ren.getRenderTarget();ren.setRenderTarget(rts[i]);ren.render(sc,cam);ren.setRenderTarget(o);q.material.dispose();q.geometry.dispose()}t.dispose();ok()},undefined,()=>ok()));bek.add(p);p.then(()=>bek.delete(p))});
 const fsq=()=>{const m=new T.Mesh(new T.PlaneGeometry(2,2));m.frustumCulled=false;return m};
 export function surface(name){
  if(G.tex[name])return G.tex[name];
  const[id,size,dep]=SF[name],px=quality().tex,ren=G.ren,sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),q=fsq();sc.add(q);
  const mat=new T.ShaderMaterial({defines:{M:id,DEPTH:dep.toFixed(5)},uniforms:{uOut:{value:0},uPx:{value:1/px}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:SURF.replace('float(DEPTH)','DEPTH'),depthTest:false,depthWrite:false,toneMapped:false});q.material=mat;
- const out=[0,1,2].map(i=>{const rt=new T.WebGLRenderTarget(px,px,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:G.q>1?8:G.q?4:2,depthBuffer:false,colorSpace:i?T.NoColorSpace:T.SRGBColorSpace});
+ const rts=[],out=[0,1,2].map(i=>{const rt=rts[i]=new T.WebGLRenderTarget(px,px,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:G.q>1?8:G.q?4:2,depthBuffer:false,colorSpace:i?T.NoColorSpace:T.SRGBColorSpace});
   mat.uniforms.uOut.value=i;const o=ren.getRenderTarget();ren.setRenderTarget(rt);ren.render(sc,cam);ren.setRenderTarget(o);return rt.texture});
- mat.dispose();return G.tex[name]={map:out[0],nrm:out[1],orm:out[2],size}}
+ mat.dispose();if(FOTO[name])foto(name,rts);return G.tex[name]={map:out[0],nrm:out[1],orm:out[2],size,rts}}
 
 /* ---------- dünya malzemesi ---------- */
 const wmats={};
 /* düzensiz yüzeylerde döşeme tekrarını kırar: gürültüye göre kaydırılmış iki örnek karışır */
-const ORG={sand:1,snow:1,asphalt:1,concrete:1,grass:1,soil:1,plaster:1},TILE='float tlK;vec4 tl_;vec4 tileOf(vec3 p){float k=texture2D(uNz,(p.xz+p.yy*vec2(.7,.4))*.017).r*22.,i=floor(k);tlK=smoothstep(.25,.75,k-i);tl_=vec4(fract(sin(vec2(i,i+31.))*vec2(43.7,71.3)),fract(sin(vec2(i+1.,i+32.))*vec2(43.7,71.3)));return tl_;}',
+const ORG={sand:1,snow:1,asphalt:1,concrete:1,grass:1,soil:1,plaster:1,adobe:1},TILE='float tlK;vec4 tl_;vec4 tileOf(vec3 p){float k=texture2D(uNz,(p.xz+p.yy*vec2(.7,.4))*.017).r*22.,i=floor(k);tlK=smoothstep(.25,.75,k-i);tl_=vec4(fract(sin(vec2(i,i+31.))*vec2(43.7,71.3)),fract(sin(vec2(i+1.,i+32.))*vec2(43.7,71.3)));return tl_;}',
 NTIL=`#ifdef USE_NORMALMAP_TANGENTSPACE
  vec3 mapN=mix(texture2D(normalMap,vNormalMapUv+tl_.xy),texture2D(normalMap,vNormalMapUv+tl_.zw),tlK).xyz*2.-1.;mapN.xy*=normalScale;normal=normalize(tbn*mapN);
 #endif`;
 export function worldMat(name,o={}){
  const lt=LT(),key=name+JSON.stringify(o)+lt;if(wmats[key])return wmats[key];
- const t=surface(name),m=lt?new T.MeshLambertMaterial({map:t.map,vertexColors:true,shadowSide:T.DoubleSide,side:o.side??T.FrontSide}):new T.MeshStandardMaterial({map:t.map,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,vertexColors:true,metalness:1,roughness:1,shadowSide:T.DoubleSide,side:o.side??T.FrontSide,envMapIntensity:o.env??1});
- if(!lt)m.normalScale.setScalar(o.ns??1);
+ const es=o.esya,yp=name==='leaf',tx=(k,s)=>{let ok;const p=new Promise(r=>ok=r);bek.add(p);p.then(()=>bek.delete(p));return aTex(k,s,ok)};if(yp)o={...o,side:T.DoubleSide};
+ const t=yp?{map:tx('yaprak',1)}:es?lt?{map:tx(name+'_c',1)}:{map:tx(name+'_c',1),nrm:tx(name+'_n'),orm:tx(name+'_m')}:surface(name),m=yp&&!lt?new T.MeshStandardMaterial({map:t.map,vertexColors:true,metalness:0,roughness:.72,shadowSide:T.DoubleSide,side:T.DoubleSide,envMapIntensity:o.env??1}):lt?new T.MeshLambertMaterial({map:t.map,vertexColors:true,shadowSide:T.DoubleSide,side:o.side??T.FrontSide}):new T.MeshStandardMaterial({map:t.map,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,vertexColors:true,metalness:1,roughness:1,shadowSide:T.DoubleSide,side:o.side??T.FrontSide,envMapIntensity:o.env??1});
+ if(yp)m.alphaTest=.42;else if(!lt){m.normalScale.setScalar(o.ns??1);if(es)m.normalScale.y*=-1}
  m.onBeforeCompile=s=>{s.uniforms.uNz={value:G.noise};s.uniforms.uDirt={value:o.dirt??.0};s.uniforms.uEnv=ENVU;s.uniforms.uBnc=BNU;
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_INSTANCING\nvWp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
+  if(yp){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uEnv;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.xz+=vec2(sin(uEnv.w*1.7+position.x*1.3+position.y),cos(uEnv.w*1.3+position.z*1.1+position.y*.7))*.022;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0')).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.55;').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=1.35;reflectedLight.indirectSpecular*=.35;reflectedLight.indirectDiffuse+=reflectedLight.directDiffuse*.1;\n#include <aomap_fragment>')}
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform sampler2D uNz;uniform float uDirt;uniform vec4 uEnv;uniform vec3 uBnc;float wWet=0.,wPud=0.,wSnw=0.;'+(ORG[name]&&!lt?TILE:''))
    .replace('#include <map_fragment>',`${ORG[name]&&!lt?'vec4 tl=tileOf(vWp);vec4 sampledDiffuseColor=mix(texture2D(map,vMapUv+tl.xy),texture2D(map,vMapUv+tl.zw),tlK);diffuseColor*=sampledDiffuseColor;':'#include <map_fragment>'}
     ${lt?'float m2=texture2D(uNz,(vWp.xz+vWp.yy*vec2(.7,.4))*.05).g,m1=m2;diffuseColor.rgb*=.62+.78*m2;':`vec2 mq=vWp.xz+vWp.yy*vec2(.7,.4);float m1=texture2D(uNz,mq*.021).r,m2=texture2D(uNz,mq*.083+.3).g;
@@ -155,14 +161,14 @@ if(wPud+wSnw>0.){vec3 gN=normalize(vNormal);
  vec2 hp=vWp.xz*.9;vec2 dl=(texture2D(uNz,hp+uEnv.w*vec2(.11,.07)).rg+texture2D(uNz,hp*1.7-uEnv.w*vec2(.09,.13)).gr-1.)*.022;
  normal=normalize(mix(normal,normalize(gN+(viewMatrix*vec4(dl.x,0.,dl.y,0.)).xyz),max(wPud*.97,wSnw*.7)));}`))
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef USE_COLOR_ALPHA\nreflectedLight.indirectDiffuse*=vColor.a;reflectedLight.indirectSpecular*=mix(vColor.a*vColor.a,1.5,wPud);\n#endif\n'+BNC.replace('metalnessB',lt?'0.':'metalnessFactor').replace('uBnc','uBnc*(.35+.65*vColor.a)'))};
- m.customProgramCacheKey=()=>'w'+(o.dirt?1:0)+lt+(ORG[name]?G.q>1?2:1:0);m.name=name;return wmats[key]=m}
+ m.customProgramCacheKey=()=>'w'+(yp?'y':es?'e':'')+(o.dirt?1:0)+lt+(ORG[name]?G.q>1?2:1:0);m.name=name;return wmats[key]=m}
 /* cam: göğü yansıtır; gece bazı pencerelerde ışık yanar. Yere paralel ve alçak camlar (su, araç) yanmaz */
 let glassM;export const glassMat=()=>{if(glassM)return glassM;const m=glassM=new T.MeshStandardMaterial({color:0x10161b,roughness:.07,metalness:.35,envMapIntensity:1.5});m.onBeforeCompile=s=>{s.uniforms.uEnv=ENVU;s.uniforms.uNz={value:G.noise};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform vec4 uEnv;uniform sampler2D uNz;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    if(uEnv.z>0.&&vWp.y>1.75){vec3 wN=inverseTransformDirection(normalize(vNormal),viewMatrix);if(abs(wN.y)<.3){float u=abs(wN.x)>.5?vWp.z:vWp.x;vec3 cl=floor(vec3(vWp.x/3.,vWp.y/2.6,vWp.z/3.)+wN*.02);float r=fract(sin(dot(cl,vec3(12.99,78.23,37.72)))*4375.85);
     float per=smoothstep(.32,.5,abs(fract(u*2.6+r)-.5)+texture2D(uNz,vec2(u*.4,vWp.y*.1)).r*.12);float is=step(1.-.42*uEnv.z,r)*(.55+.45*fract(r*91.))*(.5+.5*per)*(.72+.28*smoothstep(0.,2.6,mod(vWp.y,2.6)));totalEmissiveRadiance+=mix(vec3(1.5,.82,.34),vec3(1.05,1.,.8),step(.93,r))*is*1.15;}}`)};return m};
-export const setMatDispose=()=>{for(const k in wmats){wmats[k].dispose();delete wmats[k]}for(const k in G.tex){const t=G.tex[k];t.map.dispose();t.nrm.dispose();t.orm.dispose();delete G.tex[k]}};
+export const setMatDispose=()=>{for(const k in wmats){wmats[k].dispose();delete wmats[k]}for(const k in G.tex){const t=G.tex[k];t.map.dispose();t.nrm.dispose();t.orm.dispose();t.rts.forEach(r=>{r.olu=1;r.dispose()});delete G.tex[k]}};
 
 /* ---------- asker ve silah malzemesi: renk ve ayrıntı köşe kimliğinden ---------- */
 const DET=`
@@ -174,11 +180,13 @@ vec4 tri(vec3 p,vec3 n,float s){n=pow(abs(n),vec3(4.));n/=max(n.x+n.y+n.z,1e-5);
 #endif
 float dH=0.,dR=.8,dM=0.;`;
 const BUMP=`{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(dH),hy=dFdy(dH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);vec3 nn=abs(dt)*normal-gr;float nl=dot(nn,nn);if(nl>0.)normal=nn*inversesqrt(nl);}`;
+const NTN=`{int id_=int(vMt.x+.5);if(id_==3||id_==0){vec3 nt=texture2D(uTn,vUvs).xyz*2.-1.;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vUvs),s1=dFdy(vUvs);vec3 a0=cross(q1,normal),a1=cross(normal,q0);vec3 tt=a0*s0.x+a1*s1.x,tb=-(a0*s0.y+a1*s1.y);float dt=max(dot(tt,tt),dot(tb,tb));if(dt>0.)normal=normalize(mat3(tt*inversesqrt(dt),tb*inversesqrt(dt),normal)*nt);}}`;
+const NTG=NTN.replace('id_==3||id_==0','id_>15&&uGl>.5').replace('uTn','uGn');
 const patch=(m,uni,frag,key)=>{const lt=LT();if(lt)m.defines={...m.defines,LITE:1};key+=lt+m.type;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNz:{value:G.noise},uBnc:BNU},uni);
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 mat;varying vec3 vBp;varying vec3 vBn;varying vec2 vMt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;vBn=normal;vMt=mat;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+DET+'uniform vec3 uBnc;'+frag.head).replace('#include <color_fragment>','#include <color_fragment>\n'+frag.color)
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 mat;varying vec3 vBp;varying vec3 vBn;varying vec2 vMt;'+(frag.uv?'attribute vec2 uvs;varying vec2 vUvs;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvBp=position;vBn=normal;vMt=mat;'+(frag.uv?'vUvs=uvs;':''));
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+DET+'uniform vec3 uBnc;'+(frag.uv?'varying vec2 vUvs;':'')+frag.head).replace('#include <color_fragment>','#include <color_fragment>\n'+frag.color)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=dR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=dM;')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lt?'':BUMP)).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);\n'+BNC.replace('metalnessB','dM*.6').replace('uBnc','uBnc*1.5*fAO')+(frag.rim?lt?RIM.replace('*9.','*5.'):RIM:''))};
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lt?'':(frag.uv?frag.uv===2?NTG:NTN:'')+BUMP)).replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=fAO;reflectedLight.indirectSpecular*=fAO*fAO;reflectedLight.directDiffuse*=mix(1.,fAO,.45);\n'+BNC.replace('metalnessB','dM*.6').replace('uBnc','uBnc*1.5*fAO')+(frag.rim?lt?RIM.replace('*9.','*5.'):RIM:''))};
  m.customProgramCacheKey=()=>key;return m};
 const V=c=>new T.Color(c);
 /* takım renkleri: deri, üst, pantolon, yelek, bot, eldiven, sert parça, cam, donanım, örtü, puşi, ikinci puşi */
@@ -189,14 +197,19 @@ PAL.Z={skin:'#7d8a62',c:['#7d8a62','#4a4436','#5a2a20','#3c3528','#2b241d','#252
 export const SNOWP={CT:{...PAL.CT,c:['#b98363','#a9b0b4','#8f979b','#565d60','#23211f','#26292c','#8d9598','#0c0f14','#1b1c1e','#3a4148','#9aa','#556'],k1:['#7e888d','#c8ced1','#5e676c'],camo:1},T:PAL.T,Z:PAL.Z,R:PAL.R};
 const Mt=(o,v)=>LT()&&!v?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial(o);
 const RIM='{float rm=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);rm*=rm*rm;reflectedLight.indirectDiffuse+=(diffuseColor.rgb+.05)*uBnc*rm*9.;}';
-export function soldierMat(p,v){
+/* asker dokusu: sol yarı baş (gerçek renk), sağ yarı yelek. a: renk, n: normal */
+const atex={};export const aTex=(k,srgb,ok)=>{const v=atex[k];if(v){if(ok)v.hz?ok():v.bk.push(ok)}else{const bt=()=>{t.hz=1;t.bk.forEach(f=>f());t.bk=0},t=atex[k]=new T.TextureLoader().load('tex/'+k+'.webp',bt,undefined,bt);t.bk=ok?[ok]:[];t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace}return atex[k]};
+/* harita değişirken eski eşyaların dokusu ekran kartından atılır; gerekirse kendiliğinden geri yüklenir */
+export const esyaBosalt=()=>{for(const k in atex)if(k.startsWith('h_'))atex[k].dispose()};
+export function soldierMat(p,v,tk='ct'){
  const m=Mt({color:0xffffff},v),pal={value:p.c.map(V)},k={value:p.k1.map(V)},cm={value:p.camo},fl={value:0};
- patch(m,{uP:pal,uK:k,uCm:cm},{head:'uniform vec3 uP[12];uniform vec3 uK[3];uniform float uCm;float fAO=1.;',color:`
+ patch(m,{uP:pal,uK:k,uCm:cm,uTc:{value:aTex('asker_'+tk,1)},uTn:{value:aTex('asker_n')}},{uv:1,head:'uniform sampler2D uTc,uTn;uniform vec3 uP[12];uniform vec3 uK[3];uniform float uCm;float fAO=1.;',color:`
   fAO=vMt.y/255.;int id=int(vMt.x+.5);vec4 n1=tri(vBp,vBn,1.7),n2=tri(vBp+3.1,vBn,3.9),n3=tri(vBp,vBn,14.);vec3 c=uP[0];float fine=n3.b;
   float up=fract(vBp.y*22.);
-  if(id==0){c=uP[0]*(.8+.35*n3.r);c=mix(c,vec3(.45,.13,.09),.10+.12*n1.r);dR=.52;dH=n3.b*.0009;}
-  else if(id==1||id==2){c=id==1?uP[1]:uP[2];float a=n1.r+(n2.g-.5)*.32;c=mix(c,uK[0],smoothstep(.50,.53,a)*uCm);c=mix(c,uK[1],smoothstep(.55,.58,n1.g+(n2.r-.5)*.36)*uCm);c=mix(c,uK[2],smoothstep(.61,.635,n2.r*.6+n1.b*.42)*uCm);c*=.72+.5*n3.r;dR=.93;dH=n3.a*.0007+n3.r*.0016;float dst=smoothstep(.5,.0,vBp.y);c=mix(c,vec3(.36,.29,.21),dst*.4*n2.r*2.);}
-  else if(id==3){c=uP[3]*(.74+.45*n3.r);float w=smoothstep(.0,.08,up)*smoothstep(.62,.54,up);float v=step(.12,fract(vBp.x*26.));float ft=smoothstep(.55,.85,abs(vBn.z));c*=mix(1.,mix(.70,1.12,w*v),ft);dH=w*v*ft*.0014+n3.a*.0008;dR=.9;}
+  if(id==0){if(vUvs.x<.44||vUvs.y>.08){c=texture2D(uTc,vUvs).rgb*min(uP[0]/vec3(.485,.226,.125),vec3(1.6))*vec3(.60,.66,.70);}else c=uP[0]*vec3(.74,.80,.85)*(.80+.3*n3.r);dR=.52;dH=n3.b*.0002;}
+  else if(id==11){c=texture2D(uTc,vUvs).rgb*.92;dR=.08;}
+  else if(id==1||id==2){c=id==1?uP[1]:uP[2];float a=n1.r+(n2.g-.5)*.32;c=mix(c,uK[0],smoothstep(.50,.53,a)*uCm);c=mix(c,uK[1],smoothstep(.55,.58,n1.g+(n2.r-.5)*.36)*uCm);c=mix(c,uK[2],smoothstep(.61,.635,n2.r*.6+n1.b*.42)*uCm);c=mix(c,id==1?uP[1]:uP[2],.22);c*=.72+.5*n3.r;dR=.93;dH=n3.a*.0007+n3.r*.0016;float dst=smoothstep(.5,.0,vBp.y);c=mix(c,vec3(.36,.29,.21),dst*.4*n2.r*2.);}
+  else if(id==3){c=uP[3]*(.74+.45*n3.r);float w=smoothstep(.0,.08,up)*smoothstep(.62,.54,up);float v=step(.12,fract(vBp.x*26.));float ft=smoothstep(.55,.85,abs(vBn.z));c*=mix(1.,mix(.70,1.12,w*v),ft);dH=w*v*ft*.0010+n3.a*.0005;dR=.9;}
   else if(id==4){c=uP[4]*(.55+.8*n3.r);dR=.62;dH=n3.r*.0018;if(vBp.y<.034)c*=.4;c=mix(c,vec3(.36,.29,.21),n2.g*.45);}
   else if(id==5){c=uP[5]*(.7+.6*n3.r);dR=.74;dH=n3.a*.0006+n3.r*.0009;}
   else if(id==6){c=uP[6]*(.82+.3*n3.r);float a=n1.r+(n2.g-.5)*.32;c=mix(c,uK[0],smoothstep(.50,.53,a)*uCm);c=mix(c,uK[1],smoothstep(.56,.59,n1.g+(n2.r-.5)*.36)*uCm);c=mix(c,vec3(.16),smoothstep(.70,.76,n3.r)*.6);dR=.62;dH=n3.b*.0004;}
@@ -212,23 +225,28 @@ export const SKINS=[
  {id:'kizil',n:'Kızıl kaplan',lv:8,m:3,c:['#b3231a','#1a0d0c','#d8452a']},{id:'mavi',n:'Çelik mavisi',lv:10,m:4,c:['#1b3f74','#58789c','#0f2038']},{id:'altin',n:'Altın',lv:14,m:5,c:['#d9a23a','#f0cf7a','#a87420']},{id:'karbon',n:'Karbon',lv:18,m:6,c:['#1a1c1f','#34383d','#0c0d0e']},{id:'cini',n:'Çini',lv:22,m:7,c:['#e9ecec','#12509c','#1a9aa0']},
  {id:'gul',n:'Gül kurusu',ks:1,m:4,c:['#a8505f','#d9a0a6','#5e2430']},{id:'gecemavi',n:'Gece mavisi',ks:1,m:2,c:['#1a2440','#0d1222','#3a4c78']},{id:'kum',n:'Kum fırtınası',ks:1,m:3,c:['#c9a56a','#6b5030','#e6cf9e']},{id:'mor',n:'Mor sis',ks:1,m:1,c:['#5a3a86','#2a1a44','#9a78c8']},{id:'zumrut',n:'Zümrüt',ks:1,m:5,c:['#1f8a5a','#6fd8a0','#0d4a30']},{id:'lav',n:'Lav',ks:1,m:3,c:['#d8481a','#1c0f0b','#f2a03a']},{id:'mermer',n:'Mermer',ks:1,m:7,c:['#ece8e0','#8a8478','#c9a24a']},{id:'safir',n:'Safir',ks:1,m:5,c:['#2458c8','#8ab4ff','#0f2a6a']},{id:'pirinc',n:'Osmanlı pirinci',ks:1,m:7,c:['#c99a3a','#5a1218','#f0d890']}];
 let gm={};export const gunReset=()=>{for(const k in gm)gm[k].dispose();gm={}};
-export function gunMat(skin='fabrika',v){
- const gk=skin+(v?'|v':'');if(gm[gk])return gm[gk];const s=SKINS.find(q=>q.id===skin)||SKINS[0],m=Mt({color:0xffffff,side:v||!LT()?T.DoubleSide:T.FrontSide},v);
- patch(m,{uS:{value:(s.c||['#222','#222','#222']).map(V)},uM:{value:s.m||0}},{head:'uniform vec3 uS[3];uniform int uM;float fAO=1.;',color:`
-  fAO=vMt.y/255.;int id=int(vMt.x+.5);vec4 n1=tri(vBp,vBn,5.),n3=tri(vBp,vBn,26.),n4=tri(vBp,vBn,70.);vec3 c=vec3(.02);vec3 em=vec3(0.);
+export function gunMat(skin='fabrika',v,tx){
+ const gk=skin+(v?'|v':'')+(tx?'|'+tx:'');if(gm[gk])return gm[gk];const s=SKINS.find(q=>q.id===skin)||SKINS[0],m=Mt({color:0xffffff,side:v||!LT()?T.DoubleSide:T.FrontSide},v);
+ const gl={value:0},du=tx?{uGc:{value:aTex('s_'+tx+'_c',1)},uGn:{value:LT()&&!v?null:aTex('s_'+tx+'_n')},uGm:{value:aTex('s_'+tx+'_m')},uGl:gl}:{};if(tx)gl.value=1;
+ patch(m,{uS:{value:(s.c||['#222','#222','#222']).map(V)},uM:{value:s.m||0},...du},{uv:tx?2:0,head:(tx?'uniform sampler2D uGc,uGn,uGm;uniform float uGl;':'')+'uniform vec3 uS[3];uniform int uM;float fAO=1.;',color:`
+  fAO=vMt.y/255.;int id=int(vMt.x+.5);bool tx=id>15;if(tx)id-=16;vec4 n1=tri(vBp,vBn,5.),n3=tri(vBp,vBn,26.),n4=tri(vBp,vBn,70.);vec3 c=vec3(.02);vec3 em=vec3(0.);bool boy=false;
   float ed=clamp(length(fwidth(normalize(vNormal)))*1.1,0.,1.);
-  if(id==0){c=vec3(.095,.10,.108)*(.75+.5*n3.r);dM=.92;dR=.34+.24*n3.r;dH=n4.b*.00005;}
-  else if(id==1){c=vec3(.026,.027,.029)*(.8+.4*n3.r);dR=.62+.12*n4.b;dH=n4.a*.00011;}
-  else if(id==2){float g=texture2D(uNz,vec2(vBp.z*1.6,vBp.y*13.+vBp.x*9.)).r,g2=texture2D(uNz,vec2(vBp.z*4.,vBp.y*46.+vBp.x*20.)).g;c=mix(vec3(.13,.042,.014),vec3(.34,.135,.045),smoothstep(.25,.75,g))*(.65+.7*g2);dR=.36+.22*g2;dH=g2*.0001;}
-  else if(id==3||id==4){c=vec3(.042,.043,.046)*(.8+.45*n3.r);dM=.55;dR=.52+.12*n4.b;dH=n4.a*.00006;}
+  if(id==0){c=vec3(.150,.155,.165)*(.75+.5*n3.r);dM=.92;dR=.32+.26*n3.r;dH=n4.b*.00005;}
+  else if(id==1){c=vec3(.034,.035,.037)*(.8+.4*n3.r);dR=.60+.12*n4.b;dH=n4.a*.00011;}
+  else if(id==2){float g=texture2D(uNz,vec2(vBp.z*1.6,vBp.y*13.+vBp.x*9.)).r,g2=texture2D(uNz,vec2(vBp.z*4.,vBp.y*46.+vBp.x*20.)).g;c=mix(vec3(.085,.036,.016),vec3(.235,.112,.048),smoothstep(.25,.75,g))*(.65+.7*g2);dR=.36+.22*g2;dH=g2*.0001;}
+  else if(id==3||id==4){c=vec3(.070,.072,.077)*(.8+.45*n3.r);dM=.6;dR=.46+.12*n4.b;dH=n4.a*.00006;}
   else if(id==5){c=vec3(.01,.012,.02);dM=.9;dR=.05;}
   else if(id==6){c=vec3(.62,.40,.14);dM=1.;dR=.28;}
   else if(id==7){c=vec3(.015);dR=.88;dH=step(.5,fract(vBp.y*140.))*.0002;}
   else if(id==8){c=vec3(.45,.02,.015);dR=.5;}
   else if(id==10){float br=texture2D(uNz,vec2(vBp.z*30.,vBp.y*2.)).b;c=vec3(.40,.395,.385)*(.72+.5*br);dM=.35;dR=.32+.2*br;}
   else if(id==11){c=vec3(.86,.85,.83)*(.85+.25*n3.r);dM=.4;dR=.2+.1*n4.b;}
+  else if(id==12){c=vec3(.300,.215,.125)*(.82+.36*n3.r);dR=.62+.12*n4.b;dH=n4.a*.00010;}
+  else if(id==13){c=vec3(.082,.094,.046)*(.8+.4*n3.r);dR=.64+.12*n4.b;dH=n4.a*.00010;}
+  else if(id==14){float br=texture2D(uNz,vec2(vBp.z*22.,vBp.y*2.+vBp.x)).b;c=vec3(.40,.395,.385)*(.75+.45*br);dM=.95;dR=.24+.22*br;}
+  else if(id==15){c=vec3(.088,.094,.104)*(.8+.4*n3.r);dM=.35;dR=.5+.14*n4.b;dH=n4.a*.00006;}
   else {c=vec3(1.,.08,.04);em=c*6.;}
-  if(uM>0&&(id==4||id==1&&uM!=5&&uM!=4||id==2)){float a=n1.r+(n3.g-.5)*.12;vec3 k=uS[0];
+  if(uM>0&&(id==4||id>11||id==1&&uM!=5&&uM!=4||id==2)){float a=n1.r+(n3.g-.5)*.12;vec3 k=uS[0];
    if(uM==1){k=mix(k,uS[1],smoothstep(.49,.505,a));k=mix(k,uS[2],smoothstep(.56,.575,n1.g));dM=.05;dR=.66;}
    else if(uM==2){vec2 q=floor(vec2(vBp.z,vBp.y)*70.);float h=texture2D(uNz,q/73.).r;k=mix(k,uS[1],step(.48,h));k=mix(k,uS[2],step(.58,h));dM=.05;dR=.6;}
    else if(uM==3){float w=sin(vBp.z*95.+n1.r*13.+vBp.y*60.);k=mix(k,uS[1],smoothstep(.05,.3,w));dM=.25;dR=.34;}
@@ -236,9 +254,10 @@ export function gunMat(skin='fabrika',v){
    else if(uM==5){k=mix(uS[0],uS[1],n3.r*.6);dM=1.;dR=.2+.14*n1.r;}
    else if(uM==6){vec2 q=vec2(vBp.z,vBp.y+vBp.x)*150.;float w=mod(floor(q.x)+floor(q.y),2.);k=mix(uS[0],uS[1],w*.8);dM=.3;dR=.24+.2*w;}
    else {vec2 q=vec2(vBp.z,vBp.y)*24.;vec2 g=fract(q)-.5;float r=length(g),an=atan(g.y,g.x);float pt=smoothstep(.02,.0,abs(r-.27-.09*cos(an*8.))-.03);float dt=smoothstep(.1,.08,r);k=mix(k,uS[1],pt);k=mix(k,uS[2],dt);k=mix(k,uS[1],smoothstep(.46,.48,max(abs(g.x),abs(g.y))));dM=.05;dR=.16;}
-   c=k*(.82+.3*n3.r);}
-  if(id<=4){c=mix(c,vec3(.36,.35,.34),ed*.35*smoothstep(.4,.7,n3.r));dR=mix(dR,.35,ed*.3);}
-  c*=mix(.6,1.,fAO);diffuseColor.rgb=c;totalEmissiveRadiance+=em;`},'gun');
+   c=k*(.82+.3*n3.r);boy=true;}
+  ${tx?'if(tx&&uGl>.5){vec3 gc=texture2D(uGc,vUvs).rgb,gm=texture2D(uGm,vUvs).rgb;if(boy){c*=clamp(.55+1.6*sqrt(dot(gc,vec3(.3,.5,.2))),.5,1.5);dR=mix(dR,gm.g,.35);}else{c=id>11?c*clamp(.6+3.*dot(gc,vec3(.3,.5,.2)),.6,1.5):gc*(.84+.32*n3.r);dR=clamp(gm.g*(.88+.3*n4.b),.12,1.);dM=gm.b;c+=vec3(.060,.062,.066)*dM+.006;}dH=0.;fAO*=gm.r;}else ':''}
+  if(id<=4||id>11){c=mix(c,vec3(.36,.35,.34),ed*.35*smoothstep(.4,.7,n3.r));dR=mix(dR,.35,ed*.3);}
+  c*=mix(.6,1.,fAO);diffuseColor.rgb=c;totalEmissiveRadiance+=em;`},'gun'+(tx?'t':''));
  const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','').replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec3 totalEmissiveRadiance=emissive;vec4 diffuseColor=vec4(diffuse,opacity);')};
  return gm[gk]=m}
 
@@ -323,7 +342,7 @@ export function initGfx(canvas,q){
  setupQ();addEventListener('resize',size)}
 function setupQ(){const ren=G.ren,lt=LT();ren.shadowMap.type=G.q>1?T.PCFSoftShadowMap:lt?T.BasicShadowMap:T.PCFShadowMap;G.hemi.visible=lt;G.flash.forEach((l,i)=>{l.visible=!lt||!i});G.fi=0;G.comp?.dispose();G.comp=null;const c=quality();
  if(c.comp){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});const p=G.comp=new EffectComposer(ren,rt);p.addPass(new RenderPass(G.scene,G.cam));
-  if(c.ao){const a=G.ao=new GTAOPass(G.scene,G.cam,4,4);a.updateGtaoMaterial({radius:.38,distanceExponent:1.6,thickness:1,scale:1.15,samples:12});a.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});a.blendIntensity=.8;a.overrideVisibility=function(){const c=this._visibilityCache;this.scene.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.material?.transparent)o.visible=false})};p.addPass(a)}else G.ao=null;
+  if(c.ao){const a=G.ao=new GTAOPass(G.scene,G.cam,4,4);a.updateGtaoMaterial({radius:.38,distanceExponent:1.6,thickness:1,scale:1.15,samples:12});a.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});a.blendIntensity=.8;a.overrideVisibility=function(){const c=this._visibilityCache;this.scene.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.material?.transparent||o.material?.alphaTest>0)o.visible=false})};p.addPass(a)}else G.ao=null;
   p.addPass(new ViewPass());G.bloom=new UnrealBloomPass(new T.Vector2(4,4),.22,.55,1.05);{/* tek bir geçersiz piksel parlamayla bütün ekrana yayılmasın */const h=G.bloom.materialHighPassFilter;h.fragmentShader=h.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.);texel=min(texel,vec4(60000.));');h.needsUpdate=true}p.addPass(G.bloom);/* güneş hüzmesi, keskinlik ve köşe karartma son geçişin içinde: ayrı geçiş açılmaz */
   const o=G.rays=new OutputPass(),m=o.material,K='gl_FragColor = texture2D( tDiffuse, vUv );';if(!m.fragmentShader.includes(K))throw new Error('Son geçiş değişmiş');Object.assign(o.uniforms,{sp:{value:new T.Vector3()},sc:{value:new T.Color()},px:{value:new T.Vector2(1,1)},as:{value:1}});
   m.fragmentShader=m.fragmentShader.replace('void main() {',`uniform vec3 sp,sc;uniform vec2 px;uniform float as;

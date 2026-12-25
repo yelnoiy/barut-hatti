@@ -2,7 +2,7 @@
 import {G,T,initGfx,setQuality,setMatDispose,render,size,gunMat,gunReset,shadowOnce} from './gfx.js';
 import {loadWorld,layout,roofAt,MAP,MID,N,S as CS,cast,blocked,hW} from './world.js';
 import {loadModels,Soldier} from './human.js';
-import {gunGeo,gunWhole} from './guns.js';
+import {gunGeo,gunWhole,gunTx} from './guns.js';
 import './guns2.js';
 import * as M from './game.js';
 import './modes.js';
@@ -189,7 +189,7 @@ X.backdrop=p=>{askSil();back(p)};
 /* cephanelikte kıyafet ve dans önizlemesi */
 let asO=null,asD='';const askSil=()=>{if(asO){asO.dispose();asO=null}};
 X.asker=(o,d)=>{askSil();back('cephane');if(!bv)return;if(gunM)gunM.visible=false;const s=new Soldier('CT',false,false,o);s.g.position.set(...yer(3.5,-sag()*3.5*.488*G.cam.aspect));s.g.rotation.y=bv.a+Math.PI+.25;s.weapon('m4',C.skin);s.gun.visible=!d;s.ry=s.g.rotation.y;s.g.visible=true;G.scene.add(s.g);asO=s;asD=d};
-X.gun=k=>{if(!gunM){gunM=new T.Mesh();gunM.rotation.order='XYZ';G.vscene.add(gunM)}gunM.geometry=gunWhole(k);gunM.material=gunMat(C.skin,1);const g=gunM.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),up=!!W[k.split('+')[0]]?.melee,l=Math.max(s.z,s.y);gunM.userData={c,k:.5/l,up};gunM.visible=true};
+X.gun=k=>{if(!gunM){gunM=new T.Mesh();gunM.rotation.order='XYZ';G.vscene.add(gunM)}gunM.geometry=gunWhole(k);gunM.material=gunMat(C.skin,1,gunTx(k));const g=gunM.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),up=!!W[k.split('+')[0]]?.melee,l=Math.max(s.z,s.y);gunM.userData={c,k:.5/l,up};gunM.visible=true};
 addEventListener('pointermove',e=>{if(mode==='menu'&&(gunM?.visible||asO)&&e.buttons&1&&!e.target.closest?.('.arm,nav'))gdrag+=e.movementX*.01});
 const bo=new T.Object3D();const pv=new T.Vector3(),ekr=([x,,z],y)=>{pv.set(x,bv.y+y,z).project(G.cam);return[(pv.x+1)*innerWidth/2,(1-pv.y)*innerHeight/2]};
 function backStep(dt){const p=U.menuPage();if(!bv)back(p);const t=G.time,c=G.cam,{x,y,z,a}=bv,g=gunM?.visible,K=KAM[p];if(!kam)kam=[...K];else{const k=1-Math.exp(-dt*7);kam=kam.map((v,i)=>Math.abs(K[i]-v)<.0005?K[i]:v+(K[i]-v)*k)}

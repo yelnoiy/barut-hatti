@@ -1,6 +1,6 @@
 # Barut Hattı
 
-Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci şahıs nişancı oyunu: 5'e 5 modlar ve 48 kişilik battle royale. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Modeller, dokular, animasyonlar ve sesler bu depodaki kodla üretilir; dışarıdan alınmış model, doku ya da ses dosyası yoktur.
+Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci şahıs nişancı oyunu: 5'e 5 modlar ve 48 kişilik battle royale. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Asker, silah ve harita modelleri CC0 ve CC BY lisanslı kaynaklardan uyarlandı (liste: [THIRD-PARTY.md](THIRD-PARTY.md)); sesler ve kalan her şey bu depodaki kodla üretilir.
 
 ![Ana menü](docs/menu.jpg)
 
@@ -69,7 +69,7 @@ Tuşlar Ayarlar'dan değiştirilebilir.
 
 ## Güncelleme
 
-Oyun açılışta GitHub'daki son sürüme bakar. Android'de **Güncelle** düğmesi yeni APK'yı indirir, sağlamasını denetler ve sistemin kurma ekranını açar; ilk seferde bu uygulamaya kurma izni vermen gerekir. Windows'ta indirme sayfası açılır. 1.1.0 ve öncesinde bu özellik yoktur, 2.0.0 bir kez elle kurulmalıdır.
+Oyun açılışta GitHub'daki son sürüme bakar. Android'de **Güncelle** düğmesi yeni APK'yı indirir, sağlamasını denetler ve sistemin kurma ekranını açar; ilk seferde bu uygulamaya kurma izni vermen gerekir. Windows'ta **Güncelle** yeni EXE'yi indirir, sağlamasını denetler, küçük bir BAT dosyasıyla eskisinin yerine koyup oyunu yeniden açar; BAT kendini siler. Windows'taki bu özellik 2.3.0 ile geldi, 2.2.0 ve öncesi bir kez elle güncellenmelidir.
 
 ## Telefonda akıcılık
 
@@ -85,14 +85,14 @@ Sonra `http://127.0.0.1:8123` adresini aç. Paketleri üretmek için:
 
 - `tools/build-exe.ps1`: Windows EXE. .NET Framework derleyicisi ve WebView2 SDK dosyaları gerekir.
 - `tools/build-apk.ps1`: Android APK. Android SDK build-tools ve JDK gerekir, Gradle gerekmez. İmza anahtarını ilk çalıştırmada `android/` içine üretir; anahtar depoya girmez.
-- `node tools/bake.mjs`: asker modellerini yeniden üretir (`web/models.bin`).
+- `tools/modeller/`: kaynak modelleri oyunun biçimine çeviren betikler. Kaynak dosyalar depoda yoktur, yalnızca nasıl yapıldığını gösterir; oyunu derlemek için gerekmez.
 
 | Klasör | İçerik |
 |---|---|
 | `web/js/game.js`, `modes.js` | Kurallar, botlar, ekonomi, modlar |
 | `web/js/br.js`, `brmap.js`, `brshow.js` | Battle royale |
 | `web/js/net.js`, `soc.js`, `voice.js` | Oda kodu, bağlantı, arkadaşlar, ses |
-| `web/js/world.js`, `maps2.js`, `edit.js`, `gfx.js`, `guns.js`, `human.js` | Harita, çizim, silahlar, askerler |
+| `web/js/world.js`, `maps2.js`, `edit.js`, `esya.js`, `gfx.js`, `guns.js`, `guns3.js`, `human.js` | Harita, çizim, silahlar, askerler |
 | `web/js/ui.js`, `main.js`, `show.js`, `audio.js` | Arayüz, döngü, efektler, ses |
 | `relay/worker.js` | Aktarma sunucusu (Cloudflare Worker ve Durable Object) |
 | `windows/`, `android/` | EXE ve APK kabukları |

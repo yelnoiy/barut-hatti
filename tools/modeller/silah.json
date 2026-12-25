@@ -1,0 +1,492 @@
+[
+{
+"k": "ak",
+"f": "s/ak/GLTF/AK.gltf",
+"at": "^(Bullet|BulletBox|BulletFired|Magazine)$",
+"boy": 870,
+"o": [
+278,
+163
+],
+"r": [
+0,
+90,
+0
+],
+"mag": "^Magazine",
+"bolt": "^Bolt",
+"t": {
+"AkMaterial": {
+"c": "../Textures/AK_1/AK_1_Albedo.png",
+"n": "../Textures/AK_1/AK_1_Normal.png",
+"r": "../Textures/AK_1/AK_1_Roughness.png",
+"me": "../Textures/AK_1/AK_1_Metalness.png",
+"a": "../Textures/AK_1/AK_1_AO.png"
+},
+"Ammunition": {
+"c": "../Textures/Ammunition/Ammunition_Albedo.png",
+"n": "../Textures/Ammunition/Ammunition_Normal.png",
+"r": "../Textures/Ammunition/Ammunition_Roughness.png",
+"me": "../Textures/Ammunition/Ammunition_Metalness.png",
+"a": "../Textures/Ammunition/Ammunition_AO.png"
+}
+},
+"ton": [
+0.35,
+0.17,
+0.2,
+0.24
+],
+"kal": 20,
+"bol": [
+[
+"dip",
+[
+-285,
+-30,
+-60,
+60
+]
+],
+[
+"nam",
+[
+240,
+600,
+25,
+60
+]
+],
+[
+"nam",
+[
+530,
+560,
+10,
+110
+]
+],
+[
+"nam",
+[
+355,
+550,
+15,
+30
+]
+],
+[
+"hg",
+[
+180,
+470,
+15,
+85
+]
+]
+]
+},
+{
+"k": "m4",
+"f": "s/m4a1b/M4A1/M4A1.fbx",
+"boy": 840,
+"o": [
+240,
+136
+],
+"mag": "^Magazine",
+"bolt": "^(Ejector_2)$",
+"vid": 4,
+"id": [
+[
+"Barrel|Trigger",
+0
+]
+],
+"t": {
+"*": {
+"c": "M4A1_Base_Color.png",
+"n": "M4A1_Normal.png",
+"r": "M4A1_Roughness.png",
+"me": "M4A1_Metallic.png"
+}
+},
+"kal": 16,
+"grup": [
+[
+"^Barrel",
+"nam"
+],
+[
+"^Stock",
+"dip"
+],
+[
+"^Sight|^Switch",
+"gez"
+]
+]
+},
+{
+"k": "m1911",
+"f": "s/m1911/GLTF/Pistol.gltf",
+"at": "^Pistol_(Magazine|Slide4)$",
+"boy": 216,
+"o": [
+55,
+101
+],
+"r": [
+0,
+90,
+0
+],
+"mag": "Magazine",
+"bolt": "Slide",
+"vid": 4,
+"t": {
+"*": {
+"c": "../Textures/Pistol_2/Pistol_2_Albedo.png",
+"n": "../Textures/Pistol_2/Pistol_2_Normal.png",
+"r": "../Textures/Pistol_2/Pistol_2_Roughness.png",
+"me": "../Textures/Pistol_2/Pistol_2_Metalness.png",
+"a": "../Textures/Pistol_2/Pistol_2_AO.png"
+}
+},
+"tav": 135
+},
+{
+"k": "b92",
+"f": "ph/service_pistol/service_pistol.gltf",
+"al": "_a$|empty",
+"kay": [
+[
+"magazine",
+[
+0.095,
+-0.152,
+0
+]
+]
+],
+"boy": 222,
+"o": [
+61,
+85
+],
+"r": [
+0,
+90,
+0
+],
+"mag": "magazine",
+"bolt": "slide",
+"vid": 4
+},
+{
+"k": "magnum",
+"f": "s/revolver/GLTF/RevolverExport.gltf",
+"at": "Fired|^357Bul|Box",
+"boy": 300,
+"o": [
+66,
+78
+],
+"r": [
+0,
+90,
+0
+],
+"mag": "Cylinder|357_",
+"vid": 4,
+"t": {
+"RevolverMaterial": {
+"c": "../Textures/Revolver_1/Revolver_1_Albedo.png",
+"n": "../Textures/Revolver_1/Revolver_1_Normal.png",
+"r": "../Textures/Revolver_1/Revolver_1_Roughness.png",
+"me": "../Textures/Revolver_1/Revolver_1_Metalness.png",
+"a": "../Textures/Revolver_1/Revolver_1_AO.png"
+},
+"RevolverAmmoMaterial": {
+"c": "../Textures/RevolverAmmo/RevolverAmmo_Albedo.png",
+"n": "../Textures/RevolverAmmo/RevolverAmmo_Normal.png",
+"r": "../Textures/RevolverAmmo/RevolverAmmo_Roughness.png",
+"me": "../Textures/RevolverAmmo/RevolverAmmo_Metalness.png",
+"a": "../Textures/RevolverAmmo/RevolverAmmo_AO.png"
+}
+},
+"tav": 165
+},
+{
+"k": "cifte",
+"f": "s/cifte/Shotgun/doubleBarrel.obj",
+"boy": 620,
+"o": [
+166,
+90
+],
+"r": [
+0,
+90,
+0
+],
+"tek": 1,
+"bolt": "^Cylinder$",
+"mt": 0,
+"t": {
+"*": {
+"c": "doubleBarrelD.png",
+"r": "doubleBarrelR.png",
+"a": "doubleBarrelAO.png"
+}
+},
+"kal": 10
+},
+{
+"k": "mosin",
+"f": "ph/bolt_action_rifle_7_62/bolt_action_rifle_7_62.gltf",
+"at": "bullet",
+"boy": 1231,
+"o": [
+314,
+100
+],
+"r": [
+0,
+90,
+0
+],
+"bolt": "_bolt_",
+"kc": 0.7,
+"npx": 512
+},
+{
+"k": "kar98",
+"f": "s/enfield/FP Hunting Rifle.fbx",
+"boy": 1130,
+"o": [
+300,
+95
+],
+"r": [
+0,
+-90,
+0
+],
+"ru": 0.55,
+"mt": 0.15,
+"t": {
+"*": {
+"c": "FP Hunting Rifle.png",
+"n": "FP Hunting Rifle NRM.png"
+}
+},
+"bol": [
+[
+"sil",
+[
+225,
+290,
+-20,
+15
+]
+],
+[
+"bolt",
+[
+-25,
+190,
+58,
+92
+]
+]
+]
+},
+{
+"k": "alev",
+"f": "s/alev/Flamethrower.fbx",
+"boy": 760,
+"o": [
+218,
+142
+],
+"r": [
+0,
+90,
+0
+],
+"ru": 0.6,
+"t": {
+"*": {
+"c": "Flamethrower.png",
+"n": "Flamethrower NRM.png",
+"me": "Flamethrower MET.png",
+"a": "Flamethrower AO.png"
+}
+},
+"bol": [
+[
+"mag",
+[
+80,
+185,
+-150,
+10
+]
+]
+],
+"npx": 512
+},
+{
+"k": "katana",
+"f": "ph/antique_katana_01/antique_katana_01.gltf",
+"dik": 1,
+"boy": 962,
+"o": [
+45,
+285
+],
+"r": [
+0,
+90,
+0
+],
+"px": 512
+},
+{
+"k": "pala",
+"f": "ph/machete/machete.gltf",
+"dik": 1,
+"boy": 520,
+"o": [
+20,
+168
+],
+"r": [
+0,
+180,
+0
+],
+"px": 512
+},
+{
+"k": "sopa",
+"f": "ph/baseball_bat/baseball_bat.gltf",
+"dik": 1,
+"boy": 760,
+"o": [
+26,
+260
+],
+"px": 512
+},
+{
+"k": "levye",
+"f": "ph/crowbar_01/crowbar_01.gltf",
+"dik": 1,
+"boy": 730,
+"o": [
+30,
+262
+],
+"r": [
+0,
+180,
+0
+],
+"px": 512
+},
+{
+"k": "balta",
+"f": "ph/wooden_axe_03/wooden_axe_03.gltf",
+"dik": 1,
+"boy": 560,
+"o": [
+25,
+215
+],
+"r": [
+0,
+180,
+0
+],
+"px": 512
+},
+{
+"k": "balyoz",
+"f": "ph/sledgehammer_01/sledgehammer_01.gltf",
+"dik": 1,
+"boy": 760,
+"o": [
+78,
+270
+],
+"r": [
+0,
+90,
+0
+],
+"px": 512
+},
+{
+"k": "kurek",
+"f": "ph/rusted_spade_01/rusted_spade_01.gltf",
+"dik": 1,
+"boy": 860,
+"o": [
+10,
+290
+],
+"r": [
+180,
+0,
+0
+],
+"px": 512
+},
+{
+"k": "yatagan",
+"f": "ph/wooden_handle_saber/wooden_handle_saber.gltf",
+"dik": 1,
+"boy": 620,
+"o": [
+32,
+122
+],
+"r": [
+0,
+180,
+0
+],
+"px": 512
+},
+{
+"k": "tava",
+"f": "ph/brass_pan_01/brass_pan_01.gltf",
+"dik": 1,
+"boy": 540,
+"o": [
+42,
+160
+],
+"r": [
+-90,
+0,
+0
+],
+"px": 512
+},
+{
+"k": "kalkan",
+"f": "ph/kite_shield/kite_shield.gltf",
+"dik": 1,
+"boy": 900,
+"o": [
+60,
+450
+],
+"px": 512,
+"kal": 55,
+"aosuz": 1
+}
+]
