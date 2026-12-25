@@ -1,0 +1,11 @@
+// Oyun görüntüsünü sesiyle birlikte videoya çeker. Arayüz videoya girmez. Dosya yalnızca cihaza kaydedilir.
+import {A,initAudio} from './audio.js';
+let R=null,t0=0,P=[],bil=()=>{};const Bd=()=>window.BarutAndroid;
+export const vidOn=()=>!!R,vidSn=()=>R?(performance.now()-t0)/1000:0,vidBil=f=>{bil=f},vidVar=()=>!!window.MediaRecorder&&!!HTMLCanvasElement.prototype.captureStream;
+export function vidAc(){if(R)return;if(!vidVar())return bil('Bu cihaz video kaydını desteklemiyor.');initAudio();const st=document.querySelector('#c').captureStream(60);let d=null;if(A.ac&&A.cik){d=A.ac.createMediaStreamDestination();A.cik.connect(d);for(const t of d.stream.getAudioTracks())st.addTrack(t)}
+ const m=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(q=>MediaRecorder.isTypeSupported(q));let r;try{r=new MediaRecorder(st,{mimeType:m,videoBitsPerSecond:14e6,audioBitsPerSecond:16e4})}catch{return bil('Video kaydı başlatılamadı.')}
+ P=[];r.ondataavailable=e=>{if(e.data.size)P.push(e.data)};r.onerror=()=>{bil('Video kaydı yarıda kaldı.')};r.onstop=()=>{try{A.cik&&d&&A.cik.disconnect(d)}catch{}st.getTracks().forEach(t=>t.stop());const L=P;P=[];if(L.length)yaz(new Blob(L,{type:(m||'video/webm').split(';')[0]}))};r.start(1000);R=r;t0=performance.now();bil('Video kaydı başladı.')}
+export function vidKapat(){if(!R)return;const r=R;R=null;if(r.state!=='inactive')r.stop()}
+async function yaz(b){const u=/mp4/.test(b.type)?'mp4':'webm',z=new Date(),i=n=>String(n).padStart(2,'0'),ad=`barut-hatti-${z.getFullYear()}${i(z.getMonth()+1)}${i(z.getDate())}-${i(z.getHours())}${i(z.getMinutes())}${i(z.getSeconds())}.${u}`;
+ if(Bd()?.vidAc){if(!Bd().vidAc(ad,b.type))return bil('Video kaydedilemedi.');for(let k=0;k<b.size;k+=786432){const a=new Uint8Array(await b.slice(k,k+786432).arrayBuffer());let s='';for(let j=0;j<a.length;j+=8192)s+=String.fromCharCode(...a.subarray(j,j+8192));if(!Bd().vidYaz(btoa(s))){Bd().vidBit(false);return bil('Video kaydedilemedi.')}}return bil(Bd().vidBit(true)?'Video galeriye kaydedildi.':'Video kaydedilemedi.')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);bil('Video İndirilenler klasörüne kaydedildi.')}

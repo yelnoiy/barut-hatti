@@ -15,7 +15,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Barut Hattı")]
 [assembly: AssemblyProduct("Barut Hattı")]
-[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
 
 /* Tek dosyalık kabuk: oyun ve WebView2 kitaplıkları EXE'nin içinde durur, ilk açılışta LocalAppData'ya açılır. */
 static class Program {

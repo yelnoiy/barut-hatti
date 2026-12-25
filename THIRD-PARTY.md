@@ -20,7 +20,7 @@ Hepsi sadeleştirildi, birleştirildi, yeniden renklendirildi ya da yeniden doku
 
 ### CC0
 
-- [MakeHuman](http://www.makehumancommunity.org/) temel gövdesi, hedefleri ve iskeleti; topluluk varlıklarından toigo_gloves_short (MargaretToigo), learning_mma_fighting_gloves (learning), mindfront_aksel_skin (Mindfront), onlytheghosts_old_eurasian_male (OnlyTheGhosts). Lisans, varlık paketlerinin listesindeki kayda göredir.
+- [MakeHuman](http://www.makehumancommunity.org/) temel gövdesi, hedefleri ve iskeleti; topluluk varlıklarından toigo_gloves_short (MargaretToigo), learning_mma_fighting_gloves (learning), mindfront_aksel_skin (Mindfront), onlytheghosts_old_eurasian_male (OnlyTheGhosts), skin_male_african_middleage (Mindfront), old_slavic_male ve middleage_slavic_male (jartur69), viking_male (rehmanpolanski), light_skin_male_ginger (toigo). Lisans, varlık paketlerinin listesindeki kayda göredir.
 - [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) animasyonları.
 - OpenGameArt silahları: [AK](https://opengameart.org/content/ak), [Pistol](https://opengameart.org/content/pistol-5) ve [Revolver](https://opengameart.org/content/revolver-game-asset) (loafbrr), [M4A1](https://opengameart.org/content/m4a1-assault-rifle) (nisu), [Lee Enfield](https://opengameart.org/content/bolt-action-rifle-lee-enfield) ve [Flamethrower](https://opengameart.org/content/flamethrower-pbrunity-cc0) (Lucian Pavel), [Double Barrel Shotgun](https://opengameart.org/content/double-barrel-shotgun) (Jean PFP).
 
@@ -97,6 +97,15 @@ Poly Haven yüzey dokuları (CC0):
 | [Hessian 230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers |
 | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar |
 | [Brick Wall 006](https://polyhaven.com/a/brick_wall_006) | Jan Burghardt |
+
+## Araç modelleri (OpenGameArt, CC0)
+
+Cip ve nakliye uçağı bu iki modelden sadeleştirilip yeniden boyandı (`tools/modeller/arac`).
+
+| Model | Yapan |
+|---|---|
+| [lowpoly soviet jeep](https://opengameart.org/content/lowpoly-soviet-jeep) | Artyom Shebunin, Artie31, TheFrostedSpirit |
+| [Twin turboprop rigged airplane. Low poly.](https://opengameart.org/content/twin-turboprop-rigged-airplane-low-poly) | mfonasd |
 
 ## Microsoft.Web.WebView2 SDK
 

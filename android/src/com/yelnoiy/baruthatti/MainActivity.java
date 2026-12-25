@@ -3,6 +3,7 @@ package com.yelnoiy.baruthatti;
 import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.ContentValues;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -12,7 +13,11 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.*;
@@ -25,6 +30,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** Oyunu APK içindeki dosyalardan açan tam ekran kabuk. */
@@ -34,12 +40,15 @@ public class MainActivity extends Activity {
   WebView web;
   PermissionRequest mic;
   volatile boolean busy;
+  TextToSpeech tts;
+  volatile boolean ttsOk;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     IntentFilter f = new IntentFilter(DONE);
     if (Build.VERSION.SDK_INT >= 33) registerReceiver(result, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(result, f);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    tts = new TextToSpeech(this, st -> ttsOk = st == TextToSpeech.SUCCESS);
     web = new WebView(this);
     web.setBackgroundColor(0xff000000);
     WebSettings s = web.getSettings();
@@ -97,6 +106,56 @@ public class MainActivity extends Activity {
   static class Bridge {
     final MainActivity act;
     Bridge(MainActivity a) { act = a; }
+    /** Spiker ve bot konuşmaları: WebView kendi başına konuşamadığı için telefonun sesi kullanılır. */
+    @JavascriptInterface public void soyle(String t, float p, float h, float ses, String dil) {
+      TextToSpeech k = act.tts;
+      if (k == null || !act.ttsOk || t == null || t.length() > 300) return;
+      if (k.setLanguage("en".equals(dil) ? Locale.US : new Locale("tr", "TR")) < 0) return;
+      k.setPitch(p);
+      k.setSpeechRate(h);
+      Bundle b = new Bundle();
+      b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.max(0f, Math.min(1f, ses)));
+      k.speak(t, TextToSpeech.QUEUE_FLUSH, b, "s");
+    }
+    Uri vu;
+    File vf;
+    OutputStream vo;
+    /** Oyun içinden çekilen video parça parça gelir. Android 10 ve üstünde galeriye, eskilerde uygulamanın kendi klasörüne yazılır. */
+    @JavascriptInterface public synchronized boolean vidAc(String ad, String tur) {
+      vidBit(false);
+      if (ad == null || !ad.matches("barut-hatti-[0-9-]{1,20}\\.(mp4|webm)")) return false;
+      try {
+        if (Build.VERSION.SDK_INT >= 29) {
+          ContentValues v = new ContentValues();
+          v.put(MediaStore.Video.Media.DISPLAY_NAME, ad);
+          v.put(MediaStore.Video.Media.MIME_TYPE, ad.endsWith("mp4") ? "video/mp4" : "video/webm");
+          v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Barut Hatti");
+          v.put(MediaStore.Video.Media.IS_PENDING, 1);
+          vu = act.getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+          vo = vu == null ? null : act.getContentResolver().openOutputStream(vu);
+        } else {
+          vf = new File(act.getExternalFilesDir(Environment.DIRECTORY_MOVIES), ad);
+          vo = new FileOutputStream(vf);
+        }
+        return vo != null;
+      } catch (Exception e) { vidBit(false); return false; }
+    }
+    @JavascriptInterface public synchronized boolean vidYaz(String b64) {
+      if (vo == null) return false;
+      try { vo.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface public synchronized boolean vidBit(boolean tamam) {
+      boolean ok = vo != null && tamam;
+      try { if (vo != null) vo.close(); } catch (Exception e) { ok = false; }
+      try {
+        if (vu != null) {
+          if (ok) { ContentValues v = new ContentValues(); v.put(MediaStore.Video.Media.IS_PENDING, 0); act.getContentResolver().update(vu, v, null, null); }
+          else act.getContentResolver().delete(vu, null, null);
+        } else if (vf != null && !ok) vf.delete();
+      } catch (Exception e) { ok = false; }
+      vo = null; vu = null; vf = null;
+      return ok;
+    }
     @JavascriptInterface public void quit() { act.runOnUiThread(() -> act.finishAndRemoveTask()); }
     @JavascriptInterface public void update(String url, String sha) { act.update(url, sha); }
   }
@@ -194,5 +253,5 @@ public class MainActivity extends Activity {
   @Override protected void onPause() { super.onPause(); web.evaluateJavascript("window.__pause&&__pause()", null); web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); immersive(); }
   @Override public void onBackPressed() { web.evaluateJavascript("window.__back&&__back()", null); }
-  @Override protected void onDestroy() { unregisterReceiver(result); web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { unregisterReceiver(result); if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
 }

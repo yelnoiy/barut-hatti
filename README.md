@@ -26,9 +26,9 @@ Bilmen gerekenler:
 
 - Oda sahibi oyunu kapatırsa maç biter. Telefonda oda kuran kişi uygulamadan çıkarsa da öyle.
 - Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
-- Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır.
+- Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır. İlk aktarma sunucusuna ulaşılamazsa sırayla beş yedek denenir.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Herkes aynı sürümü kullanmalı. 2.0.0, eski sürümlerle aynı odaya giremez.
+- Herkes aynı sürümü kullanmalı. 3.0.0, eski sürümlerle aynı odaya giremez.
 - Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
 - Battle royale online oynanırken oda sahibinin cihazı bütün maçı yürütür (bilgisayarda 48, telefonda 32 kişi); odayı bilgisayardan kurmak daha akıcı olur.
 
@@ -42,15 +42,17 @@ Bilmen gerekenler:
 
 ## Oyun
 
-- **25 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, parkur, nişan antrenmanı, atış poligonu ve özel kurallı altı mod
-- **Battle royale:** 720 x 720 metrelik ada, 48 oyuncuya kadar bot, tek, ikili ya da dörtlü takım, uçaktan atlama, ganimet, cipler, daralan alan, yaralıyı kaldırma, geri çağırma kulesi, hava desteği
-- **28 harita:** Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat ve patlayan variller vardır
+- **33 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, parkur, soygun, katil kim, boss savaşı, yarış, adada 16'ya 16 büyük savaş, haftanın modu, sekiz bölümlük senaryo, öğretici, nişan antrenmanı, atış poligonu ve özel kurallı altı mod
+- **Battle royale:** 720 x 720 metrelik ada, 48 oyuncuya kadar bot, tek, ikili ya da dörtlü takım, uçaktan atlama, ganimet, iki büyük silah, cip, motosiklet, kamyon, zırhlı, helikopter ve tekne, daralan alan, yaralıyı kaldırma, geri çağırma kulesi, hava desteği
+- **28 harita:** Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat, patlayan variller, kırılan siperler ve yıkılan duvarlar vardır
 - **Harita düzenleyici:** Kendi haritanı çiz, kodla paylaş ya da odanda oynat
 - **63 silah** ve eklentileri, yakın dövüş silahları, dokuz çeşit bomba, zırh, para ve market
 - Günlük görevler, başarımlar, maçla kazanılan parayla açılan kasa. Gerçek para yoktur, kasadan çıkanlar yalnızca görünüştür
 - Dans, kıyafet, amblem, son leş tekrarı ve kazananlar sahnesi
 - Seviye atladıkça açılan kaplamalar, üç bot zorluğu, bot emirleri, ölünce takım arkadaşlarını izleme
-- Klavye ve fare, dokunmatik ekran, oyun kolu
+- Maç tekrarı izleme ve video olarak kaydetme, maçın yıldızı sahnesi
+- Türkçe ve İngilizce arayüz
+- Klavye ve fare, dokunmatik ekran, telefonda hareketle nişan (gyro), oyun kolu
 
 | Tuş | İş | Tuş | İş |
 |---|---|---|---|
@@ -93,10 +95,14 @@ Sonra `http://127.0.0.1:8123` adresini aç. Paketleri üretmek için:
 | `web/js/br.js`, `brmap.js`, `brshow.js` | Battle royale |
 | `web/js/net.js`, `soc.js`, `voice.js` | Oda kodu, bağlantı, arkadaşlar, ses |
 | `web/js/world.js`, `maps2.js`, `edit.js`, `esya.js`, `gfx.js`, `guns.js`, `guns3.js`, `human.js` | Harita, çizim, silahlar, askerler |
+| `web/js/kip.js`, `kipada.js`, `senaryo.js`, `sakla.js`, `ogren.js` | Yeni modlar, senaryo, saklambaç, öğretici |
+| `web/js/isin.js`, `cim.js`, `sus.js`, `gi.js`, `cos.js` | Işın izleme, bitkiler, harita süsleri, kıyafetler |
+| `web/js/tasitk.js`, `tasit.js` | Taşıtlar |
 | `web/js/ui.js`, `main.js`, `show.js`, `audio.js` | Arayüz, döngü, efektler, ses |
 | `relay/worker.js` | Aktarma sunucusu (Cloudflare Worker ve Durable Object) |
+| `relay/dost.js` | Arkadaş isteklerini bekleten kutu (Cloudflare Worker) |
 | `windows/`, `android/` | EXE ve APK kabukları |
 
-Oyunu kendi adına dağıtacaksan `relay/worker.js` dosyasını kendi Cloudflare hesabına kur (Durable Object bağlaması `ODA`, sınıf `Oda`) ve `web/js/net.js` içindeki `RELAY` adresini değiştir.
+Oyunu kendi adına dağıtacaksan `relay/worker.js` dosyasını kendi Cloudflare hesabına kur (Durable Object bağlaması `ODA`, sınıf `Oda`) ve `web/js/net.js` içindeki `RELAY` listesini değiştir.
 
 Kullanılan üçüncü taraf bileşenler: [THIRD-PARTY.md](THIRD-PARTY.md)

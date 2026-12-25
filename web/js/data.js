@@ -68,9 +68,14 @@ mosin:{n:"Mosin-Nagant",cat:4,fo:0,slot:1,p:2400,dmg:102,rpm:44,mag:5,res:40,rl:
 barrett:{n:"Barrett M82",cat:4,fo:0,slot:1,p:6000,dmg:145,rpm:62,mag:10,res:20,rl:4,sp:0.0009,mv:0.12,rec:0.075,pen:1,scope:1,spd:0.78,money:100,pw:2.8,d:".50 kalibre, zırh dinlemez"},
 minigun:{n:"Minigun",cat:2,lmg:1,fo:800,slot:1,p:8000,dmg:24,rpm:1800,mag:300,res:300,rl:6.5,sp:0.021,mv:0.05,rec:0.0042,pen:0.7,auto:1,spinup:0.7,spd:0.62,money:200,pw:0.9,d:"Dönmeye başlaması zaman alır, sonra durmaz"},
 rpg:{n:"RPG-7",cat:5,fo:0,slot:1,p:5500,dmg:125,rpm:40,mag:1,res:4,rl:3.6,sp:0.004,mv:0.06,rec:0.05,pen:1,spd:0.85,money:200,pw:2.4,proj:"roket",d:"Roketatar. Yakına atma"},
+mp40:{n:"MP40",cat:1,fo:140,slot:1,p:1200,dmg:31,rpm:520,mag:32,res:128,rl:2.4,sp:0.0098,mv:0.017,rec:0.0072,pen:0.55,auto:1,smg:1,spd:1.05,money:600,pw:0.75,d:"Yavaş atar, elde sabit durur"},
+ash12:{n:"ASh-12",cat:3,fo:300,slot:1,p:3500,dmg:58,rpm:420,mag:20,res:60,rl:3.1,sp:0.0062,mv:0.066,rec:0.0262,pen:0.9,auto:1,spd:0.94,money:300,pw:1.5,d:"12,7 mm, yakında iki mermi yeter"},
+saiga:{n:"Saiga-12",cat:2,fo:0,slot:1,p:2400,dmg:19,pel:9,rpm:190,mag:8,res:40,rl:3,sp:0.05,mv:0.012,rec:0.036,pen:0.6,box:1,spd:0.96,money:700,pw:1.8,d:"Yarı otomatik, şarjörlü pompalı"},
+mk14:{n:"Mk 14",cat:4,fo:0,slot:1,p:3600,dmg:62,rpm:260,mag:20,res:60,rl:2.9,sp:0.0018,mv:0.07,rec:0.029,pen:0.88,zm:30,spd:0.96,money:300,pw:1.45,d:"Seri tek atış, orta ve uzak mesafe"},
+mg42:{n:"MG42",cat:2,lmg:1,fo:900,slot:1,p:5200,dmg:29,rpm:1200,mag:100,res:200,rl:6,sp:0.0128,mv:0.1,rec:0.0112,pen:0.8,auto:1,spd:0.76,money:300,pw:1.1,d:"Dakikada 1200 mermi, çok ağır"},
 gl:{n:"Bomba atar",cat:5,fo:0,slot:1,p:4500,dmg:95,rpm:80,mag:6,res:12,rl:4,sp:0.006,mv:0.03,rec:0.035,pen:1,spd:0.92,money:200,pw:1.4,proj:"gl40",d:"Altı bomba, yay çizerek gider"},
 alev:{n:"Alev makinesi",cat:5,fo:0,slot:1,p:4000,dmg:9,pel:2,rpm:600,mag:100,res:200,rl:4.2,sp:0.07,mv:0.01,rec:0.001,pen:1,auto:1,box:1,range:10,flame:1,spd:0.88,money:300,pw:0.5,d:"Yakını yakar"},
 arbalet:{n:"Arbalet",cat:5,fo:0,slot:1,p:1800,dmg:120,rpm:60,mag:1,res:20,rl:2.4,sp:0.002,mv:0.02,rec:0.012,pen:0.95,sil:1,zm:30,spd:1.02,money:600,pw:0.5,proj:"ok",d:"Sessiz, tek ok"},
 yay:{n:"Yay",cat:5,fo:0,slot:1,p:900,dmg:115,rpm:70,mag:1,res:30,rl:0.8,sp:0.004,mv:0.015,rec:0.004,pen:0.9,sil:1,spd:1.06,money:600,pw:0.4,proj:"ok",d:"Sessiz, hızlı yenilenir"},
 };
-export const GG=["uzi","mac10","vector","bizon","sar109","thompson","p90","aks74u","galil","g36c","ak","kcr","hk416","tavor","scar","mpt76","nova","spas","cifte","aa12","m249","minigun","gl","svd","kar98","barrett","arbalet","deagle","magnum","g18c","cift","g18","bicak"];
+export const GG=["uzi","mac10","vector","bizon","sar109","thompson","mp40","p90","aks74u","galil","g36c","ak","kcr","hk416","tavor","scar","mpt76","nova","ash12","saiga","spas","cifte","aa12","m249","mg42","minigun","gl","mk14","svd","kar98","barrett","arbalet","deagle","magnum","g18c","cift","g18","bicak"];

@@ -29,7 +29,7 @@ Object.assign(MODES,{
  tek:{solo:1,resp:1,sk:1,one:1,lim:[10,20,30],def:20,n:'Tek mermi',d:'Tabancanda bir mermi var ve tek atışta öldürür. Her leş bir mermi kazandırır.'},
  rastgele:{solo:1,resp:1,sk:1,lim:[15,30,50],def:30,n:'Rastgele silah',d:'Silahın 25 saniyede bir ve her doğuşta değişir.'},
  ay:{team:1,resp:1,free:1,tk:1,grav:4.6,lim:[30,50,75],def:50,n:'Düşük yerçekimi',d:'Takım savaşı, ama herkes metrelerce zıplar.'},
- saklambac:{team:1,rounds:1,alt:1,win:4,cus:1,time:120,frz:3,n:'Saklambaç',d:'Bir takım eşya kılığına girer, diğer takım 25 saniye sonra aramaya çıkar.'},
+ saklambac:{team:1,rounds:1,alt:1,win:4,cus:1,time:165,frz:3,n:'Saklambaç',d:'Bir takım haritadaki eşyaların kılığına girer, diğer takım gözleri açılınca arar. Saklananlar arada ıslık çalar.'},
  parkur:{solo:1,resp:1,cus:1,fill:1,ts:1,map:'parkur',time:900,n:'Parkur',d:'Boşluğa düşmeden bitişe ulaş. En iyi süren saklanır.'},
  nisan:{solo:1,resp:1,free:1,cus:1,fill:1,ts:1,map:'poligon',time:60,frz:3,n:'Nişan antrenmanı',d:'60 saniyede vurabildiğin kadar hedef vur.'}});
 MODES.dm.tk=1;MODES.ffa.sk=1;MODES.bomb.half=7;
@@ -92,13 +92,6 @@ HOOK.bicak={rush:()=>1,arm(e){kit(e,0,0)},goal:b=>zk(b),hold:.2};
 const SN=['awp','ssg','bora','svd','kar98','mosin','knt76'];HOOK.nisanci={can:(e,k)=>!!W[k]?.scope||!W[k]||W[k].slot===2,arm(e){const w=e.dmw?.[1];kit(e,!e.bot&&W[w]?.scope?w:pick(SN),'deagle')}};
 HOOK.tek={arm(e){kit(e,0,'deagle');e.am.deagle=[1,0]},put(e){if(e.am.deagle)e.am.deagle=[1,0]},hurt:(v,d,by,k)=>k==='deagle'?250:d,kill(v,by){if(by&&by!==v&&by.am.deagle){by.am.deagle[0]=Math.min(6,by.am.deagle[0]+1);inv(by)}},goal:b=>zk(b),hold:.4};
 const RW=Object.keys(W).filter(k=>W[k].mag);HOOK.rastgele={arm(e){kit(e,pick(RW),0,[pick(['he','molotof','fbicak','yapiskan'])])},round(){S.md={nx:S.time+29};sync(1)},step(){if(S.time<S.md.nx)return;S.md.nx=S.time+25;sync(1);for(const e of S.ents)if(e.alive){const k=pick(RW);e.w={3:e.w[3]};e.am={};give(e,k);e.slot=W[k].slot;e.rl=0;e.cd=.4;inv(e);if(e===S.me)S.fx({t:'slot'})}ev('silah',{})}};
-/* ---------- saklambaç ---------- */
-export const PROPS=['sandik','varil','koltuk','koni','saksi','cop','kutu','tekerlek'];
-HOOK.saklambac={round(){S.md={R:{},fz:S.time+28,t:'Saklan'};for(const e of S.ents)if(e.team==='T')S.md.R[e.id]='p:'+pick(PROPS);sync(1);for(const b of S.ents)if(b.bot&&b.team==='T'){let c=free();for(let i=0;i<12;i++){const x=Math.floor(c[0]/CS),z=Math.floor(c[1]/CS);if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,q])=>K[(z+q)*N+x+a])&&Math.hypot(c[0]-b.x,c[1]-b.z)<60)break;c=free()}b.hd=c;plan(b,[c])}},
- arm(e){if(e.team==='T'){strip(e);e.w={3:e.mel};e.slot=3;e.arm=0}else kit(e,pick(['mp5','nova','ump','mp7']),'usp')},step(){const n=S.ents.filter(e=>e.alive&&e.team==='T').length,f=S.md.fz-S.time,t=f>0?`Arama ${Math.ceil(f)} sn sonra`:`${n} kişi saklı`;if(t!==S.md.t){S.md.t=t;sync(1)}},
- kill(){const t=S.ents.filter(e=>e.alive&&e.team==='T').length,c=S.ents.filter(e=>e.alive&&e.team==='CT').length;if(!t)win('CT','Herkes bulundu');else if(!c)win('T','Arayan kalmadı')},timeout(){win('T','Saklananlar bulunamadı')},
- froz:e=>e.team==='CT'&&S.time<S.md.fz,see(a,b){if(b.team!=='T')return a.team==='CT';if(S.time<S.md.fz)return false;const d=dist(a,b);return d<(b.spd>1?16:5.5)||S.time-(b.hT||-9)<4},goal(b){if(b.team==='T')return b.hd;const h=S.ents.filter(e=>e.alive&&e.team==='T');return R()<.45&&h.length?jit(L2(pick(h)),9):jit(free(),1)},hold:.4,mute:e=>e.team==='T',low:e=>e.team==='T',
- useT(e){if(e.team==='T'&&S.md.R[e.id]){S.md.R[e.id]='p:'+PROPS[(PROPS.indexOf(S.md.R[e.id].slice(2))+1)%PROPS.length];sync(1);return true}},hint:e=>S.md.R?.[e.id]?'başka eşya ol':'',miss(e){if(e.team==='CT'&&S.phase==='live')hurt(e,2.2,null,'iska')},msg:e=>e.team==='T'?'Eşya kılığındasın, iyi bir yer bul':'Sahte eşyaları bul. Boşa atılan mermi can götürür'};
 /* ---------- parkur ---------- */
 HOOK.parkur={roster(o){o.R=o.R.filter(r=>!r.b).map((r,i)=>({...r,g:0,i}))},round(){S.md={z:(MAP.cp||[]).map((c,i)=>zone(i===MAP.cp.length-1?'Bitiş':String(i+1),[(c[0]+.5)*CS,(c[1]+.5)*CS],{r:2.2})),t:'Koş'};for(const e of S.ents){e.cpn=-1;e.t0=0}S.tm=3;sync(1)},
  arm(e){kit(e,0,0)},spot(e){const c=e.cpn>=0?MAP.cp[e.cpn]:MAP.sp.T[e.i%MAP.sp.T.length];return[(c[0]+.5)*CS,(c[1]+.5)*CS]},yaw:e=>MAP.cy?.[Math.max(0,(e.cpn??-1)+1)]??0,kill(v){v.resp=.6;v.k=Math.max(0,v.k)},live(){for(const e of S.ents)e.t0=S.time},
@@ -108,3 +101,4 @@ const aimP=()=>[24+R()*54,14+R()*58,R()<.4?1.5+R()*3.5:0,.6+R()*.8];
 HOOK.nisan={roster(o){o.R=o.R.filter(r=>!r.b).slice(0,1).map(r=>({...r,g:0,i:0}))},setup(){for(let i=0;i<5;i++){const e=mkEnt(i,1,'Hedef',{dum:aimP()});e.id=S.ents.length;S.ents.push(e)}},spot:()=>[52.5,88.5],arm(e){return true},kill(v,by){v.dum=aimP();v.resp=.25},hurt:(v,d)=>v.dum?200:0,timeout(){const e=S.me,a=e.sh?Math.round(e.ht/e.sh*100):0;finish(0,`${e.k} hedef, yüzde ${a} isabet`,e)},msg:()=>'Hedefler vurulunca yer değiştirir'};
 export const ORDER=['bomb','dm','ffa','gg','duel','duel2','dom','koth','ctf','kunye','rehine','vip','zombi','enfeksiyon','kafa','bicak','nisanci','tek','rastgele','ay','saklambac','parkur','nisan','range'];
 const old={...MODES};for(const k in MODES)delete MODES[k];for(const k of ORDER)MODES[k]=old[k];
+export{sync,jit,free,kit,ctr,base,zone};
