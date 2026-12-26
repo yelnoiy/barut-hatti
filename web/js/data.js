@@ -38,7 +38,7 @@ mpt76:{n:"MPT-76",cat:3,fo:1000,slot:1,p:3200,dmg:41,rpm:600,mag:20,res:80,rl:2.
 bora:{n:"Bora-12",cat:4,fo:0,slot:1,p:3700,dmg:103,rpm:46,mag:10,res:40,rl:3.4,sp:0.0006,mv:0.07,rec:0.042,pen:0.93,scope:1,bolt:1,spd:0.94,money:200,pw:2.1,d:"Yerli keskin nişancı. Zırhsız gövdeye tek atar"},
 ssg:{n:"SSG 08",cat:4,fo:0,slot:1,p:1700,dmg:88,rpm:48,mag:10,res:60,rl:3.4,sp:0.0008,mv:0.05,rec:0.035,pen:0.85,scope:1,bolt:1,spd:1.04,money:300,pw:1.7,d:"Hafif keskin nişancı"},
 awp:{n:"AWP",cat:4,fo:0,slot:1,p:4750,dmg:115,rpm:42,mag:5,res:30,rl:3.6,sp:0.0006,mv:0.08,rec:0.05,pen:0.97,scope:1,bolt:1,spd:0.9,money:100,pw:2.5,d:"Gövdeye tek atar"},
-magnum:{n:"Magnum .357",cat:0,fo:260,slot:2,p:600,dmg:58,rpm:160,mag:6,res:36,rl:2.6,sp:0.0042,mv:0.04,rec:0.042,pen:0.85,spd:1.05,money:300,pw:1.7,d:"Toplu tabanca, ağır vurur"},
+magnum:{n:"Magnum .357",cat:0,fo:260,slot:2,p:600,dmg:58,rpm:160,mag:6,res:36,rl:2.6,tek:1,sp:0.0042,mv:0.04,rec:0.042,pen:0.85,spd:1.05,money:300,pw:1.7,d:"Toplu tabanca, ağır vurur"},
 g18c:{n:"Glock-18C",cat:0,fo:130,slot:2,p:600,dmg:24,rpm:1000,mag:33,res:99,rl:2.2,sp:0.011,mv:0.024,rec:0.0135,pen:0.5,auto:1,spd:1.08,money:300,pw:0.7,d:"Tam otomatik tabanca"},
 b92:{n:"Beretta 92",cat:0,fo:180,slot:2,p:350,dmg:33,rpm:400,mag:15,res:75,rl:2,sp:0.0046,mv:0.02,rec:0.0115,pen:0.55,spd:1.08,money:300,pw:0.8,d:"Dengeli 9 mm"},
 cift:{n:"Çift tabanca",cat:0,fo:120,slot:2,p:700,dmg:33,rpm:500,mag:30,res:120,rl:3.4,sp:0.013,mv:0.02,rec:0.012,pen:0.55,spd:1.06,money:300,pw:0.8,dual:1,d:"İki elde iki Beretta, nişan alınmaz"},

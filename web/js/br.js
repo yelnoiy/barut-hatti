@@ -1,21 +1,23 @@
 // Battle royale kuralları: uçak, paraşüt, ganimet, daralan alan, hava desteği, araç, yere düşme ve canlandırma.
 // Kararı oda sahibi verir. Ganimet tohumdan kurulur; ağdan yalnızca alınan ve bırakılanlar geçer.
-import {S,W,ND,HOOK,MODES,ev,foe,cur,give,inv,hurt,finish,put,stat,n2,wp,BOTW,BOTN,attOk,sel,move,dirOf,angd,boomAt,stance,eye} from './game.js';
+import {S,W,ND,HOOK,MODES,ev,foe,cur,give,inv,hurt,finish,put,stat,n2,wp,BOTW,BOTN,botAdlari,attOk,sel,move,dirOf,angd,boomAt,stance,eye} from './game.js';
 import {N,S as CS,K,cast,blocked,floorAt} from './world.js';
 import {gen,POI} from './brmap.js';
 import {near} from './modes.js';
 import {TT,cars,vOf,seat,seatPos,inCar,carNear,enter,exit,drive,wreck,aracCtl,aracAdim,aracNet,aracOn,aracDurum,aracAl,botSur,botAra,kaydir,zrh} from './tasitk.js';
 import {gulagOl,gulagAdim,gulagTak,gulagGoal,gulagDon,gorevAdim,gorevOl,gorevAl,gorevYakin,istYakin,al,havaKur,gorus} from './brek.js';
-import {NET} from './net.js';
+import {botsuz,NET} from './net.js';
 import {haftaNo} from './kip.js';
 const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.floor(R()*a.length)],auth=()=>S.role!==2,hyp=Math.hypot,E3=N=>N;
 const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 MODES.br={br:1,veh:1,maps:['ada','ada2'],coop:1,cus:1,items:1,noend:1,map:'ada',frz:5,time:9999,lim:[1,2,4],def:4,ln:'Takımdaki kişi',n:'Battle royale',d:'Uçaktan ada üstüne atla, silah topla, daralan alanda son ayakta kalan takım ol.'};
 export const sync=()=>ev('md',{m:S.md}),mates=e=>S.ents.filter(q=>q!==e&&q.g===e.g),up=e=>e.alive&&!e.down;
 /* ---------- kadro: insanlar önce, boş yerleri botlar doldurur ---------- */
-function fill(R_,sz,n){const hu=R_.filter(r=>!r.b),used=new Set(hu.map(r=>r.n)),nm=[...BOTN].filter(x=>!used.has(x)).sort(()=>R()-.5),L=[];for(let i=0;i<n;i++){const h=hu[i],g=i/sz|0;L.push(h?{...h,g,i:i%sz}:{g,i:i%sz,sl:-1,n:nm[i%nm.length]+(i>=nm.length?' '+(i/nm.length+1|0):''),b:1,pid:-1})}return L}
+function fill(R_,sz,n){const hu=R_.filter(r=>!r.b),used=new Set(hu.map(r=>r.n)),nm=botAdlari(BOTN.filter(x=>!used.has(x))),L=[];for(let i=0;i<n;i++){const h=hu[i],g=i/sz|0;L.push(h?{...h,g,i:i%sz}:{g,i:i%sz,sl:-1,n:nm[(i-hu.length)%nm.length]+(i-hu.length>=nm.length?' '+((i-hu.length)/nm.length+1|0):''),b:1,pid:-1})}return L}
 const count=sz=>{const n=S.brN||48;return n-n%sz};
-NET.fill=c=>{if(c.mode==='br'){c.limit=[1,2,4].includes(c.limit)?c.limit:4;c.R=fill(c.R,c.limit,count(c.limit));c.dolu=1}if(c.mode==='hafta')c.hf=haftaNo()};
+NET.fill=(c,L)=>{if(c.mode==='br'){c.limit=[1,2,4].includes(c.limit)?c.limit:4;c.R=botsuz(L)?yalniz(c.R,c.limit):fill(c.R,c.limit,count(c.limit));c.dolu=1}if(c.mode==='hafta')c.hf=haftaNo()};
+/* botsuz: iki taraf ayrı takım olur, yalnız insanlar iner */
+const yalniz=(R_,sz)=>{const hu=R_.filter(r=>!r.b);let L=[],g=0;for(const t of[0,1]){const q=hu.filter(r=>r.g===t);for(let i=0;i<q.length;i+=sz,g++)q.slice(i,i+sz).forEach((h,k)=>L.push({...h,g,i:k}))}if(g<2&&hu.length>1)L=hu.map((h,k)=>({...h,g:k,i:0}));return L};
 /* ---------- alan ---------- */
 const PH=[[100,55,215,1],[70,40,125,2],[55,35,66,3],[45,30,32,5],[35,25,13,8],[25,30,0,12]];
 export const ring=(t=S.time)=>{const s=S.md?.s;if(!s)return{x:360,z:360,r:900};const u=cl((t-s.a)/(s.b-s.a||1),0,1);return{x:s.x0+(s.x1-s.x0)*u,z:s.z0+(s.z1-s.z0)*u,r:s.r0+(s.r1-s.r0)*u}};

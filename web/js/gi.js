@@ -19,6 +19,20 @@ const tepe=(k,L,id,o)=>k.iz(k.n,L.length-1,(q,_,j)=>{const[y,off,r=1]=L[j](q);co
 const kubbe=(y0,off,ust=1.788)=>[.0,.25,.5,.72,.88,.96,1].map(t=>q=>{const a=y0(q);return[a,t]}).map((f,i)=>q=>{const[a,t]=f(q),y=a+(1.768-a)*s(t*PI/2);return[y,off,t]});
 const dome=(k,y0,off,id,m=7)=>k.iz(k.n,m,(q,v)=>{const a=y0(q),y=a+(1.7695-a)*s(v*PI/2),p=kafa(q,y,off*c(v*PI/2*.96));p[1]+=off*s(v*PI/2);return p},id);
 const BAS={
+ /* sultan: kırmızı tepeli beyaz kavuk, sorguç, sakal, kuşak ve önü açık kaftan eteği */
+ sultan(k){const n=mx(12,k.n),kat=(q,y)=>.004*s(q*5+y*110);
+  tepe(k,[[1.694,.006],[1.708,.034],[1.735,.047],[1.765,.045],[1.79,.03],[1.802,.008]].map(([y,o])=>q=>[y+.006*s(q*2+y*40)*(y>1.7?1:0),o+kat(q,y)]),19);
+  const hl=(y,rx,rz)=>q=>[s(q)*rx,y,ZC+.006-c(q)*rz],L=[hl(1.772,.085,.108),hl(1.8,.078,.093),hl(1.835,.064,.076),hl(1.872,.046,.056),hl(1.886,.02,.026),hl(1.89,0,0)];k.iz(k.n,L.length-1,(q,_,j)=>L[j](q),18);
+  const zf=kafa(0,1.7,.047)[2];k.kutu(0,1.752,zf-.006,.016,.021,.008,14,.7);k.kutu(0,1.752,zf-.015,.007,.009,.004,18,.8);k.boru([0,1.77,zf-.004],[.002,1.86,zf+.012],.003,19,.010);k.boru([.002,1.855,zf+.012],[.008,1.895,zf+.035],.010,19,.002);
+  k.iz(n,6,(a,v)=>{const u=ab(s(a)),ust=1.59+.07*u*u*u,alt=1.5+.06*u,y=alt+(ust-alt)*v,p=kafa(a,mx(1.54,y),.006+.008*s(PI*v)+.002*s(a*23+v*9));p[1]=y;return p},20,{a:-1.55,b:1.55,cift:1});
+  for(const u of[-1,1])k.boru([u*.004,1.61,-.176],[u*.052,1.592,-.16],.008,20,.002);
+  const halka=(y,rx,rz,q)=>[s(q)*rx,y,-.02-c(q)*rz];
+  k.b='pel';k.iz(20,3,(q,v)=>halka(.95+.09*v,.178+.008*s(v*PI),.158+.008*s(v*PI),q),19,{cift:1});k.kutu(0,.995,-.19,.028,.034,.012,14,.6);
+  for(const u of[-1,1]){k.b=u>0?'thR':'thL';const et=(y,rx,rz)=>(a)=>halka(y,u*rx,rz,a);
+   k.iz(14,5,(a,v)=>{const w=1-v;return halka(.44+.54*v,u*(.188+.07*w+.008*s(a*9)*w),.174+.062*w+.006*s(a*7)*w,a)},18,{a:.22,b:PI-.02,cift:1});
+   k.iz(14,1,(a,v)=>halka(.43+.035*v,u*(.264-.004*v),.24-.004*v,a),14,{a:.22,b:PI-.02,cift:1});
+   k.iz(1,5,(a,v)=>{const w=1-v;return halka(.44+.54*v,u*(.192+.07*w),.178+.062*w,.22+a*.09)},14,{a:0,b:1,cift:1})}
+  },
  bere(k){const R=q=>mx(0,s(q))**1.3,y0=q=>1.684+.014*c(q);tepe(k,[q=>[y0(q),.004],q=>[y0(q),.008],q=>[y0(q)+.017,.009]],17);
   tepe(k,[q=>[y0(q)+.016,.007],q=>[y0(q)+.022-.004*R(q),.02+.03*R(q)],q=>[y0(q)+.036-.02*R(q),.032+.046*R(q)],q=>[y0(q)+.056-.036*R(q),.03+.052*R(q)],q=>[y0(q)+.076-.034*R(q),.012+.036*R(q),.96],q=>[1.784-.022*R(q)+.006*c(q*2),.004+.02*R(q),.68],q=>[1.791-.01*R(q),0,.34],q=>[1.791,0,0]],12);
   const p=kafa(-.52,1.712,.0);k.kutu(p[0]*1.16,1.719,p[2]-.012,.013,.016,.005,14,.6)},

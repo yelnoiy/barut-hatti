@@ -2,7 +2,9 @@
 // silah.bin: [u32 başlık boyu][JSON başlık][veri]. Ölçüler guns.js ile aynı: kabza üstü 0, namlu -Z; mm.
 import * as T from 'three';
 import {F,B,Mm,birles,supp,scope,dot,curveMag} from './guns.js';
-const{ST,MT,RB,PO,SK,BR}=Mm;let H,buf,bas;const c={},CIP=['g18','gl'];
+const{ST,MT,RB,PO,SK,BR,OL,KG}=Mm;/* bomba atarın tüpleri */
+export const GLC=[[26.5,25.5],[-28.5,25.5],[-51.5,-21.5],[-28.5,-68.5],[26.5,-68.5],[49.5,-21.5]];
+let H,buf,bas;const c={},CIP=['g18','gl'];
 /* parça geometrisi: mat kimliği +16 "dokusu var" demek */
 const geo=(k,p)=>{const id=k+p;if(c[id])return c[id];const m=H[k]?.[p];if(!m)return null;const n=m.n,P=new Int16Array(buf,bas+m.P,n*3),N=new Int8Array(buf,bas+m.N,n*3),U=new Uint16Array(buf,bas+m.U,n*2),M=new Uint8Array(buf,bas+m.M,n),I=m.w===4?new Uint32Array(buf,bas+m.I,m.i):new Uint16Array(buf,bas+m.I,m.i),L=m.i,g=new T.BufferGeometry(),q=new Float32Array(L*3),r=new Float32Array(L*3),u=new Float32Array(L*2),t=new Uint8Array(L*2),s=m.s/32767;
  for(let a=0;a<L;a++){const i=I[a];for(let b=0;b<3;b++){q[a*3+b]=P[i*3+b]*s+(!b&&k==='ak'?.0066:0);r[a*3+b]=N[i*3+b]/127}u[a*2]=U[i*2]/65535;u[a*2+1]=U[i*2+1]/65535;t[a*2]=M[i]+(CIP.includes(k)?0:16);t[a*2+1]=255}
@@ -10,6 +12,10 @@ const geo=(k,p)=>{const id=k+p;if(c[id])return c[id];const m=H[k]?.[p];if(!m)ret
 /* o.p: gövdeye katılacak parçalar (verilmezse hepsi); ek: üretilen ek parçalar */
 const HEP=['g','nam','dip','gez','hg'];
 const al=(k,o,ek)=>{const{p=HEP,magY=1,...q}=o,r={g:birles(p.map(a=>geo(k,a)).filter(Boolean)),mag:magY?geo(k,'mag'):null,bolt:geo(k,'bolt'),tx:CIP.includes(k)?undefined:k,...q};r.g=r.g.clone();if(r.mag)r.mag=r.mag.clone();if(ek){const b=new B();ek(b);const e=b.end({});for(const a of['g','mag','bolt'])if(e[a])r[a]=birles([r[a],e[a]].filter(Boolean))}for(const a of['g','mag','bolt'])r[a]?.computeBoundingSphere();return r};
+/* bağlı üçgen kümelerini ayırır: sec(alt, üst, adet) doğruysa ikinci geometriye gider (kapak, fişek, şarjör parçaları) */
+const ayir=(g,sec)=>{const p=g.attributes.position,n=p.count,f=new Int32Array(n).map((_,i)=>i),F=i=>{while(f[i]!==i)i=f[i]=f[f[i]];return i},M=new Map();for(let i=0;i<n;i++){const h=Math.round(p.getX(i)*2e4)*1e8+Math.round(p.getY(i)*2e4)*1e4+Math.round(p.getZ(i)*2e4),j=M.get(h);if(j===undefined)M.set(h,i);else f[F(i)]=F(j)}for(let i=0;i<n;i+=3){f[F(i)]=F(i+1);f[F(i+1)]=F(i+2)}const C=new Map();for(let i=0;i<n;i++){const r=F(i);let c=C.get(r);if(!c)C.set(r,c={t:0,a:[1e9,1e9,1e9],b:[-1e9,-1e9,-1e9]});c.t++;const v=[p.getX(i)*1e3,p.getY(i)*1e3,-p.getZ(i)*1e3];for(let a=0;a<3;a++){c.a[a]=Math.min(c.a[a],v[a]);c.b[a]=Math.max(c.b[a],v[a])}}for(const c of C.values())c.s=!!sec(c.a,c.b,c.t/3);const al=q=>{const L=[];for(let i=0;i<n;i+=3)if(C.get(F(i)).s===q)L.push(i);if(!L.length)return null;const o=new T.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k],w=A.itemSize,d=new A.array.constructor(L.length*3*w);L.forEach((t,j)=>d.set(A.array.subarray(t*w,(t+3)*w),j*3*w));o.setAttribute(k,new T.BufferAttribute(d,w,A.normalized))}o.computeBoundingSphere();return o};return[al(false),al(true)]};
+/* üst kapak: sec ile ayrılır, altına sac, yatağa tabla eklenir. H: menteşe [ileri, yukarı], E: arka ucun üstü */
+const kapakli=(r,sec,H,E,alt,yatak,ek)=>{const[g,k]=ayir(r.g,sec);if(!k)return r;const b=new B(),c=new B();alt(b);yatak(c);r.g=birles([g,c.end({}).g]);r.kap=birles([k,b.end({}).g]);for(const a of['g','kap'])r[a].computeBoundingSphere();return Object.assign(r,{kapH:H,kapE:E},ek)};
 /* alev gizleyen */
 const ag=(b,f,y,r=11,l=44)=>{b.cy(r,f,f+l,y,ST,{n:24}).cy(r+1,f,f+6,y,ST,{n:24});for(let i=0;i<3;i++)b.cy(r+.35,f+12+i*9,f+17+i*9,y,RB,{n:24,ao:90});b.muz(5,f+l,y)};
 /* AR gövdesi: yeni M4 gövdesi + ince el kundağı */
@@ -36,8 +42,8 @@ const Y={
  m1911:()=>al('m1911',{mz:[162,25],sy:52,sf:-10,lh:[4,-4],mg:[-10,-60],ej:[54,34],pistol:1,len:216,slide:32}),
  b92:()=>al('b92',{mz:[162,31],sy:47,sf:-10,lh:[4,-4],mg:[-14,-60],ej:[40,36],pistol:1,len:222,slide:30}),
  cift:()=>({...Y.b92(),dual:1}),
- magnum:()=>al('magnum',{mz:[234,56],sy:76,sf:10,lh:[4,-6],mg:[58,38],ej:[60,50],pistol:1,len:300,slide:0,rt:'rev'}),
- cifte:()=>al('cifte',{mz:[455,78],sy:97,sf:60,lh:[270,44],mg:[84,70],ej:[60,60],len:620,slide:0,rt:'break',hin:[214,32],rh:[-16,18,-.35]},b=>{b.to('mag');for(const x of[-1,1])b.cy(8,112,160,78,Mm.RD,{x:x*11,n:14}).cy(8.6,110,116,78,Mm.BR,{x:x*11,n:14})}),
+ magnum(){const r=al('magnum',{mz:[234,56],sy:76,sf:10,lh:[4,-6],mg:[58,38],ej:[60,50],pistol:1,len:300,slide:0,rt:'rev'}),[m,d]=ayir(r.mag,(a,b)=>b[0]-a[0]<14),e=new B();for(let k=0;k<6;k++){const q=(k*60+90)*Math.PI/180;e.cy(5.2,35,35.6,44+Math.sin(q)*14.7,RB,{x:Math.cos(q)*14.7,n:18,ao:4})}r.mag=birles([m,e.end({}).g]);r.dolu=d;return r},
+ cifte:()=>al('cifte',{mz:[455,78],sy:97,sf:60,lh:[270,44],mg:[84,70],ej:[60,60],len:620,slide:0,rt:'break',hin:[214,32],rh:[-16,18,-.35]}),
  mosin:()=>al('mosin',{mz:[918,60],sy:93,sf:60,lh:[290,30],mg:[120,60],ej:[80,70],len:1230,bolt_:1,slide:74,rt:'clip',rh:[-16,12,-.35]}),
  kar98:()=>al('kar98',{mz:[832,72],sy:134,sf:-40,lh:[270,38],mg:[120,70],ej:[70,80],len:1130,bolt_:1,slide:74,rt:'clip',rh:[-20,10,-.35]},b=>scope(b,60,134,250,14,20,96)),
  alev:()=>al('alev',{mz:[545,50],sy:104,sf:-50,lh:[285,20],mg:[130,-70],ej:[0,0],len:760,slide:0,flame:1})};
@@ -91,12 +97,12 @@ Object.assign(Y,{
  xm:()=>al('xm',{mz:[700,50],sy:85,sf:55,lh:[335,8],mg:[160,12],ej:[190,52],len:1010,slide:0,shell:1}),
  spas:()=>al('spas',{mz:[710,48],sy:83,sf:240,lh:[420,2],mg:[190,14],ej:[110,52],len:1000,slide:88,shell:1}),
  aa12:()=>al('aa12',{mz:[656,62],sy:146,sf:12,lh:[330,32],mg:[155,-60],ej:[100,90],len:966,slide:0}),
- negev:()=>al('negev',{mz:[640,49],sy:99,sf:0,lh:[285,-18],mg:[125,-50],ej:[110,40],len:960,slide:40}),
- m249:()=>al('m249',{mz:[710,80],sy:152,sf:-70,nz:-.27,lh:[300,8],mg:[156,-40],ej:[150,60],len:1035,slide:0}),
- pkm:()=>al('pkm',{mz:[825,47],sy:102,sf:110,lh:[330,12],mg:[205,-70],ej:[180,30],len:1145,slide:40}),
- mg42:()=>al('mg42',{mz:[875,38],sy:117,sf:265,nz:-.30,lh:[300,6],mg:[140,40],ej:[140,60],len:1220,slide:0}),
+ negev:()=>kapakli(al('negev',{mz:[640,49],sy:99,sf:0,lh:[285,-18],mg:[125,-50],ej:[110,40],len:960,slide:40}),(a,b,t)=>a[1]>=64&&a[2]>-75&&b[2]<176&&a[0]>-35&&b[0]<27,[168,78],[-55,86],b=>b.bx(-55,164,68,72,30,PO,{b:1}).bx(20,140,63,69,14,ST,{b:1}),c=>c.bx(-66,170,58,64,32,RB,{b:1}).bx(88,162,62,67,46,ST,{b:1}),{mk:[0,-70,125]}),
+ m249:()=>kapakli(al('m249',{mz:[710,80],sy:152,sf:-70,nz:-.27,lh:[300,8],mg:[156,-40],ej:[150,60],len:1035,slide:0}),(a,b)=>a[1]>=82&&a[2]>-116&&b[2]<217,[208,108],[-45,122],b=>b.bx(-100,205,94,98,44,PO,{b:1}).bx(10,170,88,95,16,ST,{b:1}),c=>c.bx(-110,205,82,87,46,RB,{b:1}).bx(108,196,86,92,56,ST,{b:1}),{mk:[0,-50,156],kem:{f:128,boy:.78,n:11,ar:11.4,ser:[[16,99],[-24,99],[-46,84],[-50,14]],sar:[[-84,-2],[-78,26],[-60,36],[-46,16]]}}),
+ pkm:()=>kapakli(al('pkm',{mz:[825,47],sy:102,sf:110,lh:[330,12],mg:[205,-70],ej:[180,30],len:1145,slide:40}),(a,b)=>a[1]>=50&&a[2]>-42&&b[2]<275&&b[1]>90,[266,80],[-30,98],b=>b.bx(-30,262,62,66,40,PO,{b:1}).bx(60,230,55,63,16,ST,{b:1}),c=>c.bx(-34,268,46,52,42,RB,{b:1}).bx(172,262,52,58,74,ST,{b:1,x:8}),{mk:[-40,-90,215],kem:{f:180,boy:1,n:9,ar:12.6,ser:[[-10,66],[26,66],[48,54],[42,-14]],sar:[[92,-22],[82,8],[62,14],[44,-12]]}}),
+ mg42:()=>{const r=al('mg42',{mz:[875,38],sy:117,sf:265,nz:-.30,lh:[300,6],mg:[140,40],ej:[140,60],len:1220,slide:0},b=>b.to('mag').cy(56,106,186,-10,OL,{x:-94,n:34}).cy(58,104,110,-10,OL,{x:-94,n:34}).cy(58,182,188,-10,OL,{x:-94,n:34}).cy(40,100.5,104,-10,KG,{x:-94,n:30}).cy(12,97,101,-10,ST,{x:-94,n:18}).bx(118,176,36,52,34,OL,{x:-70,b:3}).to('g'));return kapakli(r,(a,b)=>a[1]>=38&&a[2]>-120&&b[2]<214&&(b[1]>81||b[1]-a[1]>30&&a[1]>39&&b[2]<200),[206,74],[-100,82],b=>b.bx(-110,196,48,52,50,PO,{b:1}).bx(20,180,42,49,16,ST,{b:1}),c=>c.bx(-112,200,36,42,54,RB,{b:1}).bx(98,196,42,48,70,ST,{b:1,x:-8}),{mk:[-96,-20,150],kem:{f:110,boy:1,n:9,ar:12.6,ser:[[14,56],[-30,56],[-52,50],[-72,34]],sar:[[-112,86],[-96,72],[-82,58],[-72,42]]}})},
  minigun:()=>al('minigun',{mz:[825,-123],lh:[322,-4],mg:[180,-160],ej:[180,-160],len:860,slide:0,spin:-123,vp:[.15,-.06,-.27]}),
- gl:()=>al('gl',{mz:[470,30],sy:122,sf:90,lh:[362,-34],mg:[150,0],ej:[60,40],len:720,slide:0,rt:'rev',vert:1,dot:1},b=>dot(b,165,122,94)),
+ gl(){const r=al('gl',{mz:[470,30],sy:122,sf:90,lh:[362,-34],mg:[150,0],ej:[60,40],len:720,slide:0,rt:'rev',vert:1,dot:1},b=>dot(b,165,122,94)),[t,pl]=ayir(r.mag,(a,b)=>b[2]<94),[m,d]=ayir(t,(a,b)=>b[2]<103&&b[0]-a[0]<44),e=new B();for(const[x,y]of GLC)e.cy(19.4,103.4,104,y,RB,{x,n:22,ao:4});r.g=birles([r.g,pl]);r.mag=birles([m,e.end({}).g]);r.dolu=d;return r},
  rpg:()=>al('rpg',{mz:[415,38],sy:104,sf:90,nx:-13,nz:-.36,lh:[78,16],mg:[250,38],ej:[0,0],len:1150,slide:0,rt:'front'}),
  bora:()=>al('bora',{mz:[850,43],sy:122,sf:-70,lh:[330,22],mg:[175,-40],ej:[150,45],len:1180,bolt_:1,slide:78}),
  ssg:()=>al('ssg',{mz:[820,50],sy:100,sf:-70,lh:[340,4],mg:[150,-44],ej:[130,45],len:1150,bolt_:1,slide:78},b=>b.to('mag').bx(108,192,-64,-20,22,MT,{b:3}).bx(104,196,-70,-62,26,PO,{b:2}).to('g')),

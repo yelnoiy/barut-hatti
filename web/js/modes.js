@@ -29,7 +29,7 @@ Object.assign(MODES,{
  tek:{solo:1,resp:1,sk:1,one:1,lim:[10,20,30],def:20,n:'Tek mermi',d:'Tabancanda bir mermi var ve tek atışta öldürür. Her leş bir mermi kazandırır.'},
  rastgele:{solo:1,resp:1,sk:1,lim:[15,30,50],def:30,n:'Rastgele silah',d:'Silahın 25 saniyede bir ve her doğuşta değişir.'},
  ay:{team:1,resp:1,free:1,tk:1,grav:4.6,lim:[30,50,75],def:50,n:'Düşük yerçekimi',d:'Takım savaşı, ama herkes metrelerce zıplar.'},
- saklambac:{team:1,rounds:1,alt:1,win:4,cus:1,time:165,frz:3,n:'Saklambaç',d:'Bir takım haritadaki eşyaların kılığına girer, diğer takım gözleri açılınca arar. Saklananlar arada ıslık çalar.'},
+ saklambac:{team:1,big:1,rounds:1,alt:1,win:4,cus:1,time:165,frz:3,n:'Saklambaç',d:'Bir takım haritadaki eşyaların kılığına girer, diğer takım gözleri açılınca arar. Saklananlar arada ıslık çalar.'},
  parkur:{solo:1,resp:1,cus:1,fill:1,ts:1,map:'parkur',time:900,n:'Parkur',d:'Boşluğa düşmeden bitişe ulaş. En iyi süren saklanır.'},
  nisan:{solo:1,resp:1,free:1,cus:1,fill:1,ts:1,map:'poligon',time:60,frz:3,n:'Nişan antrenmanı',d:'60 saniyede vurabildiğin kadar hedef vur.'}});
 MODES.dm.tk=1;MODES.ffa.sk=1;MODES.bomb.half=7;

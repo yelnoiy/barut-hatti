@@ -1,6 +1,5 @@
 package com.yelnoiy.baruthatti;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.ContentValues;
@@ -9,7 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInstaller;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -38,7 +36,6 @@ public class MainActivity extends Activity {
   static final String HOST = "barut.example";
   static final String REL = "https://github.com/yelnoiy/barut-hatti/releases/download/", DONE = "com.yelnoiy.baruthatti.KURULUM";
   WebView web;
-  PermissionRequest mic;
   volatile boolean busy;
   TextToSpeech tts;
   volatile boolean ttsOk;
@@ -160,22 +157,10 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void update(String url, String sha) { act.update(url, sha); }
   }
 
-  /** Mikrofon yalnızca oyunun kendi sayfasına, kullanıcı sesli sohbeti açınca verilir. */
+  /** Oyun mikrofon, kamera ya da konum istemez; gelen her istek geri çevrilir. */
   static class Chrome extends WebChromeClient {
-    final MainActivity act;
-    Chrome(MainActivity a) { act = a; }
-    @Override public void onPermissionRequest(PermissionRequest r) {
-      boolean ok = HOST.equals(r.getOrigin().getHost()) && r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
-      if (!ok) { r.deny(); return; }
-      if (act.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { r.grant(r.getResources()); return; }
-      if (act.mic != null) act.mic.deny();
-      act.mic = r; act.requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, 1);
-    }
-  }
-  @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
-    if (c != 1 || mic == null) return;
-    if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) mic.grant(mic.getResources()); else mic.deny();
-    mic = null;
+    Chrome(MainActivity a) { }
+    @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
   }
 
   /* ---------- güncelleme ---------- */

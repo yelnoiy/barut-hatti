@@ -1,9 +1,9 @@
 // 3.0: adada iki araçlı tür. Büyük savaş (beş bölge, 16'ya 16) ve ralli (yolda tur atılan araba yarışı).
-import {S,W,HOOK,MODES,BOTN,ev,foe,inv,finish,put,stat,n2,move,hurt,angd,strip} from './game.js';
+import {S,W,HOOK,MODES,BOTN,botAdlari,ev,foe,inv,finish,put,stat,n2,move,hurt,angd,strip} from './game.js';
 import {N,S as CS,K,floorAt} from './world.js';
 import {gen,POI,adaNo} from './brmap.js';
 import {near,sync} from './modes.js';
-import {NET} from './net.js';
+import {botsuz,NET} from './net.js';
 import {toward} from './br.js';
 import {TT,cars,vOf,seat,seatPos,inCar,carNear,enter,exit,drive,aracCtl,aracAdim,aracNet,aracOn,botSur,botAra,kaydir,zrh,aracEk,it2} from './tasitk.js';
 const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,up=e=>e.alive&&!e.down;
@@ -17,8 +17,8 @@ const HB='ABCDE';
 export const ARC={arac:1,ctl:(e,x,z,dt)=>e.veh?aracCtl(e,x,z,dt):0,net:(e,m)=>{aracNet(e,m)},on:aracOn};
 const botAz=(b,v,dt,hx,hz,r)=>{/* araçtaki botun sürüşü ya da silah kullanması */const at=botAra(b,v,dt);if(seat(b)===0){const d=hyp(hx-v.x,hz-v.z);b.ct=(b.ct||0)+dt;if(d<r||b.sk3>1.6||b.ct>70){b.sk3=0;b.ct=0;b.cc=S.time+45;for(const q of inCar(v))if(q.bot)exit(q);return true}if(at&&TT[v.t].zr)drive(v,0,0,1,dt,b);else botSur(b,v,hx,hz,dt);if(b.veh>0){b.x=v.x;b.y=v.y;b.z=v.z;if(!at)b.yaw=v.yaw}}else{[b.x,b.y,b.z]=seatPos(v,seat(b));if(!S.ents.some(q=>q.alive&&q.veh===(v.id+1)*8)){exit(b);return true}if(!at)b.yaw=v.yaw}b.spd=0;return true};
 /* listeyi yalnız ev sahibi kurar: isimler ve kişi sayısı iki tarafta aynı olur */
-const liste=o=>{if(o.dolu)return;const sz=S.brN<40?12:16,hu=[0,1].map(g=>o.R.filter(r=>r.g===g&&!r.b)),nm=[...BOTN].filter(n=>!o.R.some(r=>r.n===n)).sort(()=>R()-.5),L=[];if(o.R.length<sz*2){let k=0;for(const g of[0,1])for(let i=0;i<sz;i++){const h=hu[g][i];L.push(h?{...h,g,i}:{g,i,sl:-1,n:nm[k%nm.length]+(k>=nm.length?' '+((k/nm.length|0)+1):''),b:1,pid:-1});if(!h)k++}o.R=L}o.dolu=1};
-const fl0=NET.fill;NET.fill=(c,L)=>{fl0?.(c,L);if(c.mode==='buyuk')liste(c)};
+const liste=o=>{if(o.dolu)return;const sz=S.brN<40?12:16,hu=[0,1].map(g=>o.R.filter(r=>r.g===g&&!r.b)),nm=botAdlari(BOTN.filter(n=>!o.R.some(r=>!r.b&&r.n===n))),L=[];if(o.R.length<sz*2){let k=0;for(const g of[0,1])for(let i=0;i<sz;i++){const h=hu[g][i];L.push(h?{...h,g,i}:{g,i,sl:-1,n:nm[k%nm.length]+(k>=nm.length?' '+((k/nm.length|0)+1):''),b:1,pid:-1});if(!h)k++}o.R=L}o.dolu=1};
+const fl0=NET.fill;NET.fill=(c,L)=>{fl0?.(c,L);if(c.mode==='buyuk'){if(botsuz(L)){c.R=c.R.filter(r=>!r.b);c.dolu=1}else liste(c)}};
 HOOK.buyuk={...ARC,
  roster(o){liste(o);o.side=['T','CT']},
  setup(){cars();const q=duzen();for(const g of[0,1]){const[x,z]=q.u[g],o=q.u[1-g],y=Math.atan2(-(o[0]-x),-(o[1]-z));for(const[t,a,b]of[[0,12,6],[0,-12,6],[2,18,-8],[3,-18,-8],[1,6,14],[4,0,-22]])aracEk(t,x+a,z+b,y)}for(const v of S.veh)v.o=[v.x,v.y,v.z,v.yaw];S.boomV=null},

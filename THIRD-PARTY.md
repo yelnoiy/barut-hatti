@@ -90,50 +90,92 @@ Sketchfab silah, eşya ve araç modelleri, [CC BY 4.0](https://creativecommons.o
 
 | Model | Yapımcı |
 |---|---|
+| [Ammo Box](https://polyhaven.com/a/ammo_box) | DanKit |
+| [Antique Katana 01](https://polyhaven.com/a/antique_katana_01) | Tal Swicegood |
+| [Bar Chair Round 01](https://polyhaven.com/a/bar_chair_round_01) | Dairon Sanchez |
 | [Barrel_01](https://polyhaven.com/a/Barrel_01) | Jorge Camacho |
 | [Barrel 02](https://polyhaven.com/a/Barrel_02) | Jorge Camacho |
-| [Antique Katana 01](https://polyhaven.com/a/antique_katana_01) | Tal Swicegood |
 | [Barrel 03](https://polyhaven.com/a/barrel_03) | Serhii Khromov |
+| [Barrel Stove](https://polyhaven.com/a/barrel_stove) | MP |
 | [Baseball Bat](https://polyhaven.com/a/baseball_bat) | Enrique Martín |
 | [Bolt Action Rifle 7.62](https://polyhaven.com/a/bolt_action_rifle_7_62) | Mateusz Sadek |
 | [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) | Rico Cilliers |
+| [Brass Pot 01](https://polyhaven.com/a/brass_pot_01) | Rico Cilliers |
 | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary |
+| [Cash Register 01](https://polyhaven.com/a/CashRegister_01) | Joe Seabuhr |
 | [Cement Bag](https://polyhaven.com/a/cement_bag) | PierreB3D |
+| [Compost Bags](https://polyhaven.com/a/compost_bags) | James Ray Cock |
 | [Concrete Road Barrier 02](https://polyhaven.com/a/concrete_road_barrier_02) | Amal Kumar |
 | [Covered Car](https://polyhaven.com/a/covered_car) | MP |
 | [Crowbar 01](https://polyhaven.com/a/crowbar_01) | Alexander Otterbeck |
+| [Dining Chair 02](https://polyhaven.com/a/dining_chair_02) | James Ray Cock |
+| [Drawer Cabinet](https://polyhaven.com/a/drawer_cabinet) | Ulan Cabanilla |
 | [Exterior Aircon Unit](https://polyhaven.com/a/exterior_aircon_unit) | Monsta3D |
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers |
+| [Fire Alarm](https://polyhaven.com/a/fire_alarm) | Slinc |
 | [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) | Gonçalo Felício |
+| [Flood Lights](https://polyhaven.com/a/flood_lights) | James Ray Cock |
+| [Garden Hose Wall Mounted 01](https://polyhaven.com/a/garden_hose_wall_mounted_01) | Kuutti Siitonen |
 | [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) | Rob Tuytel, Rico Cilliers |
 | [Hand Truck](https://polyhaven.com/a/hand_truck) | Mutanzom3D |
+| [Industrial Plastic Container](https://polyhaven.com/a/industrial_pastic_container) | Galo Benivegna |
+| [Industrial Storage Cart](https://polyhaven.com/a/industrial_storage_cart) | Jule Bielitz |
+| [Industrial Wall Lamp](https://polyhaven.com/a/industrial_wall_lamp) | Kuutti Siitonen |
 | [Island Tree 01](https://polyhaven.com/a/island_tree_01) | Rob Tuytel, Rico Cilliers |
 | [Kite Shield](https://polyhaven.com/a/kite_shield) | Ulan Cabanilla |
+| [Korean Fire Extinguisher 01](https://polyhaven.com/a/korean_fire_extinguisher_01) | UM JOORIN |
+| [Korean Public Payphone 01](https://polyhaven.com/a/korean_public_payphone_01) | UM JOORIN |
+| [Ladder Sectioned 01](https://polyhaven.com/a/ladder_sectioned_01) | MP |
+| [Life Jacket](https://polyhaven.com/a/life_jacket) | PierreB3D |
+| [Lifebuoy](https://polyhaven.com/a/lifebuoy) | Hank Kaamura |
 | [Machete](https://polyhaven.com/a/machete) | Ulan Cabanilla |
+| [Medical Box](https://polyhaven.com/a/medical_box) | Ulan Cabanilla |
+| [Metal Jerrycan Green](https://polyhaven.com/a/metal_jerrycan_green) | Ulan Cabanilla |
+| [Metal Office Desk](https://polyhaven.com/a/metal_office_desk) | Ulan Cabanilla |
+| [Metal Tool Chest](https://polyhaven.com/a/metal_tool_chest) | Yann Kervran, John Hutcheson |
 | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) | GurJas Studios |
 | [Namaqualand Boulder 04](https://polyhaven.com/a/namaqualand_boulder_04) | Jenelle van Heerden |
+| [Old Bed Frame](https://polyhaven.com/a/old_bed_frame) | Luca B |
 | [Old Military Crate](https://polyhaven.com/a/old_military_crate) | Jack Mavar |
 | [Old Tyre](https://polyhaven.com/a/old_tyre) | MP |
 | [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) | Kirill Sannikov |
 | [Planter Box 01](https://polyhaven.com/a/planter_box_01) | James Ray Cock |
+| [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) | Amal Kumar |
 | [Plastic Crate 02](https://polyhaven.com/a/plastic_crate_02) | Fabi_G |
 | [Plastic Monobloc Chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen |
 | [Portable Generator](https://polyhaven.com/a/portable_generator) | James Ray Cock |
+| [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers |
 | [Potted Plant 04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock |
 | [Propane Tank](https://polyhaven.com/a/propane_tank) | Slinc |
 | [Rollershutter Door](https://polyhaven.com/a/rollershutter_door) | MP |
+| [Round Wooden Table 01](https://polyhaven.com/a/round_wooden_table_01) | Ulan Cabanilla |
 | [Rusted Spade 01](https://polyhaven.com/a/rusted_spade_01) | Blemonade |
+| [School Chair 01](https://polyhaven.com/a/SchoolChair_01) | Ethan Place |
+| [School Desk 01](https://polyhaven.com/a/SchoolDesk_01) | Ethan Place |
+| [Security Camera 01](https://polyhaven.com/a/security_camera_01) | Alexander Otterbeck, Yann Kervran |
 | [Service Pistol](https://polyhaven.com/a/service_pistol) | Mateusz Sadek |
 | [Sledgehammer 01](https://polyhaven.com/a/sledgehammer_01) | Dylan Guzman |
+| [Small Lpg Tank](https://polyhaven.com/a/small_lpg_tank) | Ulan Cabanilla |
+| [Sofa 02](https://polyhaven.com/a/sofa_02) | Kirill Sannikov |
+| [Standing Chalkboard 01](https://polyhaven.com/a/standing_chalkboard_01) | ParzivalCG |
+| [Steel Frame Shelves 03](https://polyhaven.com/a/steel_frame_shelves_03) | Ulan Cabanilla |
 | [Street Lamp 01](https://polyhaven.com/a/street_lamp_01) | Josh Dean |
+| [Television 02](https://polyhaven.com/a/television_02) | Benny Weimer |
+| [Tool Cart](https://polyhaven.com/a/tool_cart) | Savva Zakharov |
 | [Trashbag](https://polyhaven.com/a/trashbag) | Benny Weimer |
 | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | James Ray Cock |
 | [Utility Box 02](https://polyhaven.com/a/utility_box_02) | James Ray Cock |
+| [Vintage Suitcase](https://polyhaven.com/a/vintage_suitcase) | Maximilian Schuster |
 | [Water Manhole Cover](https://polyhaven.com/a/water_manhole_cover) | Raunox |
+| [Wet Floor Sign 01](https://polyhaven.com/a/WetFloorSign_01) | Fran Calvente |
+| [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean |
+| [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01) | Kuutti Siitonen |
 | [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01) | James Ray Cock |
 | [Wooden Axe 03](https://polyhaven.com/a/wooden_axe_03) | Ulan Cabanilla |
+| [Wooden Bookshelf Worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Ulan Cabanilla |
 | [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) | James Ray Cock |
 | [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) | James Ray Cock, Jurita Burger |
+| [Wooden Display Shelves 01](https://polyhaven.com/a/wooden_display_shelves_01) | James Ray Cock |
 | [Wooden Handle Saber](https://polyhaven.com/a/wooden_handle_saber) | Ulan Cabanilla |
 | [Wooden Military Crate](https://polyhaven.com/a/wooden_military_crate) | Prabhjinder Singh |
 | [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table) | Ulan Cabanilla |
@@ -142,23 +184,30 @@ Poly Haven yüzey dokuları (CC0):
 
 | Doku | Yapımcı |
 |---|---|
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel |
+| [Brick Wall 006](https://polyhaven.com/a/brick_wall_006) | Jan Burghardt |
+| [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar |
+| [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel |
+| [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001) | Dimitrios Savva, Rico Cilliers |
+| [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Dario Barresi, Charlotte Baglioni |
+| [Container Side](https://polyhaven.com/a/container_side) | Dimitrios Savva |
+| [Floor Tiles 06](https://polyhaven.com/a/floor_tiles_06) | Rob Tuytel |
+| [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rob Tuytel, Rico Cilliers |
+| [Granite Tile 03](https://polyhaven.com/a/granite_tile_03) | Charlotte Baglioni |
+| [Gravelly Sand](https://polyhaven.com/a/gravelly_sand) | Dario Barresi |
+| [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel |
+| [Herringbone Parquet](https://polyhaven.com/a/herringbone_parquet) | Jenelle van Heerden, Sergej Majboroda |
+| [Hessian 230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers |
+| [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni |
+| [Linoleum Brown](https://polyhaven.com/a/linoleum_brown) | Rob Tuytel |
+| [Long White Tiles](https://polyhaven.com/a/long_white_tiles) | Jenelle van Heerden, Sergej Majboroda |
+| [Metal Plate](https://polyhaven.com/a/metal_plate) | Rob Tuytel |
+| [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar |
 | [Rough Plasterbrick 05](https://polyhaven.com/a/rough_plasterbrick_05) | Rob Tuytel |
 | [Sandstone Blocks 05](https://polyhaven.com/a/sandstone_blocks_05) | Rob Tuytel |
-| [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel |
-| [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Dario Barresi, Charlotte Baglioni |
-| [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva |
-| [Gravelly Sand](https://polyhaven.com/a/gravelly_sand) | Dario Barresi |
-| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel |
 | [Snow 02](https://polyhaven.com/a/snow_02) | Rob Tuytel |
 | [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Dimitrios Savva, Rico Cilliers |
-| [Container Side](https://polyhaven.com/a/container_side) | Dimitrios Savva |
-| [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel |
-| [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni |
-| [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rob Tuytel, Rico Cilliers |
-| [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar |
-| [Hessian 230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers |
-| [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar |
-| [Brick Wall 006](https://polyhaven.com/a/brick_wall_006) | Jan Burghardt |
+| [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva |
 
 ## Araç modelleri (OpenGameArt, CC0)
 
