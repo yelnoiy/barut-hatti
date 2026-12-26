@@ -20,7 +20,6 @@ const crO=S.cross;S.cross=(e,w,o,pts)=>{crO?.(e,w,o,pts);if(!auth()||!DY.length)
 const dNear=(e,r=1.9)=>{let b=null,bd=r;for(const o of DY)if(o.t==='kapi'){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<bd&&Math.abs(o.y-e.y)<1.5&&(d<.9||Math.abs(angd(Math.atan2(-(o.x-e.x),-(o.z-e.z)),e.yaw))<1.1)){bd=d;b=o}}return b};
 const doorFree=o=>!S.ents.some(e=>e.alive&&Math.hypot(e.x-o.x,e.z-o.z)<1.55);
 const zipNear=e=>{let b=null,bd=2.3;for(const q of MAP.zip||[])for(const s of[0,1]){const x=q[s*3],y=q[s*3+1],z=q[s*3+2],d=Math.hypot(x-e.x,z-e.z);if(d<bd&&y-e.y>-1&&y-e.y<5.6){bd=d;b={q,s}}}return b};
-S.tekDy=(x,y,z,e)=>{for(const o of DY)if(o.on&&(o.t==='kapi'||o.t==='cam')&&Math.hypot(o.x-x,o.z-z)<1.25&&Math.abs(o.y-y)<2)set(o.id,0,e.id)};
 S.useMap=e=>{if(e===S.me&&!e.zip){const z=zipNear(e);if(z){const{q,s}=z,a=q.slice(s*3,s*3+3),b=q.slice(3-s*3,6-s*3);e.zip={x0:e.x,y0:e.y,z0:e.z,a,b,L:Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),d:0,h:0};e.rl=0;play('draw',.6);return true}}
  const o=dNear(e);if(!o)return false;if(!auth())return false;if(!o.on&&!doorFree(o)&&S.ents.some(q=>q.alive&&Math.abs((o.ax?q.x-o.x:q.z-o.z))<.5&&Math.hypot(q.x-o.x,q.z-o.z)<1.5))return true;set(o.id,o.on?0:1,e.id);return true};
 S.mapHint=e=>e.zip?'':zipNear(e)?'halata tutun':(o=>o?o.on?'kapıyı aç':'kapıyı kapat':'')(dNear(e));

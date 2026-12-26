@@ -17,6 +17,7 @@ Hepsi sadeleştirildi, birleştirildi, yeniden renklendirildi ya da yeniden doku
 | mindfront_tactical_vest_male, mindfront_helmet_kz45, mindfront_male_trousers_1, mindfront_shoes_biker_boots_male | Mindfront |
 | punkduck_wireless_headset | punkduck |
 | elvs_male_coveralls_1, elvs_male_shirt_untucked_bd1 | Elvaerwyn |
+| elvs_scruffy_beard1 (Fatih Sultan Mehmet'in sakalı: `web/sultan.bin`, `web/tex/su_sakal.webp`) | Elvaerwyn |
 
 Sketchfab silah, eşya ve araç modelleri, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ile. Hepsi değiştirildi: üçgen sayısı azaltıldı, parçalara ayrıldı, dokuları yeniden üretildi (`web/silah.bin`, `web/tasit.bin`, `web/tex/s_*.webp`, `web/tex/v_*.webp`).
 
@@ -84,6 +85,7 @@ Sketchfab silah, eşya ve araç modelleri, [CC BY 4.0](https://creativecommons.o
 
 - [MakeHuman](http://www.makehumancommunity.org/) temel gövdesi, hedefleri ve iskeleti; topluluk varlıklarından toigo_gloves_short (MargaretToigo), learning_mma_fighting_gloves (learning), mindfront_aksel_skin (Mindfront), onlytheghosts_old_eurasian_male (OnlyTheGhosts), skin_male_african_middleage (Mindfront), old_slavic_male ve middleage_slavic_male (jartur69), viking_male (rehmanpolanski), light_skin_male_ginger (toigo). Lisans, varlık paketlerinin listesindeki kayda göredir.
 - [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) animasyonları.
+- Fatih Sultan Mehmet (`web/sultan.bin`): kaftan, MakeHuman topluluk varlıklarından donitz_monk_robe (Donitz). Kumaş deseni (`web/tex/su_kumas.webp`), The Metropolitan Museum of Art açık erişim fotoğrafından: [Textile Fragment, 16. yüzyıl, 451099](https://www.metmuseum.org/art/collection/search/451099).
 - OpenGameArt silahları: [AK](https://opengameart.org/content/ak), [Pistol](https://opengameart.org/content/pistol-5) ve [Revolver](https://opengameart.org/content/revolver-game-asset) (loafbrr), [M4A1](https://opengameart.org/content/m4a1-assault-rifle) (nisu), [Lee Enfield](https://opengameart.org/content/bolt-action-rifle-lee-enfield) ve [Flamethrower](https://opengameart.org/content/flamethrower-pbrunity-cc0) (Lucian Pavel), [Double Barrel Shotgun](https://opengameart.org/content/double-barrel-shotgun) (Jean PFP).
 
 [Poly Haven](https://polyhaven.com) modelleri (CC0):

@@ -92,6 +92,8 @@ export function dsKapali(x,z,y,r){if(!DC)return false;const n=dose.N;for(let j=M
 export const dsN=[0,0,0];
 export function dsIsin(c,ox,oy,oz,dx,dy,dz,t0,t1){const L=DC&&DC[c];if(!L)return-1;let bt=t1,r=-1;for(const b of L){let a=-1e9,z=1e9,ax=0,sg=0;for(let k=0;k<3;k++){const o=k===0?ox:k===1?oy:oz,d=k===0?dx:k===1?dy:dz,lo=k===0?b[0]:k===1?-99:b[2],hi=k===0?b[1]:k===1?b[4]:b[3];if(Math.abs(d)<1e-9){if(o<lo||o>hi){a=1e9;break}continue}let u=(lo-o)/d,v=(hi-o)/d,s=-1;if(u>v){const q=u;u=v;v=q;s=1}if(u>a){a=u;ax=k;sg=s}if(v<z)z=v}if(a>z||a<=1e-4||a<t0-.01||a>=bt)continue;bt=r=a;dsN[0]=dsN[1]=dsN[2]=0;dsN[ax]=sg}return r}
 export const dsVar=()=>!!DC;
+/* dışarıdan çarpışma kutusu: [x0,x1,z0,z1,tepe] */
+export function dsKutu(b,N){dose.N=N;DC||(DC=Array(N*N));for(let j=Math.floor(b[2]/S3);j<=Math.floor(b[3]/S3);j++)for(let i=Math.floor(b[0]/S3);i<=Math.floor(b[1]/S3);i++)if(i>=0&&j>=0&&i<N&&j<N)(DC[j*N+i]||(DC[j*N+i]=[])).push(b)}
 /* ---------- çizim ---------- */
 const OZ={
  karyola(g,e,P){g.esya('karyola',e.x,e.y,e.z,e.ry,e.s,e.c);const q=P(0,.47,0);g.box('plaster',...q,1.86,.16,.84,[1.05,1.04,.98],e.ry);const y=P(-.35,.565,0);g.box('plaster',...y,1.15,.05,.88,[[.3,.42,.36],[.46,.3,.26],[.3,.36,.5]][(e.x+e.z|0)%3],e.ry);const b=P(.72,.6,0);g.blob('plaster',...b,.2,.09,.32,e.ry,[1.15,1.14,1.1],8,5)},

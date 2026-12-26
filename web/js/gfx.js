@@ -239,9 +239,25 @@ export const dokuVar=tx=>!!(atex['s_'+tx+'_c']?.hz&&atex['s_'+tx+'_m']?.hz);
 export const dokuGel=tx=>Promise.all(['c','m'].map((q,i)=>new Promise(r=>aTex('s_'+tx+'_'+q,!i,r))));
 /* harita değişirken eski eşyaların dokusu ekran kartından atılır; gerekirse kendiliğinden geri yüklenir */
 export const esyaBosalt=()=>{for(const k in atex)if(k.startsWith('h_'))atex[k].dispose()};
-export function soldierMat(p,v,tk='ct'){
+/* Fatih'in kumaşları: 18 kadife kavuk, 19 sarık bezi, 20 sakal, 21 kemha kaftan, 22 kürk, 23 kuşak, 24 tüy, 25 kın, 26 yakut, 27 inci, 28 kabza */
+const SULTAN=`
+  else if(id==18){c=vec3(.27,.006,.010)*(.7+.6*n3.r);dR=.88;dH=n3.a*.0004;}
+  else if(id==19){c=vec3(.74,.71,.63)*(.88+.2*n3.r);dR=.9;dH=n3.a*.0005+n3.r*.0006;}
+  else if(id==20){vec4 q=texture2D(uSb,vUvs);if(q.a<.34)discard;float l=q.r*q.r*3.4;c=vec3(.050,.027,.015)*(.14+l*1.35);dR=.66;dH=q.r*.0022;}
+  else if(id==21){bool gv=vUvs.x<.525&&vUvs.y>.2,kl=!gv&&vUvs.y<.645;vec2 q=gv?vec2(vUvs.x*13.5,vUvs.y*4.1):kl?vec2(vUvs.y*8.,vUvs.x*3.6):vec2(vUvs.x*14.5,vUvs.y*3.2);c=texture2D(uSk,q).rgb;float al=smoothstep(.015,.11,c.g-c.r*.36);c=c*mix(vec3(.92,.7,.7),vec3(1.32,1.16,.86),al);dM=al*.5;dR=mix(.74,.40,al);dH=al*.0007+n3.r*.0004;
+   float on=step(vBn.z,-.12)*step(vBp.z,-.02),ax=abs(vBp.x),sr=0.;if(!kl)sr=on*step(ax,.0135);if(gv)sr=max(sr,step(.972,vUvs.y));if(!kl&&vBp.y>1.09)sr=max(sr,on*step(ax,.062-.02*step(1.3,vBp.y))*step(abs(fract(vBp.y/.058)-.5),.10));if(kl)sr=max(sr,step(.838,vUvs.x));if(!gv&&!kl)sr=max(sr,step(.975,vUvs.y));
+   if(sr>.5){float o=.5+.5*sin((vBp.x+vBp.y)*900.)*sin((vBp.x-vBp.y+vBp.z)*900.);c=vec3(.62,.38,.10)*(.6+.55*o);dM=.75;dR=.34;dH=.0016+o*.0006;}}
+  else if(id==22){vec3 kp=vBp*vec3(1.,.32,1.);vec4 a=tri(kp,vBn,44.),b=tri(kp+1.7,vBn,12.);c=mix(vec3(.026,.013,.007),vec3(.115,.060,.030),smoothstep(.25,.85,a.r*.8+b.g*.22));dR=.86;dH=a.r*.0052+b.r*.002;}
+  else if(id==23){float y=vBp.y*1.+.012*sin(vBp.x*16.+vBp.z*9.),kt=sin(y*330.);c=vec3(.60,.53,.38)*(.72+.2*kt+.25*n3.r);float al=step(.80,fract(y*46.));c=mix(c,vec3(.60,.36,.09),al);dM=al*.7;dR=mix(.7,.35,al);dH=kt*.0014;}
+  else if(id==24){c=vec3(.84,.82,.76)*(.7+.35*n3.r);dR=.9;dH=sin(vBp.y*1400.+abs(vBp.x)*900.)*.0005;}
+  else if(id==25){c=vec3(.014,.034,.022)*(.7+.6*n3.r);dR=.42;dH=n3.r*.0006;}
+  else if(id==26){c=vec3(.42,.004,.012);dR=.05;dM=.2;}
+  else if(id==27){c=vec3(.82,.79,.74);dR=.16;}
+  else if(id==28){c=vec3(.50,.41,.27)*(.75+.4*n3.r);dR=.38;}
+`;
+export function soldierMat(p,v,tk='ct'){const su=p.su&&!v;
  const m=Mt({color:0xffffff},v),pal={value:p.c.map(V)},k={value:p.k1.map(V)},cm={value:p.camo},fl={value:0};
- patch(m,{uP:pal,uK:k,uCm:cm,uTk:{value:tk==='z'?p===PAL.V?1:p===PAL.Z?2:0:0},uTc:{value:aTex(p.yz?p.yz[1]:'asker_'+tk,1)},uTn:{value:aTex('asker_n')},uYx:{value:p.yz?p.yz[2]:1},uDs:{value:p.ds||0},uYs:{value:new T.Vector4(...(p.yz?.[4]||[0,0,0,0]))},uYt:{value:p.yz?new T.Vector3(1.02,1.02,1.02):yuzRenk(p)}},{uv:1,vh:'uniform vec4 uYs;',vtx:'if(position.y>1.5&&abs(position.x)<.12){float fy=position.y,on=smoothstep(-.02,-.09,position.z);transformed.x*=1.+uYs.x*smoothstep(1.645,1.58,fy)*smoothstep(1.5,1.545,fy)+uYs.w*smoothstep(1.62,1.68,fy);transformed.z-=uYs.y*exp(-pow((fy-1.622)/.02,2.)-pow(position.x/.017,2.))*on;transformed.y-=uYs.z*smoothstep(1.605,1.555,fy)*on*smoothstep(1.51,1.545,fy);}',head:'uniform sampler2D uTc,uTn;uniform float uYx,uDs;uniform vec3 uYt;uniform vec3 uP[12];uniform vec3 uK[3];uniform float uCm,uTk;float fAO=1.;',color:`
+ patch(m,{...(su?{uSk:{value:tekrar(aTex('su_kumas',1))},uSb:{value:aTex('su_sakal')}}:{}),uP:pal,uK:k,uCm:cm,uTk:{value:tk==='z'?p===PAL.V?1:p===PAL.Z?2:0:0},uTc:{value:aTex(p.yz?p.yz[1]:'asker_'+tk,1)},uTn:{value:aTex('asker_n')},uYx:{value:p.yz?p.yz[2]:1},uDs:{value:p.ds||0},uYs:{value:new T.Vector4(...(p.yz?.[4]||[0,0,0,0]))},uYt:{value:p.yz?new T.Vector3(1.02,1.02,1.02):yuzRenk(p)}},{uv:1,vh:'uniform vec4 uYs;',vtx:'if(position.y>1.5&&abs(position.x)<.12){float fy=position.y,on=smoothstep(-.02,-.09,position.z);transformed.x*=1.+uYs.x*smoothstep(1.645,1.58,fy)*smoothstep(1.5,1.545,fy)+uYs.w*smoothstep(1.62,1.68,fy);transformed.z-=uYs.y*exp(-pow((fy-1.622)/.02,2.)-pow(position.x/.017,2.))*on;transformed.y-=uYs.z*smoothstep(1.605,1.555,fy)*on*smoothstep(1.51,1.545,fy);}',head:(su?'uniform sampler2D uSk,uSb;':'')+'uniform sampler2D uTc,uTn;uniform float uYx,uDs;uniform vec3 uYt;uniform vec3 uP[12];uniform vec3 uK[3];uniform float uCm,uTk;float fAO=1.;',color:`
   fAO=vMt.y/255.;int id=int(vMt.x+.5);vec4 n1=tri(vBp,vBn,1.7),n2=tri(vBp+3.1,vBn,3.9),n3=tri(vBp,vBn,14.);vec3 c=uP[0];float fine=n3.b;
   float up=fract(vBp.y*22.);
   if(id==0){if(vUvs.x<.44||vUvs.y>.08){c=texture2D(uTc,vUvs*vec2(uYx,1.)).rgb*uYt*vec3(.60,.66,.70);}else {vec3 tn=mix(vec3(dot(uP[0],vec3(.3,.59,.11))),uP[0],.66);c=tn*vec3(.80,.82,.84)*(.78+.32*n3.r)*(.9+.2*n2.r);}dR=.52;dH=n3.b*.0002;}
@@ -258,15 +274,13 @@ export function soldierMat(p,v,tk='ct'){
   else if(id==12){c=uP[6]*(.74+.42*n3.r);dR=.97;dH=n3.a*.0008+n3.r*.0006;}
   else if(id==14){c=vec3(.62,.42,.12)*(.8+.4*n3.r);dR=.3;dM=.85;}
   else if(id==16){float rb=sin(atan(vBp.x,vBp.z+.055)*58.);c=uP[6]*(.66+.2*rb+.4*n3.r);dR=.97;dH=rb*.0013+n3.a*.0006;}
-  else if(id==18){c=vec3(.36,.008,.008)*(.85+.3*n3.r);dR=.9;dH=n3.a*.0004;}
-  else if(id==19){c=vec3(.68,.65,.56)*(.82+.3*n3.r);dR=.92;dH=n3.a*.0006;}
-  else if(id==20){c=vec3(.03,.018,.01)*(.6+.9*n3.r);dR=.85;dH=n3.r*.0016;}
-  else if(id==17){c=vec3(.022,.023,.022)*(.8+.6*n3.r);dR=.42;dH=n3.b*.0002;}
+${su?SULTAN:''}  else if(id==17){c=vec3(.022,.023,.022)*(.8+.6*n3.r);dR=.42;dH=n3.b*.0002;}
   else if(id==9){c=uP[9]*(.7+.6*n3.r);dR=.95;dH=n3.a*.0009+sin(vBp.y*900.)*.0002;}
   else {vec2 g=abs(fract(vec2(vBp.x+vBp.z,vBp.y)*34.)-.5);float ck=step(.29,max(g.x,g.y))*step(.2,n2.b);c=mix(uP[10],uP[11],ck)*(.7+.55*n3.r);dR=.96;dH=n3.a*.001;}
   if(uTk>1.5){if(id==0){c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.32)*vec3(.92,1.,.80);c=mix(c,c*vec3(.42,.36,.42),smoothstep(.5,.72,n2.r)*.65);float ag=smoothstep(.13,.02,length((vBp-vec3(0.,1.585,-.10))*vec3(1.,1.15,.7)))+smoothstep(.62,.74,n1.r)*.8;c=mix(c,vec3(.13,.008,.006),clamp(ag*(.45+n3.r),0.,.92));dR=mix(.55,.25,clamp(ag,0.,1.));}else if(id<=6){float kb=smoothstep(.60,.74,n1.g+(n2.g-.5)*.4+smoothstep(.9,1.35,vBp.y)*.08);c=mix(c*.8,vec3(.10,.014,.010),kb*.75);c=mix(c,vec3(.10,.08,.06),smoothstep(.45,.0,vBp.y)*n2.r);}}
   else if(uTk>.5&&id==1&&vBn.z<.1){float yk=vBp.y-1.10,gn=abs(vBp.x);if(yk>0.&&gn<yk*.30+.008){c=vec3(.78,.79,.80)*(.8+.25*n3.r);if(gn<.022+yk*.012)c=vec3(.30,.02,.03)*(.8+.4*n3.r);}else if(gn<.008)c*=.45;}
-  ${v?'dH*=.4;':''}c*=mix(.62,1.,fAO);diffuseColor.rgb=c;`,rim:1},v?'soldv':'sold');m.uflash=fl;return m}
+  ${v?'dH*=.4;':''}c*=mix(.62,1.,fAO);diffuseColor.rgb=c;`,rim:1},v?'soldv':su?'soldsu':'sold');m.uflash=fl;return m}
+const tekrar=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 const yuzRenk=p=>{const k=V(p.c[0]);return new T.Vector3(Math.min(1.6,k.r/.485),Math.min(1.6,k.g/.226),Math.min(1.6,k.b/.125))};
 
 /* silah: mat.x = malzeme (0 çelik,1 polimer,2 ahşap,3 mat metal,4 kaplanabilir gövde,5 cam,6 pirinç,7 kauçuk,8 kırmızı,9 parlayan) */

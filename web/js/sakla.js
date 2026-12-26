@@ -30,10 +30,10 @@ function adaEsya(r){const d=gen(),A=hucreler(),M=N+1,n=130,
  for(let t=0;t<n*25&&L.length<n;t++){const c=A[r()*A.length|0],i=c%N,j=c/N|0,kk=r()*AD.length|0,q0=r(),q1=r(),q2=r(),q3=r(),w=duvar(i,j);if(!w.length&&q0>.07)continue;const k=AD[kk],o=olcu(k),cx=(i+.5)*CS,cz=(j+.5)*CS,al=CS/2-o.w-.18,ry=(q3*4|0)*Math.PI/2;let x=cx+(q1-.5)*CS*.6,z=cz+(q2-.5)*CS*.6;const s=w[q0*7%w.length|0];if(s){if(s[0])x=cx+s[0]*al;else z=cz+s[1]*al}
   koy(k,x,z,ry);if(s&&q3<.45){const g=o.w*2+.12;koy(q2<.55?k:AD[(kk+5)%AD.length],s[0]?x:x+g,s[0]?z+g:z,(q2*4|0)*Math.PI/2)}}}
 /* duvar diplerine, köşelere, yan yana duran eşyalar */
-export function esyalar(){const sd=S.md?.sd;if(!sd)return[];if(Lsd===sd&&Lm===MAP)return L;Lsd=sd;Lm=MAP;L=[];const r=rnd(sd);if(BG){if(S.md.al)adaEsya(r);return L}const ds=DS,n=Math.min(110,N*N/11);
+export function esyalar(){const sd=S.md?.sd;if(!sd)return[];if(Lsd===sd&&Lm===MAP)return L;Lsd=sd;Lm=MAP;L=[];const r=rnd(sd);if(BG){if(S.md.al)adaEsya(r);return L}const ds=DS,pk=!!MAP.cp,n=pk?38:Math.min(110,N*N/11);
  const koy=(k,x,z,ry)=>{const o=olcu(k),y=hW(x,z);if(blocked(x,z,y+.05,Math.min(.3,o.r))||L.some(q=>hyp(q.x-x,q.z-z)<q.r+o.r+.06))return false;for(const[a,b]of ds)if(Math.abs(hW(x+a*o.r,z+b*o.r)-y)>.06)return false;L.push({i:L.length,k,x:n2(x),z:n2(z),y,ry,r:o.r,h:o.h,hp:3});return true};
- for(let t=0;t<n*14&&L.length<n;t++){const i=1+(r()*(N-2)|0),j=1+(r()*(N-2)|0),kk=r()*AD.length|0,q0=r(),q1=r(),q2=r(),q3=r();if(K[j*N+i])continue;const w=ds.filter(([a,b])=>K[(j+b)*N+i+a]);if(!w.length&&q0>.12)continue;const k=AD[kk],o=olcu(k),cx=(i+.5)*CS,cz=(j+.5)*CS,al=CS/2-o.w-.1,ry=(q3*4|0)*Math.PI/2;let x=cx+(q1-.5)*CS*.7,z=cz+(q2-.5)*CS*.7;const d=w[q0*7%w.length|0];if(d){if(d[0])x=cx+d[0]*al;else z=cz+d[1]*al}
-  if(koy(k,x,z,ry)&&d&&q3<.5){const g=o.w*2+.12,k2=q2<.55?k:AD[(kk+5)%AD.length];koy(k2,d[0]?x:x+g,d[0]?z+g:z,(q2*4|0)*Math.PI/2);if(q1<.3)koy(k,d[0]?x:x-g,d[0]?z-g:z,ry)}}
+ for(let t=0;t<n*14&&L.length<n;t++){const i=1+(r()*(N-2)|0),j=1+(r()*(N-2)|0),kk=r()*AD.length|0,q0=r(),q1=r(),q2=r(),q3=r();if(K[j*N+i]||pk&&L.some(q=>Math.floor(q.x/CS)===i&&Math.floor(q.z/CS)===j))continue;const w=ds.filter(([a,b])=>K[(j+b)*N+i+a]);if(!w.length&&q0>.12)continue;const k=AD[kk],o=olcu(k),cx=(i+.5)*CS,cz=(j+.5)*CS,al=CS/2-o.w-.1,ry=(q3*4|0)*Math.PI/2;let x=cx+(q1-.5)*CS*.7,z=cz+(q2-.5)*CS*.7;const d=w[q0*7%w.length|0];if(d){if(d[0])x=cx+d[0]*al;else z=cz+d[1]*al}
+  if(koy(k,x,z,ry)&&d&&!pk&&q3<.5){const g=o.w*2+.12,k2=q2<.55?k:AD[(kk+5)%AD.length];koy(k2,d[0]?x:x+g,d[0]?z+g:z,(q2*4|0)*Math.PI/2);if(q1<.3)koy(k,d[0]?x:x-g,d[0]?z-g:z,ry)}}
  return L}
 export const kirik=i=>(S.md?.k||[]).includes(i);
 const ben=e=>{const r=S.md?.R?.[e.id];return r?r.slice(2):''};
@@ -53,9 +53,20 @@ const islik=e=>{e.isT=S.time+(S.tm<40?10:ISL)*(.9+R()*.2);S.noises.push({x:e.x,z
 const kac=b=>{const y=yer(b);b.hd=y.p;b.hk=y.k;plan(b,[y.p]);b.wait=0};
 const kalan=t=>S.ents.filter(e=>e.alive&&e.team===t).length;
 let alan=null;
+/* parkur haritası: botlar yürüyemez, platformdan platforma zıplar */
+const hc=(x,z)=>Math.floor(z/CS)*N+Math.floor(x/CS),kom=c=>{const A=[],x=c%N,z=c/N|0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Z=z+j,q=Z*N+X;if((i||j)&&X>=0&&Z>=0&&X<N&&Z<N&&!K[q]&&Math.abs(hW((X+.5)*CS,(Z+.5)*CS)-hW((x+.5)*CS,(z+.5)*CS))<1.3)A.push(q)}return A};
+const yolu=(a,b)=>{const P=new Map([[a,-1]]),Q=[a];for(const c of Q){if(c===b)break;for(const n of kom(c))if(!P.has(n)){P.set(n,c);Q.push(n)}}if(!P.has(b))return null;let c=b;while(P.get(c)!==a&&P.get(c)>=0)c=P.get(c);return c};
+const plat=()=>{const A=[];for(let i=0;i<N*N;i++)if(!K[i])A.push(i);return A},rast=()=>{const c=pick(plat());return[(c%N+.5)*CS,((c/N|0)+.5)*CS]};
+function parkBot(b,dt){const g=b.zp;if(g){g.t=Math.min(1,g.t+dt/g.s);b.x=g.a[0]+(g.b[0]-g.a[0])*g.t;b.z=g.a[2]+(g.b[2]-g.a[2])*g.t;b.y=g.a[1]+(g.b[1]-g.a[1])*g.t+4*g.h*g.t*(1-g.t);b.air=g.t<1;b.spd=4;b.yaw+=angd(Math.atan2(-(g.b[0]-g.a[0]),-(g.b[2]-g.a[2])),b.yaw)*Math.min(1,dt*12);if(g.t>=1){b.zp=null;b.zpT=S.time+.25+R()*.5;b.spd=0;b.pt=[Math.floor(b.x/CS),Math.floor(b.z/CS)]}return true}
+ b.vx=b.vz=b.vy=0;b.plan=[];b.path=null;b.wait=9;if(!b.pt||b.ptL!==b.lif){b.ptL=b.lif;b.pt=[Math.floor(b.x/CS),Math.floor(b.z/CS)]}/* platformdan taşmaz */const x0=b.pt[0]*CS,z0=b.pt[1]*CS;b.x=Math.max(x0+.4,Math.min(x0+CS-.4,b.x));b.z=Math.max(z0+.4,Math.min(z0+CS-.4,b.z));b.y=hW(x0+1.5,z0+1.5);b.air=false;b.spd=0;
+ const T=b.team==='T',arar=S.phase==='live'&&S.time>=S.md.fz;if(S.phase!=='live')return true;if(!T&&!arar)return true;if(!T&&b.tg)return false;if(S.time<(b.zpT||0))return!T?false:true;if(T&&(sabit(b)||!b.hd))return true;
+ let h=T?b.hd:null;if(!T){if(!b.zh||hc(...b.zh)===hc(b.x,b.z)){const q=S.ents.filter(e=>e.alive&&e.team==='T'&&S.time-(e.isL||-99)<12)[0];b.zh=q?[q.x,q.z]:rast();b.zpT=S.time+.8+R()*1.4;return false}h=b.zh}
+ const c0=hc(b.x,b.z),c1=hc(...h);let B;if(c0===c1){if(!T||hyp(h[0]-b.x,h[1]-b.z)<.05){if(T){b.x=h[0];b.z=h[1]}return true}B=h}else{const n=yolu(c0,c1);if(n===null){if(T)b.hd=[b.x,b.z];else b.zh=null;return true}B=n===c1&&T?h:[(n%N+.5)*CS,((n/N|0)+.5)*CS]}
+ const a=[b.x,b.y,b.z],q=[B[0],hW(...B),B[1]],l=hyp(q[0]-a[0],q[2]-a[2]);b.zp={a,b:q,t:0,s:Math.max(.25,l/6.2),h:l>1.6?.9:.25};return true}
 HOOK.saklambac={pre(){alan=BG?alanSec(alan?.[3]):null},
  /* büyük adada herkes alanın ortasında başlar */
- yer(e,i){if(!alan)return null;const eski=S.md.al;S.md.al=alan;const p=bos(14);S.md.al=eski;return p},
+ yer(e,i){if(MAP.cp)return rast();if(!alan)return null;const eski=S.md.al;S.md.al=alan;const p=bos(14);S.md.al=eski;return p},
+ bot:(b,dt)=>!!MAP.cp&&parkBot(b,dt),
  radar(c,f){const a=S.md.al;if(!a)return;c.beginPath();c.arc(a[0]*f,a[1]*f,a[2]*f,0,7);c.strokeStyle='#ffc94a';c.lineWidth=2;c.stroke()},
  round(){S.md={R:{},k:[],sb:{},sd:1+(R()*1e9|0),fz:S.time+28,t:'Saklan'};if(alan)S.md.al=alan;esyalar();for(const e of S.ents){e.isT=0;if(e.team==='T')S.md.R[e.id]='p:'+pick(AD)}sync(1);for(const b of S.ents)if(b.bot&&b.team==='T'){kac(b);S.md.R[b.id]='p:'+b.hk}sync(1)},
  arm(e){if(e.team==='T'){strip(e);e.w={3:e.mel};e.slot=3;e.arm=0}else kit(e,pick(['mp5','nova','ump','mp7']),'usp')},

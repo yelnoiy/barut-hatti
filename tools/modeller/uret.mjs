@@ -4,7 +4,7 @@ const var_=d=>fs.existsSync(D+d)&&fs.readdirSync(D+d).some(f=>f.endsWith('.mhclo
 const YU=([u,v])=>[u*.5,(1-v)],YV=([u,v])=>[.5+u*.5,1-v],Y0=()=>[0,0];
 const ch=n=>[...n];
 /* eldiven/el parçalarında parmakları poza sokar; sol taraf aynalanır */
-function elle(m,F,mat,A,uv=Y0){for(const s of['R','L']){const mir=p=>s==='L'?[-p[0],p[1],p[2]]:p,P=el((s==='R'?POZ.kabza:POZ.destek).p),W=m.v.map((_,i)=>{const w={};let t=0;for(const[b,x]of m.w[i])if(b.endsWith('.'+s)){const k=elk(b);w[k]=(w[k]||0)+x;t+=x}return t>.01?Object.entries(w).map(([k,x])=>[+k,x/t]):null});
+export function elle(m,F,mat,A,uv=Y0){for(const s of['R','L']){const mir=p=>s==='L'?[-p[0],p[1],p[2]]:p,P=el((s==='R'?POZ.kabza:POZ.destek).p),W=m.v.map((_,i)=>{const w={};let t=0;for(const[b,x]of m.w[i])if(b.endsWith('.'+s)){const k=elk(b);w[k]=(w[k]||0)+x;t+=x}return t>.01?Object.entries(w).map(([k,x])=>[+k,x/t]):null});
  const v=m.v.map((p,i)=>{const q=tr(p);if(!W[i]||(s==='R')!==(q[0]>0))return q;return mir(poz(mir(q),W[i],P))});ekle(A,{v,vt:m.vt,f:m.f,w:m.w},{tr:p=>p,uv,mat,F:f=>F(f)&&(s==='R')===(tr(m.v[f.p[0][0]])[0]>0)})}}
 const T0=Date.now(),log=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(1)+' sn',...a);
 export function asker(t){const L=[],par=(fn,k)=>{const A=yeni();fn(A);normal(A);L.push([A,k]);return A};const del=new Set(),ct=t==='ct';
