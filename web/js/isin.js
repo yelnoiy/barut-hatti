@@ -74,7 +74,7 @@ const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.
     float R=(1.-c0.a)/.9,d=dep(vUv);if(R>.03&&d<.99999){vec3 p=pos(vUv,d),n=normalize(textureLod(tN,vUv,0.).xyz*2.-1.),v=normalize(p),r=reflect(v,n);float F=R*(.14+.86*pow(1.-clamp(-dot(v,n),0.,1.),3.)),j=ign(gl_FragCoord.xy),l=.06,o=0.;vec3 s=p+n*.02;bool hit=false;vec3 h;
      for(int i=0;i<YANS;i++){o=l;l+=(.07+l*GEN)*(i==0?j+.2:1.);vec3 w2=s+r*l;if(w2.z>-.05)break;h=prj(w2);if(h.x<0.||h.y<0.||h.x>1.||h.y>1.)break;float dd=dep(h.xy),e=lz(dd)-w2.z;if(dd<.99999&&e>0.&&e<.35+l*.14){hit=true;break;}}
      if(hit){float a=o,b=l;for(int i=0;i<5;i++){float m=(a+b)*.5;vec3 w2=s+r*m;h=prj(w2);if(lz(dep(h.xy))>w2.z)b=m;else a=m;}vec2 q=abs(h.xy-.5)*2.;float k=(1.-smoothstep(.75,1.,max(q.x,q.y)))*(1.-smoothstep(20.,42.,l))*step(SIL,dez(h.xy));
-      c=mix(c,al(h.xy),clamp(F*k*1.25,0.,.85));}}
+      c=mix(c,min(al(h.xy),vec3(1.7)),clamp(F*k*1.25,0.,.85));}}
    #endif
   }
   #ifdef SIS
@@ -102,4 +102,15 @@ export class FxaaPass extends Pass{
    vec3 A=.5*(texture2D(t,vUv+v*(-.16667)).rgb+texture2D(t,vUv+v*.16667).rgb),B=A*.5+.25*(texture2D(t,vUv-v*.5).rgb+texture2D(t,vUv+v*.5).rgb);float k=L(B);gl_FragColor=vec4(k<lo||k>hi?A:B,1.);}`,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false}))}
  setSize(w,h){this.rt.setSize(w,h);this.q.material.uniforms.p.value.set(1/w,1/h)}
  render(r,wb,rb){this.q.material.uniforms.t.value=this.rt.texture;r.setRenderTarget(this.renderToScreen?null:wb);this.q.render(r)}
+ dispose(){this.rt.dispose();this.q.material.dispose();this.q.dispose()}}
+/* akıllı çözünürlük: sahne küçük çizilir, son görüntü beş örnekli eğriyle büyütülür ve komşu sınırları içinde keskinleştirilir (kenarda hale olmaz) */
+export class BuyutPass extends Pass{
+ constructor(){super();this.rt=new T.WebGLRenderTarget(4,4,{depthBuffer:false});this.needsSwap=false;this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:{t:{value:this.rt.texture},p:{value:new T.Vector2()}},vertexShader:VS,fragmentShader:`varying vec2 vUv;uniform sampler2D t;uniform vec2 p;
+  void main(){vec2 s=vUv/p,c=floor(s-.5)+.5,f=s-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(c-1.)*p,b=(c+w2/w)*p,d=(c+2.)*p;
+   vec3 m=texture2D(t,b).rgb,u=texture2D(t,vec2(b.x,a.y)).rgb,l=texture2D(t,vec2(a.x,b.y)).rgb,r=texture2D(t,vec2(d.x,b.y)).rgb,n=texture2D(t,vec2(b.x,d.y)).rgb;
+   float ku=w.x*w0.y,kl=w0.x*w.y,km=w.x*w.y,kr=w3.x*w.y,kn=w.x*w3.y;vec3 o=(u*ku+l*kl+m*km+r*kr+n*kn)/(ku+kl+km+kr+kn);
+   vec3 A=texture2D(t,c*p).rgb,B=texture2D(t,(c+vec2(1.,0.))*p).rgb,C=texture2D(t,(c+vec2(0.,1.))*p).rgb,D=texture2D(t,(c+1.)*p).rgb,lo=min(min(A,B),min(C,D)),hi=max(max(A,B),max(C,D)),g=(hi-lo)*.12+.004;
+   vec3 e=(u+l+r+n)*.25;o+=(o-e)*.42;gl_FragColor=vec4(clamp(o,max(lo-g,0.),hi+g),1.);}`,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false}))}
+ setSize(w,h){this.rt.setSize(w,h);this.q.material.uniforms.p.value.set(1/w,1/h)}
+ render(r,wb){r.setRenderTarget(this.renderToScreen?null:wb);this.q.render(r)}
  dispose(){this.rt.dispose();this.q.material.dispose();this.q.dispose()}}

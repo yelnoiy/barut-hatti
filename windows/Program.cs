@@ -15,7 +15,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Powderline")]
 [assembly: AssemblyProduct("Powderline")]
-[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
 
 /* Tek dosyalık kabuk: oyun ve WebView2 kitaplıkları EXE'nin içinde durur, ilk açılışta LocalAppData'ya açılır. */
 static class Program {
@@ -106,7 +106,10 @@ class Win : Form {
         c.Settings.IsStatusBarEnabled = false; c.Settings.IsZoomControlEnabled = false; c.Settings.AreDevToolsEnabled = false;
         c.SetVirtualHostNameToFolderMapping("barut.example", Path.Combine(dir, "web"), CoreWebView2HostResourceAccessKind.Allow);
         c.WindowCloseRequested += (o, x) => Close();
-        c.PermissionRequested += (o, x) => { if (x.PermissionKind == CoreWebView2PermissionKind.Microphone || x.PermissionKind == CoreWebView2PermissionKind.Camera || x.PermissionKind == CoreWebView2PermissionKind.Geolocation) x.State = CoreWebView2PermissionState.Deny; };
+        /* Edge'in kendi pencereleri hiç çıkmaz: izin soruları kendiliğinden yanıtlanır (7: art arda dosya kaydı, 9: ses), fotoğraf ve video sessizce İndirilenler'e iner, haberi oyun verir */
+        c.PermissionRequested += (o, x) => { int k = (int)x.PermissionKind; x.State = (k == 7 || k == 9) && x.Uri.StartsWith("https://barut.example") ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; };
+        c.DownloadStarting += (o, x) => x.Handled = true;
+        c.Settings.IsPasswordAutosaveEnabled = false; c.Settings.IsGeneralAutofillEnabled = false;
         c.NewWindowRequested += (o, x) => x.Handled = true;
         c.WebMessageReceived += (o, x) => { string m = x.TryGetWebMessageAsString(); if (m != null && m.StartsWith("ayar|") && x.Source.StartsWith("https://barut.example/")) { AyarYaz(m.Substring(5)); return; } if (m == "quit") Close(); if (m == "full") SetFull(!full); if (m == "surum") Process.Start("https://github.com/yelnoiy/barut-hatti/releases/latest");
           if (m == "yenile" && gun != null && gun.Hazir) { gun.Ac = true; Close(); }

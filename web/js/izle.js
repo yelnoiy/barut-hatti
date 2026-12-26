@@ -9,7 +9,7 @@ import {A,listener,initAudio} from './audio.js';
 import {C,TOUCH} from './store.js';
 import {fotoOn,fotoAc,fotoAdim} from './foto.js';
 import {vidAc,vidKapat,vidOn,vidSn} from './video.js';
-const cl=(v,a,b)=>v<a?a:v>b?b:v,ADIM=1/12,SF=11,ENC=60*25,OLAY=new Set('spawn,hurt,kill,md,round,live,clear,item,noitem,bomb,plant,defused,nade,stk,nback,pop,blind,win,lvl,rl,dy,dyr,ekk,eks,boom,shot,land,slide,climb,decoy,st,kim,kat,pat,kal,dusur'.split(','));
+const cl=(v,a,b)=>v<a?a:v>b?b:v,ADIM=1/12,SF=11,ENC=60*25,OLAY=new Set('spawn,hurt,kill,md,round,live,clear,item,noitem,bomb,plant,defused,nade,stk,nback,pop,blind,win,lvl,rl,dy,dyr,ekk,eks,boom,shot,land,slide,climb,decoy,st,kim,kat,pat,kal,soy,dusur'.split(','));
 let K=null,SON=null,P=null,t_=0;
 export const kayitVar=()=>!!SON,izleOn=()=>!!P,sonKayit=()=>SON;
 export function kayitBas(c,full){kayitBit();if(MAP.big||['range','ogren','nisan'].includes(S.mode))return K=null;K={c:JSON.parse(JSON.stringify(c)),full:full?JSON.parse(JSON.stringify(full)):null,E:S.ents.map(meta),F:[],O:[],H:[],hi:{},t:Date.now()};t_=0}

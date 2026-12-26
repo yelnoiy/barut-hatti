@@ -1,6 +1,6 @@
 // 3.0 oyun türleri: banka soygunu, katil kim, dev boss ve haftanın modu. Kurallar modes.js ile aynı HOOK düzenini kullanır.
 import {S,W,HOOK,MODES,ev,foe,give,strip,inv,hurt,finish,win,put,respawn,stat,n2,mkEnt,sees,sel,move,boomAt,ranked} from './game.js';
-import {MAP,hW,cast} from './world.js';
+import {MAP,hW,cast,DY} from './world.js';
 import {near,sync,jit,free,kit,ctr,base,zone} from './modes.js';
 const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),L2=q=>[q.x,q.z],live=g=>S.ents.filter(e=>e.alive&&(g===undefined||e.g===g));
 export const mm=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};
@@ -11,20 +11,55 @@ export const havuz=(n,ad,o={})=>{for(let i=0;i<n;i++){const e=mkEnt(i,1,ad,{npc:
 export function uzak(d,g=0,c0){let b=null,bs=-1e9;const L=live(g);for(let i=0;i<16;i++){const c=c0?jit(c0,d):free(),y=hW(...c),m=Math.min(...L.map(q=>Math.hypot(q.x-c[0],q.z-c[1])),200),t=c0?Math.hypot(c0[0]-c[0],c0[1]-c[1]):d;let s=-Math.abs(m-d)-Math.abs(t-d)*.4;if(m<9)s-=60;if(L.some(q=>{const x=q.x-c[0],h=q.y-y,z=q.z-c[1],l=Math.hypot(x,h,z)||1;return cast(c[0],y+1.5,c[1],x/l,h/l,z/l,l).none}))s-=25;if(s>bs){bs=s;b=c}}return b}
 export const coopR=o=>{o.R=o.R.map((r,i)=>({...r,g:0,i}));o.side=['CT','T']};
 export const enyakin=(b,g)=>live(g).filter(e=>!e.down).sort((p,q)=>dist(p,b)-dist(q,b))[0];
-/* ---------- banka soygunu ---------- */
-MODES.soygun={team:1,rounds:1,eco:1,items:1,elim:1,win:5,half:5,time:140,n:'Banka soygunu',d:'Soyguncular matkapla kasayı deler, para çantalarını kamyonete taşır. Polis matkabı söker, çantaları geri alır.'};
-const T_=()=>S.side.indexOf('T'),CT_=()=>S.side.indexOf('CT'),MAT=16;
-HOOK.soygun={round(){const s=pick(['A','B']),c=ctr(s),b=base('T');S.md={al:0,o:[{k:'kasa',n:0,x:n2(c[0]),y:n2(hW(...c)),z:n2(c[1]),r:n2(Math.atan2(b[0]-c[0],b[1]-c[1])),p:0,a:0,by:-1}],z:[zone('Kamyonet',b,{o:T_(),r:4.4})]};sync(1);S.ents.forEach(e=>{e.hq=e.i%2})},
- step(dt){const m=S.md,k=m.o[0],z=m.z[0];if(k.a===1){k.p=Math.min(1,k.p+dt/MAT);sync();if(k.p>=1){k.a=2;for(let i=0;i<3;i++){const c=jit(L2(k),1.6);m.o.push({k:'canta',n:i+1,x:n2(c[0]),y:n2(hW(...c)),z:n2(c[1]),r:n2(R()*6),by:-1,dt:0})}ev('soy',{a:'acik'});yenile();S.tm=Math.max(S.tm,55);ev('live',{tm:S.tm});sync(1)}}
-  for(const q of[...m.o]){if(q.k!=='canta')continue;if(q.by>=0){const e=S.ents[q.by];if(!e.alive){this.drop(e);continue}if(Math.hypot(e.x-z.x,e.z-z.z)<z.r){m.o.splice(m.o.indexOf(q),1);m.al++;e.money=Math.min(16000,e.money+1500);inv(e);ev('soy',{a:'tes',e:e.id,n:m.al});sync(1);if(m.al>=2){win('T',e.name+' ikinci çantayı kamyonete attı',e);return}yenile(b=>b===e)}continue}
-   for(const e of S.ents)if(e.alive&&e.team==='T'&&S.time>q.dt&&Math.hypot(e.x-q.x,e.z-q.z)<1.4&&Math.abs(e.y-q.y)<1.5&&!m.o.some(o=>o.by===e.id)){q.by=e.id;ev('soy',{a:'al',e:e.id});yenile(b=>b===e);sync(1);break}}},
- drop(e){const q=S.md.o?.find(q=>q.by===e.id);if(q){Object.assign(q,{by:-1,x:n2(e.x),y:n2(Math.max(0,hW(e.x,e.z))),z:n2(e.z),dt:S.time+.8});ev('soy',{a:'dus',e:e.id});yenile(b=>dist(b,e)<30);sync(1)}},kill(v){this.drop(v)},
- at(e){const m=S.md,k=m.o?.[0];if(!k)return 0;const y=Math.hypot(k.x-e.x,k.z-e.z)<2.4&&Math.abs(k.y-e.y)<1.6;if(e.team==='T')return y&&k.a===0?1:0;if(y&&k.a===1)return 2;return m.o.some(q=>q.k==='canta'&&q.by<0&&Math.hypot(q.x-e.x,q.z-e.z)<1.7)?3:0},
- use(e,dt){const a=this.at(e);if(!a||!(e.use||e.bot&&!e.tg)){e.rev=0;return}e.rev=(e.rev||0)+dt/[0,3.2,4.5,2.4][a];if(e.rev<1)return true;e.rev=0;const m=S.md,k=m.o[0];if(a===1){k.a=1;ev('soy',{a:'mat',e:e.id})}else if(a===2){k.a=0;ev('soy',{a:'sok',e:e.id})}else{const q=m.o.find(q=>q.k==='canta'&&q.by<0&&Math.hypot(q.x-e.x,q.z-e.z)<1.7);const c=jit(L2(k),1.4);q.x=n2(c[0]);q.z=n2(c[1]);q.y=n2(hW(...c));q.dt=S.time+6;ev('soy',{a:'geri',e:e.id})}yenile();sync(1);return true},
- hint(e){return['','basılı tut, matkabı kasaya tak','basılı tut, matkabı sök','basılı tut, çantayı kasaya geri götür'][this.at(e)]},pn:'Uğraşıyorsun',
- goal(b){const m=S.md,k=m.o[0],z=m.z[0],kc=L2(k),bag=m.o.filter(q=>q.k==='canta'),c=bag.find(q=>q.by>=0);if(b.team==='T'){if(bag.some(q=>q.by===b.id))return[z.x,z.z];if(k.a===0)return b.hq&&S.live<14?jit(ctr('M'),6):jit(kc,1.3);if(k.a===1)return jit(kc,7);const f=bag.filter(q=>q.by<0).sort((p,q)=>dist(p,b)-dist(q,b))[0];return f?[f.x,f.z]:c?jit(L2(S.ents[c.by]),4):jit([z.x,z.z],8)}
-  if(k.a===1)return jit(kc,1.3);if(c)return b.hq?jit(L2(S.ents[c.by]),2):jit([z.x,z.z],10);const f=bag.find(q=>q.by<0&&Math.hypot(q.x-k.x,q.z-k.z)>4);if(f)return[f.x,f.z];return b.hq?jit(kc,13):jit(ctr('M'),7)},
- timeout(){win('CT','Soygun vaktinde bitmedi')},spd:e=>S.md.o?.some(q=>q.by===e.id)?.84:1,hold:3,msg:e=>e.team==='T'?'Kasayı del, iki çantayı kamyonete taşı':'Matkabı sök, çantaları kaçırtma'};
+/* ---------- banka soygunu ----------
+ İki yarı oynanır, yarıda taraflar değişir. Soyguncular matkapla kasa kapısını deler, içerideki çantaları kamyonete taşır.
+ Çantaların değeri ve ağırlığı farklıdır; iki yarının sonunda daha çok kaçıran takım kazanır. Ölen birkaç saniye sonra geri gelir. */
+MODES.soygun={team:1,rounds:1,alt:1,resp:1,free:1,items:1,win:2,cus:1,ilk:'banka',time:210,frz:8,n:'Banka soygunu',d:'Kasa kapısını matkapla del, para, altın ve elmas çantalarını kamyonete taşı. Yarıda taraflar değişir, daha çok kaçıran kazanır.'};
+const T_=()=>S.side.indexOf('T'),CT_=()=>S.side.indexOf('CT'),MAT=42,TUR=[['Para',1,.94],['Altın',2,.76],['Elmas',3,.97]];
+export const CAN_AD=TUR.map(q=>q[0]+' çantası');
+const BK=()=>MAP.banka,tas=e=>S.md.o?.find(q=>q.k==='canta'&&q.by===e.id),sure=t=>{if(S.tm<t){S.tm=t;ev('live',{tm:S.tm})}},ykn=(e,q,r)=>Math.hypot(q.x-e.x,q.z-e.z)<r&&Math.abs(q.y-e.y)<1.7;
+HOOK.soygun={tn:g=>S.side[g]==='T'?'Soyguncular':'Polis',
+ round(){const B=BK(),o=[];let c,r;if(B){c=B.mat;r=Math.PI}else{/* kasa ile matkap yan yana düz ve boş yere sığmalı */const b=base('T'),k0=ctr(pick(['A','B'])),c0=near(k0[0]+(b[0]-k0[0])*.42,k0[1]+(b[1]-k0[1])*.42);let bs=-1e9;for(let i=0;i<60;i++){const k=i?jit(c0,4):c0,a=R()*6.283,X=k[0]+Math.sin(a)*1.55,Z=k[1]+Math.cos(a)*1.55,y=hW(...k),d=Math.max(...[[1.55,0],[3,0],[2,1],[2,-1],[0,1.3],[0,-1.3]].map(([f,g])=>Math.abs(hW(k[0]+Math.sin(a)*f+Math.cos(a)*g,k[1]+Math.cos(a)*f-Math.sin(a)*g)-y))),q=near(X,Z),n=(d>.1?-50:0)-Math.hypot(q[0]-X,q[1]-Z)*20+Math.cos(a-Math.atan2(b[0]-k[0],b[1]-k[1]))-i*.02;if(n>bs){bs=n;c=k;r=a}}o.push({k:'kasa',n:0,x:n2(c[0]),y:n2(hW(...c)),z:n2(c[1]),r:n2(r),a:0,by:-1});c=[c[0]+Math.sin(r)*1.55,c[1]+Math.cos(r)*1.55];r+=Math.PI}
+  o.push({k:'matkap',n:0,x:n2(c[0]),y:n2(hW(...c)),z:n2(c[1]),r:n2(r),a:0,by:-1});
+  /* a: 0 matkap yok, 1 çalışıyor, 2 ısındı, 3 kapı açık. p ilerleme, s sıradaki arıza */
+  S.md={a:0,p:0,s:n2(.28+R()*.12),al:0,cs:0,o,z:[zone('Kamyonet',B?B.teslim:base('T'),{o:T_(),r:B?3.9:4.4})]};if(S.round<2)this.sz=[0,0];S.ents.forEach(e=>{e.rol=e.i%5;e.hz=0});sync(1)},
+ spot(e){const B=BK();return B?jit(pick(B[e.team]),1.6):jit(base(e.team),5)},yaw:e=>MAP.yaw[e.team],
+ yer:(e,i)=>{const B=BK();return B?near(...B[e.team][i%5]):null},
+ kap(v){for(const o of DY)if(o.t==='surkapi'&&!!o.on!==!v)S.dynSet_(o.id,v?0:1)},
+ ac(){const m=S.md,B=BK();m.a=3;m.p=1;this.kap(1);const M=m.o.find(q=>q.k==='matkap'),L=B?B.canta:[0,0,0,0,1,1,2,2].map((t,i)=>{const c=jit([M.x,M.z],2.6);return[c[0],c[1],t]});
+  L.forEach(([x,z,t],i)=>m.o.push({k:'canta',n:i+1,t,x:n2(x),y:n2(hW(x,z)),z:n2(z),r:n2(R()*6),by:-1,dt:0,ev:1}));const K=m.o.find(q=>q.k==='kasa');if(K)K.a=2;ev('soy',{a:'acik'});sure(95);yenile();sync(1)},
+ ver(q,e){const m=S.md,d=TUR[q.t][1],g=T_();m.o.splice(m.o.indexOf(q),1);m.al+=d;m.cs++;S.score[g]+=d;if(e){e.cap=(e.cap||0)+1;e.mvp++}this.sz[g]=S.live;ev('soy',{a:'tes',e:e?e.id:-1,k:q.t,d});stat();sync(1);
+  if(S.round>1&&(S.score[g]>S.score[1-g]||S.score[g]===S.score[1-g]&&S.live<this.sz[1-g])){this.bit(e?e.name+' son çantayı da kaçırdı':'Soyguncular öne geçti',e);return true}if(!m.o.some(o=>o.k==='canta')){this.bit('Kasa boşaltıldı',e);return true}if(e)yenile(b=>b===e);return false},
+ step(dt){const m=S.md,M=m.o.find(q=>q.k==='matkap'),z=m.z[0];if(!M)return;
+  if(m.a===1){m.p=Math.min(1,m.p+dt/(BK()?MAT:28));if(m.p>=1){this.ac();return}if(m.p>=m.s&&m.p<.93){m.a=2;m.s=n2(m.p+.26+R()*.14);ev('soy',{a:'ari'});yenile(b=>b.team==='T');sync(1);return}sync()}
+  for(const q of[...m.o]){if(q.k!=='canta')continue;if(q.by>=0){const e=S.ents[q.by];if(!e.alive){this.drop(e);continue}if(Math.hypot(e.x-z.x,e.z-z.z)<z.r&&Math.abs(e.y-z.y)<2&&this.ver(q,e))return;continue}
+   if(S.time>q.dt&&Math.hypot(q.x-z.x,q.z-z.z)<z.r){if(this.ver(q,S.ents[q.at]))return;continue}
+   for(const e of S.ents)if(e.alive&&e.team==='T'&&S.time>q.dt&&ykn(e,q,1.35)&&!tas(e)){q.by=e.id;q.ev=0;ev('soy',{a:'al',e:e.id,k:q.t});yenile(b=>b===e);sync(1);break}}},
+ drop(e){const q=tas(e);if(q){Object.assign(q,{by:-1,x:n2(e.x),y:n2(Math.max(0,hW(e.x,e.z))),z:n2(e.z),dt:S.time+.7,at:e.id});ev('soy',{a:'dus',e:e.id,k:q.t});yenile(b=>dist(b,e)<30);sync(1)}},
+ kill(v){v.resp=v.team==='T'?6:S.md.a===3?8:7;v.rev=0;this.drop(v)},
+ /* çantayı ileri fırlatır; kamyonete düşerse sayılır */
+ toss(e){const q=tas(e);if(!q||S.phase!=='live')return;const a=e.yaw,f=[-Math.sin(a),-Math.cos(a)],d=TUR[q.t][2]<.8?4.5:7.5,h=cast(e.x,e.y+1.3,e.z,f[0],0,f[1],d),l=h.none?d:Math.max(0,h.t-.6);let x=e.x+f[0]*l,z=e.z+f[1]*l;if(hW(x,z)>e.y+.6){x=e.x;z=e.z}
+  const s=[n2(e.x+f[0]*.4),n2(e.y+1.35),n2(e.z+f[1]*.4)];Object.assign(q,{by:-1,x:n2(x),y:n2(Math.max(0,hW(x,z))),z:n2(z),dt:S.time+.55,at:e.id});ev('soy',{a:'at',e:e.id,n:q.n,s});sync(1)},
+ useT(e){if(!tas(e)||this.at(e))return false;this.toss(e);return true},
+ /* 1 matkabı kur, 2 arızayı gider, 3 matkabı sök, 4 çantayı kasaya geri götür */
+ at(e){const m=S.md,M=m.o?.find(q=>q.k==='matkap');if(!M||S.phase!=='live')return 0;const y=ykn(e,M,2.3);if(e.team==='T')return y?m.a===0?1:m.a===2?2:0:0;if(y&&(m.a===1||m.a===2))return 3;return m.o.some(q=>q.k==='canta'&&q.by<0&&!q.ev&&S.time>q.dt&&ykn(e,q,1.7))?4:0},
+ use(e,dt){const a=this.at(e);if(!a||!(e.use||e.bot&&(!e.tg||a<3&&dist(e.tg,e)>16))){e.rev=0;return}e.rev=(e.rev||0)+dt/[0,2.6,2.2,4.2,2][a];if(e.rev<1)return true;e.rev=0;const m=S.md;
+  if(a===1){m.a=1;ev('soy',{a:'mat',e:e.id})}else if(a===2){m.a=1;ev('soy',{a:'tamir',e:e.id})}else if(a===3){m.a=0;m.p=n2(Math.max(0,m.p-.1));m.s=n2(Math.max(m.s,m.p+.2));e.mvp++;ev('soy',{a:'sok',e:e.id})}
+  else{const q=m.o.find(q=>q.k==='canta'&&q.by<0&&!q.ev&&ykn(e,q,1.7)),B=BK(),M=m.o.find(q=>q.k==='matkap'),c=B?B.canta[q.n-1]:jit([M.x,M.z],2);Object.assign(q,{x:n2(c[0]),z:n2(c[1]),y:n2(hW(c[0],c[1])),dt:S.time+3,ev:1});e.a++;ev('soy',{a:'geri',e:e.id,k:q.t})}
+  yenile();sync(1);stat();return true},
+ hint(e){return['','basılı tut, matkabı kapıya kur','basılı tut, ısınan matkabı onar','basılı tut, matkabı sök','basılı tut, çantayı kasaya geri götür'][this.at(e)]||(tas(e)?'çantayı ileri fırlat':'')},pn:'Uğraşıyorsun',
+ goal(b){const m=S.md,M=m.o.find(q=>q.k==='matkap'),z=m.z[0],k=L2(M),bag=m.o.filter(q=>q.k==='canta'),c=bag.filter(q=>q.by>=0).sort((p,q)=>dist(S.ents[p.by],b)-dist(S.ents[q.by],b))[0],B=BK();
+  if(b.team==='T'){if(tas(b))return[z.x,z.z];
+   if(m.a===0||m.a===2)return b.rol<3||dist(b,M)<12?jit(k,1):jit(k,8);
+   if(m.a===1)return b.rol===0?jit(k,2.4):B?jit(pick([[25,43],[74,42],[57,43],[36,50],[66,50]]),3):jit(k,8);
+   const f=bag.filter(q=>q.by<0).sort((p,q)=>dist(p,b)-TUR[p.t][1]*4-dist(q,b)+TUR[q.t][1]*4);if(f.length&&(b.rol!==4||!c))return[f[Math.min(f.length-1,b.rol%2)].x,f[Math.min(f.length-1,b.rol%2)].z];return c?jit(L2(S.ents[c.by]),4):jit([z.x,z.z],7)}
+  if(m.a===1||m.a===2)return b.rol<4?jit(k,1):jit(k,9);if(m.a===0)return b.rol<2?jit(k,7):B?jit(pick([[51,54],[37,50],[65,50],[25,44],[76,44]]),4):jit(k,12);
+  const d=bag.filter(q=>q.by<0&&!q.ev).sort((p,q)=>dist(p,b)-dist(q,b))[0];if(d&&dist(d,b)<26)return[d.x,d.z];if(c&&b.rol<3)return jit(L2(S.ents[c.by]),2);return B?jit(pick([[73,30],[73,20],[66,25],[49.5,38]]),4):jit([z.x,z.z],11)},
+ rush:b=>b.team==='CT'?S.md.a===1||S.md.a===2:!!S.md.o&&!!tas(b),see(a,b){/* çanta taşıyan çatışmaya takılmaz */return!tas(a)||dist(a,b)<11},hold:2.6,spd:e=>{const q=tas(e);return q?TUR[q.t][2]:1},
+ bit(why,who){if(S.phase!=='live')return;const g=T_(),A=S.score;if(S.round>1){const es=A[0]===A[1],w=es?A[0]?this.sz[0]<this.sz[1]?0:1:-1:A[0]>A[1]?0:1,l=S.ents.filter(e=>e.g===w).sort((a,b)=>(b.cap||0)-(a.cap||0)||b.k-a.k)[0];finish(w,es&&w>=0?'Aynı parayı daha hızlı kaçırdılar':why,l);return}S.phase='over';S.tm=7;ev('win',{g,why,sc:[...A],m:who?who.id:-1,x:'',o:0,yr:1});stat()},
+ timeout(){this.bit(S.md.a===3?'Süre doldu':'Kasa kapısı dayandı')},
+ msg:e=>e.team==='T'?'Matkabı kasa kapısına kur, çantaları kamyonete taşı':'Matkabı sök, düşen çantaları kasaya geri götür',
+ top(e){const m=S.md||{},g=e.g,p=Math.round((m.p||0)*100),n=(m.o||[]).filter(q=>q.k==='canta').length,a=m.a|0,c=q=>`<div class="sc t${S.side[q]}">${S.score[q]}<small>${this.tn(q)}</small></div>`;return`${c(g)}<div class="tm ${S.tm<21&&S.phase==='live'?'r':''}">${mm(S.phase==='done'?0:S.tm)}<small>${S.phase==='freeze'?S.round+'. yarı':a===3?`Kasada ${n} çanta`:a===2?'Matkap ısındı':a===1?`Kapı yüzde ${p}`:'Kapı kapalı'}</small>${a<3?`<i class="kpb ${a===2?'ari':''}"><u style="width:${p}%"></u></i>`:''}</div>${c(1-g)}`}};
 /* ---------- katil kim ---------- */
 MODES.katil={solo:1,cus:1,pn:'Puan',lim:[3,5,7],def:3,ln:'El sayısı',time:150,frz:6,n:'Katil kim?',d:'Aranızdan biri katil. Dedektifin tek silahı var, masumlar ipucu toplayıp silah kazanır. Masumu vuran dedektif de ölür.'};
 const kat=()=>S.ents.find(e=>e.rol==='katil');

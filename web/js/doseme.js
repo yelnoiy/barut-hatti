@@ -53,7 +53,7 @@ const T_={
 function yig(R,a,o=0){const L=[];for(let i=0;i<6;i++){const y=[.09,.43,.78,1.13,1.42,1.75][i];if(R(o+i+60)<.25)continue;L.push([['koli','ilkyardim','kasa','bavul2'][R(o+i+70)*4|0],a+(R(o+i+80)-.5)*.5,.1,y,(R(o+i)-.5)*.5,.42])}return L}
 /* harita: [içeride, içeride sıklık, dışarıda, dışarıda sıklık] */
 const KO=['testi','baharat','bahce','tabure','cicekli','merdiven','soba'],EN=['atolyeK','varilK','tupler','merdiven','kutular','bidon','soba','dolapar'];
-const M={hastane:[['bekleme','bekleme','ecza','karyola','teksan','arac','buro','cicek','kanepe','dolapla'],.62],
+const M={banka:[['buro','bekleme','cicek','kanepeli','kitap','telefon'],.45,['tupler','kutular','merdiven'],.3],hastane:[['bekleme','bekleme','ecza','karyola','teksan','arac','buro','cicek','kanepe','dolapla'],.62],
  okul:[['kitap','kitap1','dolapla','dolapla','dolapla2','tahta','sira','buro','cicek','bekleme'],.66,['bank','bahce','cicekli'],.2],
  avm:[['kanepeli','cicek','vitrin','vitrin','kasa_','kitap','telefon','bankli','otomat','kanepe'],.66],
  havalimani:[['kanepeli','telefon','bagaj','bagaj','buro','otomat','cicek','bekleme','bankli'],.62,['atolyeK','projektor','kutular','merdiven','tupler','varilK'],.4],
@@ -73,7 +73,7 @@ export function dose(c){DS.length=0;DC=null;const{MID,MAP,N,S,K,H,RF,DY,hsh}=c,m
  const dolu=new Uint8Array(N*N),I=(x,z)=>z*N+x,ic=(x,z)=>x>0&&z>0&&x<N-1&&z<N-1;
  const kapat=(X,Z,r)=>{for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++)if(Math.hypot((x+.5)*S-X,(z+.5)*S-Z)<r)dolu[I(x,z)]=1};
  for(const o of DY){if(o.t==='siper')continue;if(o.t==='kapi'||o.t==='cam')kapat(o.x,o.z,2.3);else if(o.t==='duvar')kapat(o.x,o.z,3.4);else if(o.t==='asansor')kapat((o.x+o.w/2)*S,(o.z+o.d/2)*S,Math.max(o.w,o.d)*S/2+2.4)}
- for(const l of MAP.lad||[])kapat(l.x,l.z,2.7);for(const q of MAP.zip||[]){kapat(q[0],q[2],2.6);kapat(q[3],q[5],2.6)}for(const t in MAP.sp)for(const p of MAP.sp[t])dolu[I(p[0],p[1])]=1;
+ for(const l of MAP.lad||[])kapat(l.x,l.z,2.7);for(const q of MAP.zip||[]){kapat(q[0],q[2],2.6);kapat(q[3],q[5],2.6)}for(const b of MAP.yok||[])for(let j=b[1];j<b[1]+b[3];j++)for(let i=b[0];i<b[0]+b[2];i++)dolu[I(i,j)]=1;for(const t in MAP.sp)for(const p of MAP.sp[t])dolu[I(p[0],p[1])]=1;
  const bos=(x,z,h)=>ic(x,z)&&!K[I(x,z)]&&Math.abs(H[I(x,z)]-h)<.02,duv=(x,z,h)=>x>=0&&z>=0&&x<N&&z<N&&K[I(x,z)]===1&&H[I(x,z)]-h>2.5;
  for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++){const i=I(x,z),h=H[i];if(K[i]||dolu[i])continue;const cat=!!RF?.[i],L=cat?m[0]:m[2],p=cat?m[1]:m[3];if(!L)continue;
   const D=[[1,0],[-1,0],[0,1],[0,-1]],o=hsh(x,z,801)*4|0;for(let q=0;q<4;q++){const[dx,dz]=D[(q+o)%4];if(!duv(x-dx,z-dz,h)||!bos(x+dx,z+dz,h))continue;
@@ -96,7 +96,8 @@ export function dsUst(x,z){if(!DC)return-99;const L=DC[Math.floor(z/S3)*dose.N+M
 export function dsKapali(x,z,y,r){if(!DC)return false;const n=dose.N;for(let j=Math.floor((z-r)/S3);j<=Math.floor((z+r)/S3);j++)for(let i=Math.floor((x-r)/S3);i<=Math.floor((x+r)/S3);i++){const L=i>=0&&j>=0&&i<n&&j<n&&DC[j*n+i];if(L)for(const b of L)if(b[4]>y+.35&&!(b[5]>y+1.75)&&x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true}return false}
 /* ışının c hücresindeki ilk eşyaya uzaklığı; dsN: çarpılan yüzün yönü */
 export const dsN=[0,0,0];
-export function dsIsin(c,ox,oy,oz,dx,dy,dz,t0,t1){const L=DC&&DC[c];if(!L)return-1;let bt=t1,r=-1;for(const b of L){let a=-1e9,z=1e9,ax=0,sg=0;for(let k=0;k<3;k++){const o=k===0?ox:k===1?oy:oz,d=k===0?dx:k===1?dy:dz,lo=k===0?b[0]:k===1?b[5]??-99:b[2],hi=k===0?b[1]:k===1?b[4]:b[3];if(Math.abs(d)<1e-9){if(o<lo||o>hi){a=1e9;break}continue}let u=(lo-o)/d,v=(hi-o)/d,s=-1;if(u>v){const q=u;u=v;v=q;s=1}if(u>a){a=u;ax=k;sg=s}if(v<z)z=v}if(a>z||a<=1e-4||a<t0-.01||a>=bt)continue;bt=r=a;dsN[0]=dsN[1]=dsN[2]=0;dsN[ax]=sg}return r}
+export const dsIsin=(c,ox,oy,oz,dx,dy,dz,t0,t1)=>DC?kutuIsin(DC[c],ox,oy,oz,dx,dy,dz,t0,t1):-1;
+export function kutuIsin(L,ox,oy,oz,dx,dy,dz,t0,t1){if(!L)return-1;let bt=t1,r=-1;for(const b of L){let a=-1e9,z=1e9,ax=0,sg=0;for(let k=0;k<3;k++){const o=k===0?ox:k===1?oy:oz,d=k===0?dx:k===1?dy:dz,lo=k===0?b[0]:k===1?b[5]??-99:b[2],hi=k===0?b[1]:k===1?b[4]:b[3];if(Math.abs(d)<1e-9){if(o<lo||o>hi){a=1e9;break}continue}let u=(lo-o)/d,v=(hi-o)/d,s=-1;if(u>v){const q=u;u=v;v=q;s=1}if(u>a){a=u;ax=k;sg=s}if(v<z)z=v}if(a>z||a<=1e-4||a<t0-.01||a>=bt)continue;bt=r=a;dsN[0]=dsN[1]=dsN[2]=0;dsN[ax]=sg}return r}
 export const dsVar=()=>!!DC;
 /* dışarıdan çarpışma kutusu: [x0,x1,z0,z1,tepe,taban] */
 export function dsKutu(b,N){dose.N=N;DC||(DC=Array(N*N));for(let j=Math.floor(b[2]/S3);j<=Math.floor(b[3]/S3);j++)for(let i=Math.floor(b[0]/S3);i<=Math.floor(b[1]/S3);i++)if(i>=0&&j>=0&&i<N&&j<N)(DC[j*N+i]||(DC[j*N+i]=[])).push(b)}

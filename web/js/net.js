@@ -7,7 +7,7 @@ import {DANS} from './cos.js';
 import {kaydol,temiz} from './edit.js';
 import {MAPS} from './data.js';
 import {gyKur} from './ggayar.js';
-const VER=8,PRE='barutr1-',AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>AL[v%AL.length]).join('');
+const VER=9,PRE='barutr1-',AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>AL[v%AL.length]).join('');
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],/* aktarma sunucuları: ilki bozulursa sıradaki denenir */RELAY=['','-2','-3','-4','-5','-6'].map(k=>`wss://barut-hatti-aktarma${k}.novawebtr.workers.dev/oda/`),FB=6000;
 export const NET={st:'bos',host:false,code:'',msg:'',P:[],seq:0,id:0,lobby:null,playing:false,ping:0,chat:[],ui:()=>{},onStart:()=>{},onEnd:()=>{},onChat:()=>{},onLag:()=>{},pw:'',ban:[],reps:[],sus:{},onRep:()=>{},me:()=>({n:'Oyuncu',mel:'bicak',skin:'fabrika',at:{},cls:0})};
 let ws=null,rw=null,ri=0,rs=0,rhb=0,rok=false,pok=false,rkey='',fbT=0,rjoin=false,none=false,hb=0,to=0,tr=0,pi=0,off=null,sT=0,iT=0,tk=0,rcN=0,gone=[],rjT=0;const KEY=rnd(16);

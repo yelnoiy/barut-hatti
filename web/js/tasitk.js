@@ -8,7 +8,7 @@ export const TT=[
 {n:'Cip',b:'Cipe bin',hp:320,mx:21,of:14.5,ac:8,dn:1.55,L:1.75,w:.7,r:1.3,f:1.3,k:.45,se:[[-.49,.44,.53],[.4,.44,.53],[-.28,1.42,.53],[.2,1.42,.53]]},
 {n:'Motosiklet',b:'Motosiklete bin',hp:150,mx:27,of:19,ac:12,dn:2.1,L:.95,w:.2,r:.7,f:.75,k:.8,se:[[0,.08,.36],[0,.42,.48]]},
 {n:'Kamyon',b:'Kamyona bin',hp:620,mx:17,of:11.5,ac:5,dn:1,L:2.9,w:.95,r:2.1,f:2.2,k:.35,se:[[-.44,-.92,.7],[.44,-.92,.7],[-.72,.45,1.12,-1.57],[.72,.45,1.12,1.57],[-.72,1.4,1.12,-1.57],[.72,1.4,1.12,1.57],[-.72,2.35,1.12,-1.57],[.72,2.35,1.12,1.57]]},
-{n:'Zırhlı araç',b:'Zırhlı araca bin',hp:900,mx:15,of:12,ac:5,dn:.95,L:2.8,w:1.1,r:2.1,f:2.1,k:.04,zr:1,se:[[-.46,-1.6,.5],[.46,-1.6,.5],[-.5,1,.5],[.5,1,.5]]},
+{n:'Zırhlı araç',b:'Zırhlı araca bin',hp:900,mx:15,of:12,ac:5,dn:.95,L:2.8,w:1.1,r:2.1,f:2.1,k:.04,zr:1,mm:140,fz:8,se:[[-.46,-1.6,.5],[.5,-1.75,1.3],[-.5,.75,1.3],[.5,.75,1.3]]},
 {n:'Helikopter',b:'Helikoptere bin',hp:420,mx:26,of:26,ac:7,dn:1.3,L:2.4,w:1,r:1.9,f:1.4,k:.4,hv:1,se:[[.4,-1.75,.62],[-.6,-.66,.68,1.57],[.6,-.66,.68,-1.57],[-.6,.12,.68,1.57],[.6,.12,.68,-1.57]]},
 {n:'Tekne',b:'Tekneye bin',hp:260,mx:20,of:20,ac:6,dn:1.25,L:2.2,w:.95,r:1.8,f:2,k:.5,su:1,se:[[.42,.82,.32],[-.76,-.7,.36,-1.57],[.76,-.7,.36,1.57],[-.76,.2,.36,-1.57],[.76,.2,.36,1.57]]}];
 S.veh=[];
@@ -21,13 +21,23 @@ export function aracEk(t,x,z,yw){const T=TT[t],yol=T.hv?0:12;for(const ac of yol
 export const vOf=e=>e.veh>0?S.veh[(e.veh>>3)-1]:null,seat=e=>e.veh%8;
 export const koltuk=(v,s)=>{const L=tip(v).se;return L[s]||L[0]};
 export const seatPos=(v,s)=>{const[a,b,y]=koltuk(v,s),c=Math.cos(v.yaw),q=Math.sin(v.yaw);return[v.x+a*c+b*q,v.y+y-.5,v.z-a*q+b*c]};
-export const inCar=v=>S.ents.filter(e=>e.alive&&vOf(e)===v),vEv=v=>ev('vh',{i:v.id,s:[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on].map(n2)});
+export const inCar=v=>S.ents.filter(e=>e.alive&&vOf(e)===v),vEv=v=>ev('vh',{i:v.id,s:hal(v)});
 /* zırhlı aracın içindekine mermi işlemez */
-export const zrh=e=>{const v=vOf(e);return!!v&&!!tip(v).zr};S.zrh=zrh;
+export const zrh=e=>{const v=vOf(e);return!!v&&!!tip(v).zr&&!seat(e)};S.zrh=zrh;
+/* kim silahını kullanabilir: bütün yolcular ve motosikletin sürücüsü */
+S.arAt=e=>e.veh>0&&(seat(e)>0||vOf(e)?.t===1);
+/* zırhlının cephanesi: top mermisi ve füze; tazele depoyu doldurur */
+export const cep=v=>{const T=tip(v);if(T.mm&&v.mm===undefined){v.mm=T.mm;v.fz=T.fz}return v},tazele=v=>{v.mm=v.fz=undefined;cep(v)};
+export const hal=v=>[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on,...(tip(v).mm?[cep(v).mm,v.fz]:[])].map(n2);
+const koyHal=(v,s)=>{[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on]=s;if(s.length>8){v.mm=s[7];v.fz=s[8]}};
+/* ışının değdiği ilk araç: uzaklığı */
+export const arIs=(o,d,L,ex)=>{let b=L;const h=d[0]*d[0]+d[2]*d[2]||1e-6;for(const v of S.veh)if(v.on&&v!==ex){const T=tip(v),m=((v.x-o[0])*d[0]+(v.z-o[2])*d[2])/h,r=T.r+T.L;if(m<-r||m-r>b)continue;for(let t=Math.max(0,m-r);t<Math.min(b,m+r);t+=.2){const Y=o[1]+d[1]*t-v.y;if(Y>.1&&Y<(T.hv?2.9:T.t===1?1.3:2.1)&&uz(v,o[0]+d[0]*t,o[2]+d[2]*t)<.05){b=t;break}}}return b};
+/* uçan roket araca değince patlar */
+S.nadeV=(n,o)=>{if(!aracli())return false;const dx=n.x-o[0],dy=n.y-o[1],dz=n.z-o[2],l=hyp(dx,dy,dz);if(l<1e-4)return false;const by=S.ents[n.by],d=[dx/l,dy/l,dz/l],t=arIs(o,d,l+.05,by&&vOf(by));if(t>=l+.05)return false;n.x=o[0]+d[0]*t;n.y=o[1]+d[1]*t;n.z=o[2]+d[2]*t;return true};
 /* noktanın araca uzaklığı: dikdörtgenin dışına ne kadar taştığı */
 const uz=(v,x,z)=>{const T=tip(v),c=Math.cos(v.yaw),q=Math.sin(v.yaw),dx=x-v.x,dz=z-v.z,a=Math.abs(dx*c-dz*q)-T.w,b=Math.abs(dx*q+dz*c)-T.L;return hyp(Math.max(0,a),Math.max(0,b))};
 export const carNear=e=>{let b=null,bd=2;for(const v of S.veh)if(v.on&&Math.abs(v.y-e.y)<2.6&&hyp(v.x-e.x,v.z-e.z)<7){const d=uz(v,e.x,e.z);if(d<bd&&Math.abs(v.v)<5){bd=d;b=v}}return b};
-export function enter(e,v){const u=inCar(v);if(u.some(q=>foe(q,e)))return false;const s=tip(v).se.findIndex((_,s)=>!u.some(q=>seat(q)===s));if(s<0)return false;e.veh=(v.id+1)*8+s;e.x=v.x;e.z=v.z;e.y=v.y;e.rl=0;e.hl=0;e.vx=e.vz=0;e.yuz=0;ev('bin',{e:e.id,v:v.id});return true}
+export function enter(e,v){const u=inCar(v);if(u.some(q=>foe(q,e)))return false;const s=tip(v).se.findIndex((_,s)=>!u.some(q=>seat(q)===s));if(s<0)return false;e.veh=(v.id+1)*8+s;e.x=v.x;e.z=v.z;e.y=v.y;e.rl=0;e.hl=0;e.vx=e.vz=0;e.yuz=0;cep(v);ev('bin',{e:e.id,v:v.id});return true}
 /* koltuk değiştir: boş olan sıradaki yere geçer */
 export function kaydir(e){const v=vOf(e);if(!v)return;if(!auth())return S.send({t:'br',a:'kay'});const u=inCar(v),n=tip(v).se.length;for(let i=1;i<n;i++){const s=(seat(e)+i)%n;if(!u.some(q=>seat(q)===s)){e.veh=(v.id+1)*8+s;ev('bin',{e:e.id,v:v.id});return}}}
 export function exit(e){const v=vOf(e);if(!v)return;const T=tip(v),c=Math.cos(v.yaw),q=Math.sin(v.yaw),yan=T.w+1,zem=floorAt(v.x,v.z,v.y+.5);e.ezT=S.time+2.5;
@@ -53,25 +63,30 @@ const cross0=S.cross,blast0=S.blast;
 S.cross=(e,w,o,pts)=>{cross0?.(e,w,o,pts);if(!aracli()||!w.mag)return;let a=o;for(const p of pts){const dx=p[0]-a[0],dy=p[1]-a[1],dz=p[2]-a[2],L=dx*dx+dy*dy+dz*dz||1;for(const v of S.veh)if(v.on&&vOf(e)!==v){const T=tip(v),h=T.hv||T.zr?1.4:T.t===2?1.5:.7,u=cl(((v.x-a[0])*dx+(v.y+h-a[1])*dy+(v.z-a[2])*dz)/L,0,1),X=a[0]+dx*u,Y=a[1]+dy*u,Z=a[2]+dz*u;if(uz(v,X,Z)<.45&&Math.abs(Y-v.y-h)<h+.5){v.hp-=w.dmg*T.k*(w.lmg||w.cat===4?1.5:1);if(v.hp<=0)S.boomV=[v,e]}}a=p}};
 S.blast=(x,y,z,r,by)=>{blast0?.(x,y,z,r,by);if(!aracli()||!auth())return;for(const v of S.veh)if(v.on){const d=hyp(uz(v,x,z),Math.max(0,Math.abs(v.y+1-y)-1));if(d<r&&!(by&&vOf(by)===v)){v.hp-=(r<4?95:280)*(1-d/r);if(v.hp<=0)S.boomV=[v,by]}}};
 /* ---------- zırhlının topu ---------- */
-export function topAt(e,p){const v=vOf(e);if(!v||!v.on||!tip(v).zr||seat(e)!==0||S.phase!=='live'||(e.tpT||0)>S.time||!p)return false;e.tpT=S.time+(e.pid>0&&auth()?.36:.42);if(!auth()){S.send({t:'br',a:'top',p:p.map(n2)});return true}
- const y=v.y+2.07,kx=v.x-Math.sin(v.yaw)*.78,kz=v.z-Math.cos(v.yaw)*.78,dx=p[0]-kx,dy=p[1]-y,dz=p[2]-kz,l=hyp(dx,dy,dz)||1,sp=e.bot?.03:.008,d=[dx/l+(R()-.5)*sp,dy/l+(R()-.5)*sp,dz/l+(R()-.5)*sp],o=[kx+d[0]*1.9,y+d[1]*1.9,kz+d[2]*1.9];if(l<4)return false;const q=aimAt(e,o,d);S.noises.push({x:v.x,z:v.z,g:-1,r:60,t:S.time});ev('top',{v:v.id,o:o.map(n2),p:q.map(n2)});boomAt(q[0]-d[0]*.25,q[1]-d[1]*.25,q[2]-d[2]*.25,2.9,68,e,'top');return true}
+export function topAt(e,p){const v=vOf(e);if(!v||!v.on||!tip(v).zr||seat(e)!==0||S.phase!=='live'||(e.tpT||0)>S.time||!p)return false;if(cep(v).mm<=0){e.tpT=S.time+.4;if(e===S.me)S.fx({t:'dry'});return false}e.tpT=S.time+(e.pid>0&&auth()?.36:.42);if(!auth()){v.mm--;S.send({t:'br',a:'top',p:p.map(n2)});return true}
+ const y=v.y+2.07,kx=v.x-Math.sin(v.yaw)*.78,kz=v.z-Math.cos(v.yaw)*.78,dx=p[0]-kx,dy=p[1]-y,dz=p[2]-kz,l=hyp(dx,dy,dz)||1,sp=e.bot?.03:.008,d=[dx/l+(R()-.5)*sp,dy/l+(R()-.5)*sp,dz/l+(R()-.5)*sp],o=[kx+d[0]*1.9,y+d[1]*1.9,kz+d[2]*1.9];if(l<4)return false;v.mm--;v.cpT=S.time+9;const q=aimAt(e,o,d);{const L=hyp(q[0]-o[0],q[1]-o[1],q[2]-o[2]),t=arIs(o,d,L,v);if(t<L)for(let i=0;i<3;i++)q[i]=o[i]+d[i]*t}S.noises.push({x:v.x,z:v.z,g:-1,r:60,t:S.time});ev('top',{v:v.id,o:o.map(n2),p:q.map(n2)});boomAt(q[0]-d[0]*.25,q[1]-d[1]*.25,q[2]-d[2]*.25,2.9,68,e,'top');return true}
+/* zırhlının füzesi: sayılı, havada uçar, araca ve duvara değince patlar */
+export function fuzeAt(e,p){const v=vOf(e);if(!v||!v.on||!tip(v).fz||seat(e)!==0||S.phase!=='live'||(e.fzT||0)>S.time||!p)return false;if(cep(v).fz<=0){e.fzT=S.time+.5;if(e===S.me)S.fx({t:'dry'});return false}
+ const c=Math.cos(e.yaw),s=Math.sin(e.yaw),yn=v.fz%2?.62:-.62,kx=v.x-Math.sin(v.yaw)*.78+c*yn,kz=v.z-Math.cos(v.yaw)*.78-s*yn,y=v.y+2.35,dx=p[0]-kx,dy=p[1]-y,dz=p[2]-kz,l=hyp(dx,dy,dz)||1;if(l<7)return false;v.fz--;v.cpT=S.time+9;e.fzT=S.time+(e.pid>0&&auth()?2.2:2.5);if(!auth()){S.send({t:'br',a:'fuz',p:p.map(n2)});return true}
+ S.noises.push({x:v.x,z:v.z,g:-1,r:60,t:S.time});ev('fuz',{v:v.id,o:[kx,y,kz].map(n2),y:n2(Math.atan2(-dx,-dz))});S.roket(e,[kx+dx/l*1.3,y+dy/l*1.3,kz+dz/l*1.3],[dx/l,dy/l+l*.00014,dz/l],74);return true}
 /* ---------- botlar ---------- */
 export function botAra(b,v,dt){/* araçtaki bot: hedef arar, silahı ya da topu kullanır */const T=tip(v),sr=seat(b)===0;b.aq=(b.aq??R())-dt;if(b.aq<=0){b.aq=.35+R()*.3;let t=null,bd=T.zr?95:60;for(const q of S.ents)if(q.alive&&foe(q,b)&&!(q.prot>0)&&!q.down&&q.veh>=0){const d=hyp(q.x-b.x,q.z-b.z);if(d<bd&&sees(b,q,0)){bd=d;t=q}}if(t!==b.atg)b.ats=S.time;b.atg=t}const t=b.atg;if(!t?.alive){b.atg=null;return false}const dx=t.x-b.x,dz=t.z-b.z,d=hyp(dx,dz)||1,y=Math.atan2(-dx,-dz),p=Math.atan2(t.y+1.1-eye(b),d);b.yaw+=cl(angd(y+Math.sin(S.time*2+b.id)*.035,b.yaw),-5*dt,5*dt);b.pitch+=cl(p-b.pitch,-4*dt,4*dt);if(S.time-b.ats<.5)return true;
- if(sr&&T.zr)topAt(b,[t.x+(R()-.5)*1.6,t.y+.9,t.z+(R()-.5)*1.6]);else if(!sr&&!T.zr){const k=cur(b),w=W[k];if(w?.mag){if(b.am[k]?.[0]<=0)reload(b);else if(Math.abs(angd(y,b.yaw))<.12&&S.time%1.3<.7)fire(b)}}return true}
+ if(sr&&T.zr){const p=[t.x+(R()-.5)*1.6,t.y+.9,t.z+(R()-.5)*1.6];if(!(t.veh>0&&d>14&&fuzeAt(b,p)))topAt(b,p)}else if(S.arAt(b)){const k=cur(b),w=W[k];if(w?.mag){if(b.am[k]?.[0]<=0)reload(b);else if(Math.abs(angd(y,b.yaw))<.12&&S.time%1.3<.7)fire(b)}}return true}
 /* yolda en uzun açık yönü seçerek hedefe sürer */
 export function botSur(b,v,gx,gz,dt){let by=v.yaw,bs=-1e9;const w=Math.atan2(-(gx-v.x),-(gz-v.z));for(let i=-5;i<=5;i++){const y=v.yaw+i*.24,f=dirOf(y,0);let L=22;for(const o of[-tip(v).w-.2,0,tip(v).w+.2])L=Math.min(L,cast(v.x-f[2]*o,v.y+.9,v.z+f[0]*o,f[0],0,f[2],22).t);for(const r of[7,14]){const X=v.x+f[0]*r,Z=v.z+f[2]*r;if(K[(Z/CS|0)*N+(X/CS|0)]===8)L=Math.min(L,r-3)}const c=L*1.4-Math.abs(angd(y,w))*9-Math.abs(i)*.5;if(c>bs){bs=c;by=y;b.cl_=L}}
  drive(v,cl(-angd(by,v.yaw)*2.6,-1,1),b.cl_<4?-.6:Math.abs(v.v)>b.cl_*.9+3?0:1,b.cl_<7&&v.v>9,dt,b);b.sk3=Math.abs(v.v)<1?(b.sk3||0)+dt:0}
 /* ---------- yerel oyuncu ---------- */
-export function aracCtl(e,x,z,dt){const v=vOf(e);if(!v)return 0;if(seat(e)===0){const y=v.yaw,T=tip(v);drive(v,x,z,!!S.hb,dt,e);if(!T.hv&&!T.zr)e.yaw+=v.yaw-y;e.x=v.x;e.y=v.y;e.z=v.z;e.vy_=v.yaw;e.vx=-Math.sin(v.yaw)*v.v;e.vz=-Math.cos(v.yaw)*v.v;e.spd=0;if(T.zr&&S.fr)topAt(e,S.nisP);return 1}[e.x,e.y,e.z]=seatPos(v,seat(e));e.spd=0;return 2}
+export function aracCtl(e,x,z,dt){const v=vOf(e);if(!v)return 0;if(seat(e)===0){const y=v.yaw,T=tip(v);drive(v,x,z,!!S.hb,dt,e);if(!T.hv&&!T.zr)e.yaw+=v.yaw-y;e.x=v.x;e.y=v.y;e.z=v.z;e.vy_=v.yaw;e.vx=-Math.sin(v.yaw)*v.v;e.vz=-Math.cos(v.yaw)*v.v;e.spd=0;if(T.zr){if(S.fr)topAt(e,S.nisP);if(S.fzB){S.fzB=0;fuzeAt(e,S.nisP)}return 1}S.fzB=0;return v.t===1?2:1}S.fzB=0;[e.x,e.y,e.z]=seatPos(v,seat(e));e.spd=0;return 2}
 /* ---------- oda sahibinin adımı ---------- */
 export function aracAdim(){const T=S.time,dt=S.adt||.016;if(S.boomV){const[v,b]=S.boomV;S.boomV=null;wreck(v,b)}
- for(const v of S.veh){if(!v.on)continue;const T_=tip(v),L=inCar(v),d=L.find(e=>seat(e)===0);if(!d&&(Math.abs(v.v)>.05||T_.hv&&v.y>Math.max(floorAt(v.x,v.z,v.y+.8),.05)+.08)){drive(v,0,0,1,dt,null);if(Math.abs(v.v)<=.05||v.v===0){v.v=0;if(!T_.hv||(v.eT||0)<T){v.eT=T+.2;vEv(v)}}}if(v.hp<=0){wreck(v,null);continue}if(S.role===1&&Math.round(v.hp)!==v.hs&&(v.hT||0)<T){v.hT=T+.5;v.hs=Math.round(v.hp);vEv(v)}
-  if(Math.abs(v.v)>6)for(const e of S.ents)if(e.alive&&!e.veh&&Math.abs(e.y-v.y)<1.6&&hyp(e.x-v.x,e.z-v.z)<5&&uz(v,e.x,e.z)<.5&&!(e.ezT>T)&&(!d||foe(e,d))){e.ezT=T+.8;hurt(e,Math.abs(v.v)*(T_.L>2?10:7),d||null,'jeep')}}}
+ for(const v of S.veh){if(!v.on)continue;const T_=tip(v),L=inCar(v),d=L.find(e=>seat(e)===0);if(!d&&(Math.abs(v.v)>.05||T_.hv&&v.y>Math.max(floorAt(v.x,v.z,v.y+.8),.05)+.08)){drive(v,0,0,1,dt,null);if(Math.abs(v.v)<=.05||v.v===0){v.v=0;if(!T_.hv||(v.eT||0)<T){v.eT=T+.2;vEv(v)}}}if(v.hp<=0){wreck(v,null);continue}if(T_.mm&&v.o&&Math.abs(v.v)<2&&(v.mm<T_.mm||v.fz<T_.fz)&&hyp(v.x-v.o[0],v.z-v.o[2])<16&&(v.cpT||0)<T){/* üssünde ateş etmeden durunca cephane yavaş yavaş dolar */v.cpT=T+2;v.mm=Math.min(T_.mm,v.mm+10);if((v.fzS=(v.fzS||0)+1)%3===0)v.fz=Math.min(T_.fz,v.fz+1);v.hs=-1}if(S.role===1&&Math.round(v.hp)+(v.mm||0)*1e4+(v.fz||0)*1e7!==v.hs&&(v.hT||0)<T){v.hT=T+.5;v.hs=Math.round(v.hp)+(v.mm||0)*1e4+(v.fz||0)*1e7;vEv(v)}
+  /* ezme: hız yetince doğrudan öldürür; beden aracın gittiği yöne savrulur, tekerler üstünden geçerken kalkar */
+  const hz=Math.abs(v.v);if(hz>4)for(const e of S.ents)if(e.alive&&!e.veh&&Math.abs(e.y-v.y)<1.6&&hyp(e.x-v.x,e.z-v.z)<5&&uz(v,e.x,e.z)<.4&&!(e.ezT>T)&&(!d||foe(e,d))){e.ezT=T+.8;const c=Math.cos(v.yaw),q=Math.sin(v.yaw),g=Math.sign(v.v)*Math.min(hz*.55,9),y=(e.x-v.x)*c-(e.z-v.z)*q;S.ezY=[-q*g+c*y*1.2,-c*g-q*y*1.2];hurt(e,hz*(T_.L>2?16:v.t===1?9:11.5)*(e.prone>.5||e.down?1.5:1),d||null,'jeep');S.ezY=null;ev('ez',{v:v.id,e:e.id,y:n2(y),h:n2(v.v),o:e.alive?0:1});if(!d||!(d.pid>0))v.v*=T_.L>2?.93:v.t===1?.72:.84}}}
 /* düşen enkaz; her ekranda aynı işler */
 export const enkaz=dt=>{for(const v of S.veh)if(!v.on&&tip(v).hv){const g=Math.max(-2,floorAt(v.x,v.z,v.y+.5));if(v.y>g+.05){v.dv=(v.dv||0)+14*dt;v.y=Math.max(g,v.y-v.dv*dt);if(v.y<=g)S.fx({t:'pop',i:-1,k:'he',p:[v.x,v.y+.5,v.z]})}}};
 /* ağ */
-export const aracNet=(e,m)=>{const v=vOf(e);if(!v)return false;if(m.a==='cr'&&seat(e)===0&&m.d>0){v.hp-=Math.min(90,+m.d);return true}if(m.a==='top'&&Array.isArray(m.p)&&m.p.length===3&&m.p.every(Number.isFinite)){topAt(e,m.p);return true}if(m.a==='kay'){kaydir(e);return true}return false};
-export const aracOn=d=>{if(d.t!=='vh')return;const v=S.veh[d.i];if(!v)return;const s=d.s;if(s[6]&&vOf(S.me)===v&&seat(S.me)===0){v.hp=s[5];return}[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on]=s};
-export const aracDurum=()=>S.veh.map(v=>[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on].map(n2)),aracAl=L=>L?.forEach((s,i)=>{const v=S.veh[i];if(v)[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on]=s});
+export const aracNet=(e,m)=>{const v=vOf(e);if(!v)return false;if(m.a==='cr'&&seat(e)===0&&m.d>0){v.hp-=Math.min(90,+m.d);return true}if(m.a==='top'&&Array.isArray(m.p)&&m.p.length===3&&m.p.every(Number.isFinite)){topAt(e,m.p);return true}if(m.a==='fuz'&&Array.isArray(m.p)&&m.p.length===3&&m.p.every(Number.isFinite)){fuzeAt(e,m.p);return true}if(m.a==='kay'){kaydir(e);return true}return false};
+export const aracOn=d=>{if(d.t!=='vh')return;const v=S.veh[d.i];if(!v)return;const s=d.s;if(s[6]&&vOf(S.me)===v&&seat(S.me)===0){v.hp=s[5];if(s.length>8){v.mm=Math.min(s[7],(S.me.tpT||0)>S.time-.6?v.mm??s[7]:s[7]);v.fz=s[8]}return}koyHal(v,s)};
+export const aracDurum=()=>S.veh.map(hal),aracAl=L=>L?.forEach((s,i)=>{const v=S.veh[i];if(v)koyHal(v,s)});
 /* misafir ekranında sürücüsü olan araç, sürücünün anlık konumunu izler */
 export function carFollow(){if(S.role!==2)return;for(const e of S.ents)if(e.alive&&e.veh>0&&seat(e)===0&&e!==S.me){const v=vOf(e);if(v){v.x=e.x;v.y=e.y;v.z=e.z;v.yaw=e.vy_||0;v.v=hyp(e.vx,e.vz)}}}

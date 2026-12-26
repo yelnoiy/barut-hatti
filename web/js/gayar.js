@@ -8,7 +8,7 @@ export const EFEKT={
  ao:['Ortam gölgesi',[K,D,O,Y],[0,0,2,3]],
  gi:['Seken ışık',[K,D,O,Y],[0,0,1,3]],
  yans:['Ekran yansıması',[K,D,O,Y],[0,0,2,3]],
- duz:['Su yüzeyi yansıması',[K,O,Y],[0,0,1,2]],
+ duz:['Su ve cilalı zemin yansıması',[K,O,Y],[0,0,1,2]],
  su:['Su altı ışık kırılması',[K,A],[0,1,1,1]],
  sis:['Hacimsel sis',[K,D,O,Y],[0,0,2,3]],
  huz:['Güneş hüzmesi',[K,A],[0,0,1,1]],
@@ -18,6 +18,9 @@ export const EFEKT={
  ayr:['Yüzey ayrıntısı',[K,O,Y],[0,0,1,2]],
  aa:['Kenar yumuşatma',[K,'FXAA','MSAA 4x','MSAA + FXAA'],[0,2,2,3]],
  ton:['Renk tonu',['Doğal','Sinematik (ACES)'],[1,1,1,1]],
+ renk:['Renk havası',['Haritaya göre','Nötr','Sinema','Canlı','Soğuk','Sıcak','Siyah beyaz'],[0,0,0,0]],
+ gor:['Büyük haritada görüş mesafesi',['Kısa','Orta','Uzun','Çok uzun'],[0,0,1,1]],
+ cimu:['Çimen mesafesi',[K,'Yakın','Uzak','Çok uzak'],[0,0,2,3]],
  olc:['Çözünürlük',['%75','%100','%125','%150'],[1,1,1,1]]};
 export const OLC=[.75,1,1.25,1.5];
 /* yalnız geçişleri etkileyenler anında değişir; ek geçiş isteyenler bunlardır */

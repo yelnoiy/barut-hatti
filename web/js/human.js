@@ -8,11 +8,11 @@ import {giy,kilik} from './cos.js';
 import {parca,BASLIK} from './gi.js';
 import {silahYukle} from './guns3.js';
 import {esyaYukle} from './esya.js';
-import {aracYukle} from './arac.js';import {tasitYukle} from './tasit.js';
+import {aracYukle} from './arac.js';import {tasitYukle} from './tasit.js';import {hayvanYukle} from './hayvan.js';
 import {iz,SR,OK,BAKIS,bakTur,CIFT} from './hareket.js';
 let buf0;/* Fatih: ayrı ağ (tools/modeller/sultan.mjs) */
 let SU=null;async function sultanYukle(){try{const r=await fetch(new URL('../sultan.bin',import.meta.url));if(!r.ok)return;const b=await r.arrayBuffer(),n=new Uint32Array(b,0,1)[0];SU={b:b.slice(4+n),m:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))}}catch(e){console.warn('sultan modeli yüklenemedi',e)}}
-export async function loadModels(){buf0=await(await fetch(new URL('../models.bin',import.meta.url))).arrayBuffer();await Promise.all(['asker_ct','asker_t','asker_z','asker_n'].map((k,i)=>new Promise(r=>aTex(k,i<3,r))).concat(sultanYukle(),silahYukle(),esyaYukle(),aracYukle(),tasitYukle()))}
+export async function loadModels(){buf0=await(await fetch(new URL('../models.bin',import.meta.url))).arrayBuffer();await Promise.all(['asker_ct','asker_t','asker_z','asker_n'].map((k,i)=>new Promise(r=>aTex(k,i<3,r))).concat(sultanYukle(),silahYukle(),esyaYukle(),aracYukle(),tasitYukle(),hayvanYukle()))}
 const gc={};
 /* konumlar ölçekli i16; doku yeri u16 */
 export function modelGeo(k){if(gc[k])return gc[k];const s_=SU?.m[k],buf=s_?SU.b:buf0,m=s_||MODELS.models[k],g=new T.BufferGeometry(),n=m.n,p=new Int16Array(buf,m.P,n*4),q=new Float32Array(n*3),c=m.s/32767;for(let i=0;i<n;i++){q[i*3]=p[i*4]*c;q[i*3+1]=p[i*4+1]*c;q[i*3+2]=p[i*4+2]*c}
@@ -51,7 +51,7 @@ const KR=new Karisim(),KU=new Karisim();
 /* ---------- eller: 16 kemik; pozlar parmak açılarıyla tanımlı ve birbirine geçer ---------- */
 const EL=MODELS.el,EKV=EL.k.map(v=>V(...v)),EAX=EL.ax.map(v=>V(...v)),EFV=V(...EL.f),ENV_=V(...EL.n),EINV=EKV.map(v=>new T.Matrix4().makeTranslation(-v.x,-v.y,-v.z)),ELB=BQ(EFV,ENV_),MIR=v=>V(-v.x,v.y,v.z),ELBL=BQ(MIR(EFV),MIR(ENV_));
 /* doldurma pozları: tut parmak ucuyla mermi, avuc açık avuçla vurma, bas başparmakla bastırma */
-export const POZ=Object.assign(MODELS.poz,{tut:{p:[[16,24,26,26,-10],[30,34,18,3],[52,64,36,1],[70,88,48,-2],[78,92,50,-5]],w:[.024,-.112,.066],f:[-.2,.87,-.46],n:[-.36,-.42,-.83]},yan:{p:[[16,24,26,26,-10],[30,34,18,3],[52,64,36,1],[70,88,48,-2],[78,92,50,-5]],w:[.112,-.034,.05],f:[-.9,.22,-.38],n:[-.32,-.25,-.92]},avuc:{p:[[4,8,6,4,14],[12,18,10,4],[14,20,12,0],[16,22,14,-3],[18,24,16,-6]],w:[.07,-.03,-.028],f:[-.9,.25,.1],n:[.1,-.15,1]},bas:{p:[[6,10,8,30,-20],[52,70,36,2],[58,76,42,0],[62,80,44,-2],[66,82,46,-5]],w:[.1,.004,.05],f:[-.92,-.1,-.36],n:[-.15,-.95,.1]}});for(const k in POZ){const p=POZ[k];p.a=p.p.flat();p.W=V(...p.w);p.Q=basis(V(...p.f),V(...p.n),QT()).multiply(ELB);p.QL=basis(V(-p.f[0],p.f[1],p.f[2]),V(-p.n[0],p.n[1],p.n[2]),QT()).multiply(ELBL)}
+export const POZ=Object.assign(MODELS.poz,{tut:{p:[[16,24,26,26,-10],[30,34,18,3],[52,64,36,1],[70,88,48,-2],[78,92,50,-5]],w:[.024,-.112,.066],f:[-.2,.87,-.46],n:[-.36,-.42,-.83]},yan:{p:[[16,24,26,26,-10],[30,34,18,3],[52,64,36,1],[70,88,48,-2],[78,92,50,-5]],w:[.112,-.034,.05],f:[-.9,.22,-.38],n:[-.32,-.25,-.92]},avuc:{p:[[4,8,6,4,14],[12,18,10,4],[14,20,12,0],[16,22,14,-3],[18,24,16,-6]],w:[.07,-.03,-.028],f:[-.9,.25,.1],n:[.1,-.15,1]},kir:{p:[[16,24,26,26,-10],[30,34,18,3],[44,56,32,1],[74,92,50,-2],[80,96,52,-5]],w:[.112,.012,.062],f:[-.93,-.16,-.33],n:[-.2,-.66,-.72]},bas:{p:[[6,10,8,30,-20],[52,70,36,2],[58,76,42,0],[62,80,44,-2],[66,82,46,-5]],w:[.1,.004,.05],f:[-.92,-.1,-.36],n:[-.15,-.95,.1]}});for(const k in POZ){const p=POZ[k];p.a=p.p.flat();p.W=V(...p.w);p.Q=basis(V(...p.f),V(...p.n),QT()).multiply(ELB);p.QL=basis(V(-p.f[0],p.f[1],p.f[2]),V(-p.n[0],p.n[1],p.n[2]),QT()).multiply(ELBL)}
 /* tabloda sol el pozları da sağ elmiş gibi yazılır; solda x aynalanır */
 const elW=(p,sol)=>sol?_v3.set(-p.W.x,p.W.y,p.W.z):_v3.copy(p.W);const _v3=V(),_v4=V(),_v5=V(),_v6=V();
 /* düşük kalitede gerçek gölge yerine ayak altı lekesi */
@@ -108,7 +108,8 @@ export class Soldier{
    const l=gi.lh||[200,40];if(gi.dual){lt.copy(a);lt.x=-a.x+this.ln*.02;lt.y+=.01;lt.applyQuaternion(aim).add(Ey)}else if(gi.pistol)lt.copy(gp);else lt.set(0,l[1]*.001,-l[0]*.001).applyQuaternion(gq).add(gp);
    if(rl>=0&&gi.mg&&!gi.dual){const m=V(0,gi.mg[1]*.001-.02,-gi.mg[0]*.001).applyQuaternion(gq).add(gp),b=V(-.2,hy+.08,-.1),t=rl;lf=sm((t-.15)*7)*sm((.62-t)*7);lt=t<.15?lt.lerp(m,sm(t/.15)):t<.35?m.lerp(b,sm((t-.15)/.2)):t<.45?b:t<.65?b.lerp(m,sm((t-.45)/.2)):t<.8?m:m.lerp(lt,sm((t-.8)/.2))}}
   const rt=gi.bomb?V(.125,0,.02):gi.bow?V(.012,0,.215):gi.rh&&!gi.melee?V(0,gi.rh[1]*.001,-gi.rh[0]*.001):V();rt.applyQuaternion(gq).add(gp);const pR=gi.melee?POZ.yumruk:gi.bomb?POZ.sarj:gi.nade?POZ.bomba:POZ.kabza,pL=gi.melee?POZ.yumruk:gi.bomb?POZ.sarj:gi.dual?POZ.kabza:gi.pistol?POZ.tabanca:gi.vert?POZ.dik:POZ.destek;
-  /* kol yetişmezse silah ele gelir, elden kopmaz */if(!(dp&&D.r)){const uz=(p,t,sh,sol)=>{const w=elW(p,sol).clone().applyQuaternion(gq).add(t),d=w.distanceTo(sh),m=(UA+FA)*.985;return d>m?w.sub(sh).multiplyScalar(m/d-1):null};let k=uz(pR,rt,sR,false);if(k){gp.add(k);rt.add(k);if(!gi.dual&&!lf)lt.add(k)}if(gi.dual){k=uz(pL,lt,sL,true);if(k)lt.add(k)}else if(!lf)for(let n=0;n<6&&uz(pL,lt,sL,true);n++)lt.lerp(gp,.12)}
+  /* kol yetişmezse silah ele gelir, elden kopmaz */if(!(dp&&D.r)){const uz=(p,t,sh,sol)=>{const w=elW(p,sol).clone().applyQuaternion(gq).add(t),d=w.distanceTo(sh),m=(UA+FA)*.985;return d>m?w.sub(sh).multiplyScalar(m/d-1):null};let k=uz(pR,rt,sR,false);if(k){gp.add(k);rt.add(k);if(!gi.dual&&!lf)lt.add(k)}if(gi.dual){k=uz(pL,lt,sL,true);if(k)lt.add(k)}else if(!lf&&!(dp&&D.lg))for(let n=0;n<6&&uz(pL,lt,sL,true);n++)lt.lerp(gp,.12)}
+  /* motor sürücüsü tek elle ateş eder, sol el gidonda kalır */if(dp&&D.lg&&!D.r){lt.lerp(_v1.set(...D.lg),dp);lf=Math.max(lf,dp)}
   if(dp&&D.r){gp.lerp(_v1.set(...D.r),dp);rt.copy(gp);lt.lerp(_v1.set(...D.l),dp);lf=Math.max(lf,dp)}this.gun.position.copy(gp);this.gun.quaternion.copy(gq);if(gi.dual){this.gun2.visible=this.gun.visible;this.gun2.position.copy(lt);this.gun2.quaternion.copy(gq)}
   if(this.sk&&this.sr){this.sr.quaternion.copy(Q.s3).multiply(SIRT);this.sr.position.set(-.07,-.02,.185).applyQuaternion(Q.s3).add(P.s3)}
   // --- kollar

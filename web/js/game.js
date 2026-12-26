@@ -77,9 +77,9 @@ let A_=0;
 export const aimAt=(e,o,d)=>fly(e,o,d,N>60?300:150,900).p;
 export function reload(e){const k=cur(e),w=wp(e);if(!w||!w.mag||e.rl>0)return false;if(e.jam===k){e.jam=0;e.cd=.9;if(e===S.me)S.fx({t:'acik'});return false}if(e.am[k][0]>=w.mag||e.am[k][1]<=0||MD().one)return false;e.rem=e.am[k][0]===0;e.rs=w.shl?'in':'';e.rlT=e.rl=w.shl?.4:(w.tek&&!e.rem?tekSure(Math.min(w.mag-e.am[k][0],e.am[k][1])):w.rl*(e.rem||w.mag===1?1:.84))*(e.cls===1?.85:1);if(auth())ev('rl',{e:e.id,d:e.rl});return true}
 /* ateş: yerel oyuncu ve botlar. Misafirde yalnızca iz çizilir, hasarı oda sahibi hesaplar */
-export function fire(e,hv){const k=cur(e);if(W[k]?.spinup)e.spT=S.time;if(e.spr||e.clb>0||e.down||e.yuz||e.veh&&!(e.veh>0&&e.veh%8&&!S.zrh?.(e)))return false;if(S.phase==='freeze'||S.phase==='over'||e.cd>0||!e.alive||HK().froz?.(e))return false;if(k==='bomb'||ND[k])return false;
+export function fire(e,hv){const k=cur(e);if(W[k]?.spinup)e.spT=S.time;if(e.spr||e.clb>0||e.down||e.yuz||e.veh&&!S.arAt?.(e))return false;if(S.phase==='freeze'||S.phase==='over'||e.cd>0||!e.alive||HK().froz?.(e))return false;if(k==='bomb'||ND[k])return false;
  const w=wp(e);if(w.spinup&&(e.spin||0)<1)return false;if(e.jam===k){e.cd=.25;if(e.bot)reload(e);else S.fx({t:'dry',jam:1});return false}if(e.rl>0){if(!w.shl||e.am[k][0]<1)return false;e.rl=0;e.rs=''}if(w.mag){if(e.am[k][0]<=0){e.cd=.25;if(!reload(e)&&!e.bot)S.fx({t:'dry'});return false}e.am[k][0]--}
- e.prot=0;e.cd=60/w.rpm*(hv&&w.melee?1.7:1);if(w.burst&&(e.bst=(e.bst||0)+1)%w.burst===0)e.cd=.17;e.fired=S.time;const L=lnO(e);if(e.ofh){const q=(e.ln<0?-1:1)*.62;L[0]=Math.cos(e.yaw)*q;L[1]=-Math.sin(e.yaw)*q}const o=[e.x+L[0],eye(e),e.z+L[1]],sp=w.mag?spread(e,w):0,seed=R()*1e9|0,yaw=e.yaw+e.py+(e.dY||0),pitch=e.pitch+e.px+(e.dP||0);
+ e.prot=0;e.cd=60/w.rpm*(hv&&w.melee?1.7:1);if(w.burst&&(e.bst=(e.bst||0)+1)%w.burst===0)e.cd=.17;e.fired=S.time;const L=lnO(e);if(e.ofh){const q=(e.ln<0?-1:1)*.62;L[0]=Math.cos(e.yaw)*q;L[1]=-Math.sin(e.yaw)*q}const o=[e.x+L[0],eye(e),e.z+L[1]],sp=w.mag?spread(e,w)+(e.veh>0?e.veh%8?.004:.012:0):0,seed=R()*1e9|0,yaw=e.yaw+e.py+(e.dY||0),pitch=e.pitch+e.px+(e.dP||0);
  if(S.role===2)S.send({t:'f',k,o,y:yaw,p:pitch,s:sp,r:seed,T:S.view,...(hv?{h:1}:{})});
  shot(e,k,o,yaw,pitch,sp,seed,undefined,hv);if(w.mag){recoil(e,w,k);e.sh++;if(S.hard&&!w.proj&&!w.flame&&R()<.003+e.heat*.0007){e.jam=k;if(e===S.me)S.fx({t:'tutuk'})}}e.em=null;return true}
 function recoil(e,w,k){e.heat=Math.min(e.heat+1,14);const z=(e.bot?.35:w.scope?1:1-.28*(e.ads||0))*(1-.18*e.crouch)*(1-.25*(e.prone||0)),n=e.heat,sd=k.length*1.7+k.charCodeAt(0);e.px+=w.rec*(n<2?1.25:n<9?.72+n*.05:.42)*z;e.py+=(Math.sin(n*.62+sd)*cl((n-2)/5,.12,1)*.95+(R()-.5)*.28)*w.rec*z}
@@ -89,14 +89,14 @@ function shot(e,k,o,yaw,pitch,sp,seed,T,hv){const w=wp(e,k);if(w.proj){S.noises.
 export const n2=v=>Math.round(v*100)/100;
 /* oda sahibi: misafirin atışı */
 export function remoteFire(e,m){const w=wp(e,m.k);if(!e.alive||!w||S.phase==='freeze'||S.phase==='over'||!Array.isArray(m.o)||m.o.length!==3||![...m.o,m.y,m.p,m.s,m.r].every(Number.isFinite))return;if(e.w[w.slot]!==m.k||S.time-e.fired<60/w.rpm*.72)return;
- if(Math.hypot(m.o[0]-e.x,m.o[1]-eye(e),m.o[2]-e.z)>(e.veh?7:2.2)||e.down||e.veh&&!(e.veh>0&&e.veh%8))return;if(w.mag){const a=e.am[m.k];if(e.rl>0&&e.rl<.45&&!w.shl)endReload(e,m.k);if(!a||a[0]<=0)return;if(w.shl){e.rl=0;e.rs=''}a[0]--;e.sh++}e.slot=w.slot;e.fired=S.time;e.prot=0;shot(e,m.k,m.o,m.y,m.p,cl(m.s,w.mag?w.sp*.35:0,.3),m.r|0,cl(+m.T||S.time,S.time-.45,S.time),m.h&&w.melee?1:0);if(m.h&&w.melee)e.fired=S.time+.25}
+ if(Math.hypot(m.o[0]-e.x,m.o[1]-eye(e),m.o[2]-e.z)>(e.veh?7:2.2)||e.down||e.veh&&!S.arAt?.(e))return;if(w.mag){const a=e.am[m.k];if(e.rl>0&&e.rl<.45&&!w.shl)endReload(e,m.k);if(!a||a[0]<=0)return;if(w.shl){e.rl=0;e.rs=''}a[0]--;e.sh++}e.slot=w.slot;e.fired=S.time;e.prot=0;shot(e,m.k,m.o,m.y,m.p,cl(m.s,w.mag?w.sp*.35:0,.3),m.r|0,cl(+m.T||S.time,S.time-.45,S.time),m.h&&w.melee?1:0);if(m.h&&w.melee)e.fired=S.time+.25}
 function endReload(e,k){const w=wp(e,k),a=e.am[k];e.rl=0;if(!w||!a)return;const n=Math.min(w.mag-a[0],a[1]);a[0]+=n;a[1]-=n}
 /* ---------- hasar ---------- */
 export function hurt(v,d,by,k,hs){if(!auth()||!v.alive||S.phase==='over'&&k!=='bomb'||v.prot>0||S.god&&v===S.me)return;const H=HK();if(H.hurt){d=H.hurt(v,d,by,k,hs);if(!(d>0))return}
  if(by&&foe(by,v)){const q=Math.min(d,v.hp);by.dmg+=q;by.rd+=q}v.hp-=d;v.stp=.25;v.hT=S.time;if(by)v.hurtBy[by.id]=(v.hurtBy[by.id]||0)+d;
  if(v.bot&&by&&foe(by,v)&&!v.tg){v.look=Math.atan2(-(by.x-v.x),-(by.z-v.z));v.lookT=1.6}
  ev('hurt',{v:v.id,b:by?by.id:-1,d:Math.round(d),h:hs?1:0,k,hp:Math.max(0,Math.ceil(v.hp)),a:Math.round(v.arm),kl:v.hp<=0?1:0});if(v.hp<=0)kill(v,by,k,hs)}
-function kill(v,by,k,hs){v.alive=false;v.hp=0;v.d++;v.rl=0;v.pl=v.def=0;v.diedAt=S.time;let dx=0,dz=0;if(by&&by!==v){dx=v.x-by.x;dz=v.z-by.z;const l=Math.hypot(dx,dz)||1,p=W[k]&&(W[k].bolt||W[k].pel)?3.4:k==='he'||W[k]?.proj?5:1.9;dx*=p/l;dz*=p/l}
+function kill(v,by,k,hs){v.alive=false;v.hp=0;v.d++;v.rl=0;v.pl=v.def=0;v.diedAt=S.time;let dx=0,dz=0;if(by&&by!==v){dx=v.x-by.x;dz=v.z-by.z;const l=Math.hypot(dx,dz)||1,p=W[k]&&(W[k].bolt||W[k].pel)?3.4:k==='he'||W[k]?.proj?5:1.9;dx*=p/l;dz*=p/l}if(k==='jeep'&&S.ezY)[dx,dz]=S.ezY;
  if(by&&by!==v&&foe(by,v)){by.k++;by.rk++;if(hs)by.hsk++;by.kw[k]=(by.kw[k]||0)+1;by.money=Math.min(16000,by.money+(W[k]?W[k].money:300))}for(const q of S.ents)if(q!==by&&foe(q,v)&&(v.hurtBy[q.id]||0)>40)q.a++;
  ev('kill',{v:v.id,b:by?by.id:-1,k,h:hs?1:0,i:[n2(dx),n2(dz)]});S.onKill?.(v,by,k,hs);stat();
  if(!MD().rounds){v.resp=v.dum?1.3:3;score(v,by,k);HK().kill?.(v,by,k);return}
@@ -129,6 +129,7 @@ export function throwNade(e,yaw=e.yaw,pitch=e.pitch){const k=e.nd[0];if(!k||e.sl
 const PJ={molotof:{f:4},yapiskan:{f:2.4,st:1},c4:{f:120,st:1},mayin:{f:120},sahte:{f:9},fbicak:{f:9,d:1,g:9},roket:{f:5,d:1,g:1.2},gl40:{f:5,d:1,g:13},ok:{f:9,d:1,g:6}},BANG={he:[8.5,98],yapiskan:[7,125],c4:[9.5,160],mayin:[5.5,130]},fuse=k=>PJ[k]?.f||(k==='smoke'?1.9:1.6);
 function add(n){n.id=++S.nid;S.nades.push(n);ev('nade',{n:Object.fromEntries(Object.entries(n).map(([a,b])=>[a,typeof b==='number'?n2(b):b]))})}
 function launch(e,k,w,o,yaw,pitch){const d=dirOf(yaw,pitch);add({k:w.proj,w:k,by:e.id,x:o[0]+d[0]*.4,y:o[1]-.05+d[1]*.4,z:o[2]+d[2]*.4,vx:d[0]*w.pv,vy:d[1]*w.pv,vz:d[2]*w.pv,t:0})}
+/* araçtan atılan füze */S.roket=(e,o,d,v)=>add({k:'roket',w:'rpg',by:e.id,x:o[0],y:o[1],z:o[2],vx:d[0]*v,vy:d[1]*v,vz:d[2]*v,t:0});
 function boomC4(e){const L=S.nades.filter(n=>n.k==='c4'&&n.by===e.id&&n.t>.5);for(const n of L)pop(n);return L.length}
 export const myC4=e=>S.nades.some(n=>n.k==='c4'&&n.by===e.id);
 export function nadeMove(n,dt,bounce){n.t+=dt;const q=PJ[n.k];if(n.st){const e=n.on>=0?S.ents[n.on]:null;if(e){if(e.alive){n.x=e.x;n.y=e.y+1.1*(1-(e.prone||0)*.7);n.z=e.z}else{n.on=-1;n.y=hW(n.x,n.z)+.05}}return}
@@ -138,7 +139,7 @@ export function nadeMove(n,dt,bounce){n.t+=dt;const q=PJ[n.k];if(n.st){const e=n
 function nadeStep(n,dt){const q=PJ[n.k],by=S.ents[n.by],o=[n.x,n.y,n.z],was=n.st;nadeMove(n,dt,S.bounce);if(!S.nades.includes(n))return;
  if(q?.d&&!was){const v=Math.hypot(n.vx,n.vy,n.vz)||1,d=[n.vx/v,n.vy/v,n.vz/v],L=Math.hypot(n.x-o[0],n.y-o[1],n.z-o[2])+.05;let b=L,h=null,t=null;for(const e of S.ents)if(e.alive&&by&&e!==by&&foe(e,by)&&Math.hypot(e.x-o[0],e.z-o[2])<L+1.2){const s=hitTest(by,e,o,d);if(s&&s.t<b){b=s.t;h=s;t=e}}
   if(t){n.x=o[0]+d[0]*b;n.y=o[1]+d[1]*b;n.z=o[2]+d[2]*b;if(n.k==='ok'||n.k==='fbicak'){const D=(n.w?W[n.w].dmg:85)*(h.p==='head'?2.2:h.p==='leg'?.65:1),A=h.p==='head'?t.helm:h.p==='body'&&t.arm>0;if(A)t.arm=Math.max(0,t.arm-15);pop(n);hurt(t,D*(A?.85:1),by,n.w||'fbicak',h.p==='head');return}return pop(n)}
-  if(n.st&&n.k!=='ok'&&n.k!=='fbicak')return pop(n);if(n.st)n.t=Math.max(n.t,q.f-6)}
+  if((n.k==='roket'||n.k==='gl40')&&S.nadeV?.(n,o))return pop(n);if(n.st&&n.k!=='ok'&&n.k!=='fbicak')return pop(n);if(n.st)n.t=Math.max(n.t,q.f-6)}
  if(n.k==='yapiskan'&&!n.st&&by)for(const e of S.ents)if(e.alive&&foe(e,by)&&Math.hypot(e.x-n.x,e.z-n.z)<.55&&n.y>e.y&&n.y<e.y+1.9){n.st=1;n.on=e.id;ev('stk',{i:n.id,e:e.id});break}
  if(n.k==='molotof'&&n.gr)return pop(n);
  if(n.k==='mayin'&&n.st&&n.t-n.ar>1&&by&&S.ents.some(e=>e.alive&&foe(e,by)&&Math.hypot(e.x-n.x,e.z-n.z)<1.7&&Math.abs(e.y-n.y)<1.3))return pop(n);

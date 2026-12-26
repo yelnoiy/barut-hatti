@@ -267,6 +267,18 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+## Kedi, martı ve güvercin
+
+Sketchfab modelleri, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ile. Hepsi değiştirildi: biçimi çevrildi, üçgen ve kare sayısı azaltıldı, renkleri değiştirildi (`web/hayvan.bin`, `web/tex/kedi.webp`, `web/tex/marti.webp`).
+
+- [Somali Cat Animated ver 1.2](https://sketchfab.com/3d-models/e185c3fd92b64c32b4515a32b29252fc), DreamNoms
+- [Seagull](https://sketchfab.com/3d-models/dc42ffc81c86480e9e7f7752fa134174), Dayvable
+- [Pigeon Rigged](https://sketchfab.com/3d-models/2e660a43215f4728902715b171302b34), Dragon_monkey
+
+## Zemin ve duvar kaplamaları
+
+[ambientCG](https://ambientcg.com) kaplamaları, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ile: Tiles074, Tiles043, Travertine009, Carpet012 (`web/tex/y_damali_*`, `y_terrazzo_*`, `y_traverten_*`, `y_hali_*`).
+
 ## PeerJS sunucusu
 
 Oyun PeerJS kitaplığını içermez; yalnızca projenin herkese açık eşleşme sunucusunu (`0.peerjs.com`) kullanır.

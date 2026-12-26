@@ -1,6 +1,7 @@
 // 3.4 oyun türleri: çöken zemin, sıcak patates ve kale kuşatması. Kurallar kip.js ile aynı HOOK düzenini kullanır; görüntüsü kipyenis.js içinde.
 import {S,W,HOOK,MODES,ev,foe,cur,eye,give,strip,inv,hurt,finish,win,put,respawn,stat,n2,wp,fire,sees,sel,move,stance,reload,boomAt,addFire,ranked,angd} from './game.js';
 import './maps3.js';
+import './maps4.js';
 import {MAP,DY,hW,cast} from './world.js';
 import {sync,jit,free,kit,ctr,near} from './modes.js';
 import {KAT,KR,KS,HL,katIx,katVar,katNo,katDolu} from './kat.js';

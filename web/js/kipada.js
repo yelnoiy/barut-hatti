@@ -5,9 +5,9 @@ import {gen,POI,adaNo} from './brmap.js';
 import {near,sync} from './modes.js';
 import {botsuz,NET} from './net.js';
 import {toward} from './br.js';
-import {TT,cars,vOf,seat,seatPos,inCar,carNear,enter,exit,drive,aracCtl,aracAdim,aracNet,aracOn,botSur,botAra,kaydir,zrh,aracEk,it2} from './tasitk.js';
+import {TT,cars,vOf,seat,seatPos,inCar,carNear,enter,exit,drive,aracCtl,aracAdim,aracNet,aracOn,botSur,botAra,kaydir,zrh,aracEk,it2,hal,tazele} from './tasitk.js';
 const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,up=e=>e.alive&&!e.down;
-const vEv=v=>ev('vh',{i:v.id,s:[v.x,v.y,v.z,v.yaw,v.v,v.hp,v.on].map(n2)});
+const vEv=v=>ev('vh',{i:v.id,s:hal(v)});
 /* ---------- büyük savaş ---------- */
 MODES.buyuk={team:1,resp:1,free:1,tk:1,veh:1,maps:['ada','ada2'],map:'ada',ts:8,ks:'16’ya 16',lim:[150,300,500],def:300,ln:'Puan limiti',time:1500,frz:6,n:'Büyük savaş',d:'Adada 16’ya 16. Beş bölge için savaş, tank gibi zırhlılara, helikoptere, cipe bin. Tuttuğun bölge puan yazar ve orada doğarsın.'};
 const D_={};
@@ -33,7 +33,7 @@ HOOK.buyuk={...ARC,
  bot(b,dt){if(b.veh===-2){move(b,0,0,dt);if(!b.air)b.veh=0;return true}const v=vOf(b);if(!v)return false;const z=S.md.z[b.hz??0];return botAz(b,v,dt,z.x,z.z,TT[v.t].zr?24:20)},
  step(dt){S.adt=dt;aracAdim();const T=S.time,Z=S.md.z;this.acc+=dt;if(this.acc>.3){const d=this.acc;this.acc=0;let ch=0;for(const q of Z){let a=[0,0];for(const e of S.ents)if(up(e)&&e.veh>=0&&hyp(e.x-q.x,e.z-q.z)<q.r&&Math.abs(e.y-q.y)<9)a[e.g]++;const g=a[0]>a[1]?0:a[1]>a[0]?1:-1,k=Math.abs(a[0]-a[1]);if(g>=0&&q.o!==g){if(q.g!==g){q.g=g;q.p=0}q.p=Math.min(1,q.p+d/11*Math.min(4,k));ch=1;if(q.p>=1){q.o=g;q.p=0;q.g=-1;ev('zon',{n:q.n,g});for(const e of S.ents)if(e.alive&&e.g===g&&hyp(e.x-q.x,e.z-q.z)<q.r)e.a++}}else if(q.p>0){q.p=Math.max(0,q.p-d/9);if(!q.p)q.g=-1;ch=1}}if(ch)sync()}
   this.pt+=dt;if(this.pt>4){this.pt=0;let ch=0;for(const q of Z)if(q.o>=0){S.score[q.o]++;ch=1}for(const g of[0,1])if(S.score[g]>=S.limit){stat();finish(g,'Puan limitine ulaşıldı');return}if(ch)stat()}
-  for(const v of S.veh){if(v.on){const bos=!inCar(v).length;if(!bos||hyp(v.x-v.o[0],v.z-v.o[2])<4)v.bs=T;else if(T-(v.bs||T)>70&&!S.ents.some(e=>!e.bot&&hyp(e.x-v.x,e.z-v.z)<60)){v.bs=T;[v.x,v.y,v.z,v.yaw]=v.o;v.v=v.p=v.rl=0;v.hp=TT[v.t].hp;vEv(v)}continue}v.oT=v.oT||T+38;if(T>v.oT&&!S.ents.some(e=>e.alive&&hyp(e.x-v.o[0],e.z-v.o[2])<5)){v.oT=0;[v.x,v.y,v.z,v.yaw]=v.o;v.v=v.p=v.rl=v.vy=v.dv=0;v.hp=TT[v.t].hp;v.on=1;v.bs=T;vEv(v)}}
+  for(const v of S.veh){if(v.on){const bos=!inCar(v).length;if(!bos||hyp(v.x-v.o[0],v.z-v.o[2])<4)v.bs=T;else if(T-(v.bs||T)>70&&!S.ents.some(e=>!e.bot&&hyp(e.x-v.x,e.z-v.z)<60)){v.bs=T;[v.x,v.y,v.z,v.yaw]=v.o;v.v=v.p=v.rl=0;v.hp=TT[v.t].hp;tazele(v);vEv(v)}continue}v.oT=v.oT||T+38;if(T>v.oT&&!S.ents.some(e=>e.alive&&hyp(e.x-v.o[0],e.z-v.o[2])<5)){v.oT=0;[v.x,v.y,v.z,v.yaw]=v.o;v.v=v.p=v.rl=v.vy=v.dv=0;v.hp=TT[v.t].hp;tazele(v);v.on=1;v.bs=T;vEv(v)}}
   for(const b of S.ents){if(!b.bot||!up(b)||b.veh||b.tg||(b.aT||0)>T||b.cc>T)continue;b.aT=T+1+R()*.6;const z=Z[b.hz??0];if(hyp(z.x-b.x,z.z-b.z)<95)continue;let c=null,m=46;for(const v of S.veh){if(!v.on||v.t>3||Math.abs(v.v)>3||Math.abs(v.y-b.y)>6)continue;const L=inCar(v);if(L.some(e=>foe(e,b))||L.length>=TT[v.t].se.length)continue;const d=hyp(v.x-b.x,v.z-b.z)+(L.length?-6:0);if(d<m){m=d;c=v}}if(!c)continue;if(hyp(c.x-b.x,c.z-b.z)<6){if(enter(b,c)){b.ct=0;const s=S.ents.find(e=>e.veh===(c.id+1)*8);if(s&&s!==b&&s.bot)b.hz=s.hz}}else if(b.cg!==c.id||!b.plan.length){b.cg=c.id;b.plan=[toward(b,c.x+Math.cos(c.yaw)*2,c.z-Math.sin(c.yaw)*2)];b.path=null;b.hold=0;b.wait=0;b.ck=T}else if(T-(b.ck||T)>16)b.cc=T+40}},
  msg:()=>'Bölgeleri al, araçları kullan',top(e){const g=e.g,Z=S.md.z||[];return`<div class="sc t${S.side[g]}">${S.score[g]}</div><div class="tm">${Z.map(q=>`<i class="bg ${q.o>=0?'t'+S.side[q.o]:''}${q.g>=0?' y':''}">${q.n}</i>`).join('')}<small>${S.phase==='freeze'?'Hazırlan':S.limit+' puana ilk ulaşan kazanır'}</small></div><div class="sc t${S.side[1-g]}">${S.score[1-g]}</div>`},
  radar(c,f){for(const v of S.veh)if(v.on){c.fillStyle='#c9d49a';c.fillRect(v.x*f-2.5,v.z*f-2.5,5,5)}}};

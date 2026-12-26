@@ -1,7 +1,8 @@
 // Su yüzeyi: dalga, derinliğe göre renk ve saydamlık, kıyı köpüğü, göğün ve kıyının düzlemsel yansıması.
 import {G,T,SUU} from './gfx.js';
+import {Ayna} from './yansi.js';
 const U={uYn:{value:null},uYm:{value:new T.Matrix4()},uYk:{value:0},uHt:{value:null},uHn:{value:new T.Vector2(0,3)},uKo:{value:new T.Color()},uSg:{value:new T.Color()},uNz:{value:null},uT:{value:0},uB:{value:1}};
-let W=null,ht=null,rt=null,kare=0,gor=true;const cam=new T.PerspectiveCamera();
+let W=null,ht=null,kare=0,gor=true;const ay=new Ayna();
 function malzeme(){const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.09,metalness:0,transparent:true,envMapIntensity:1.1});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);U.uNz.value=G.noise;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec4 vYp;uniform mat4 uYm;').replace('#include <fog_vertex>','#include <fog_vertex>\nvec4 yw=modelMatrix*vec4(transformed,1.);vWp=yw.xyz;vYp=uYm*yw;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -26,14 +27,10 @@ export function suSil(){if(W){W.g.remove(W.m);W.m.geometry.dispose();W.m.materia
 /* ekranda su görünüyor mu: birkaç ışın araziye karşı yürütülür */
 const v=new T.Vector3(),kay=new T.Vector3();
 function gorunur(){if(!W.hv)return true;const c=G.cam.position,H=(x,z)=>{const i=Math.round(x/W.s),j=Math.round(z/W.s);return i<0||j<0||i>W.n||j>W.n?-2:W.hv[j*(W.n+1)+i]};for(let y=-1;y<=.61;y+=.2)for(let x=-1;x<=1;x+=.25){v.set(x,y,.5).unproject(G.cam).sub(c).normalize();const far=G.scene.fog?.far||300;let t=.5;while(t<far){const Y=c.y+v.y*t,h=H(c.x+v.x*t,c.z+v.z*t);if(Y<=W.y&&h<W.y)return true;if(Y<h)break;t+=1.5+t*.03}}return false}
-const N_=new T.Vector3(0,1,0),pl=new T.Plane(),q4=new T.Vector4(),cp=new T.Vector4(),rp=new T.Vector3(),la=new T.Vector3();
 const uC=new T.Vector3();
 const gizle=(o,gz,k)=>{if(!o.visible||o.isBone)return;if(o.isMesh&&!o.isSkinnedMesh){const b=o.boundingSphere||o.geometry.boundingSphere;if(b){const r=b.radius*o.matrixWorld.getMaxScaleOnAxis(),d=uC.copy(b.center).applyMatrix4(o.matrixWorld).distanceTo(k);if(d-r>60&&r<d*.045){gz.push(o);o.visible=false;return}}}else if(o.isSkinnedMesh&&uC.setFromMatrixPosition(o.matrixWorld).distanceTo(k)>70){gz.push(o);o.visible=false;return}for(const q of o.children)gizle(q,gz,k)};
 G.suYan=()=>{if(!W)return;U.uT.value=G.time%3600;const d=G.gx.duz;if(!d||G.scale<.76||!G.comp||G.cam.position.y<=W.y+.02){U.uYk.value=0;return}kare++;if(kare%10===1)gor=gorunur();if(!gor)return;if((d<2||G.big)&&kare%2&&U.uYk.value)return;
- const c=G.cam,w=Math.max(64,Math.round(G.ren.domElement.width*(d>1?.5:.33))),h=Math.max(64,Math.round(G.ren.domElement.height*(d>1?.5:.33)));if(!rt){rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,generateMipmaps:false})}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);U.uYn.value=rt.texture;
- c.updateMatrixWorld();const e=c.matrixWorld.elements;cam.position.set(c.position.x,2*W.y-c.position.y,c.position.z);la.set(-e[8],e[9],-e[10]).add(cam.position);cam.up.set(e[4],-e[5],e[6]).multiplyScalar(-1);cam.lookAt(la);cam.projectionMatrix.copy(c.projectionMatrix);cam.updateMatrixWorld();
- U.uYm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
- /* suyun altı yansımaya girmesin: yakın kesme düzlemi su yüzeyine yatırılır */
- pl.setFromNormalAndCoplanarPoint(N_,rp.set(0,W.y-.03,0)).applyMatrix4(cam.matrixWorldInverse);cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const P=cam.projectionMatrix.elements;q4.set((Math.sign(cp.x)+P[8])/P[0],(Math.sign(cp.y)+P[9])/P[5],-1,(1+P[10])/P[14]);cp.multiplyScalar(2/cp.dot(q4));P[2]=cp.x;P[6]=cp.y;P[10]=cp.z+1;P[14]=cp.w;
- const R=G.ren,o=R.getRenderTarget(),gz=[];for(const q of G.scene.children)if(q.visible&&(q===G.smoke.m||q===G.fire.m||q===G.decals.m||q.userData.cim))gz.push(q),q.visible=false;W.m.visible=false;
- /* yansımada seçilemeyecek kadar uzak ve küçük parçalar çizilmez */if(G.big)gizle(G.scene,gz,c.position);const ma=G.scene.matrixWorldAutoUpdate;G.scene.matrixWorldAutoUpdate=false;const ng=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);R.clear();R.render(G.scene,cam);R.setRenderTarget(o);R.shadowMap.needsUpdate=ng;G.scene.matrixWorldAutoUpdate=ma;W.m.visible=true;for(const q of gz)q.visible=true;U.uYk.value=1};
+ const c=G.cam,w=Math.max(64,Math.round(G.ren.domElement.width*G.kc*(d>1?.5:.33))),h=Math.max(64,Math.round(G.ren.domElement.height*G.kc*(d>1?.5:.33)));U.uYn.value=ay.boy(w,h);
+ ay.kur(c,W.y);U.uYm.value.copy(ay.m);
+ const gz=[W.m];for(const q of G.scene.children)if(q.visible&&(q===G.smoke.m||q===G.fire.m||q===G.decals.m||q.userData.cim))gz.push(q);
+ /* yansımada seçilemeyecek kadar uzak ve küçük parçalar çizilmez */const uz=[];if(G.big)gizle(G.scene,uz,c.position);ay.ciz(G.ren,G.scene,gz,true);for(const q of uz)q.visible=true;U.uYk.value=1};
