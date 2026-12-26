@@ -30,7 +30,7 @@ Bilmen gerekenler:
 - Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
 - Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır. İlk aktarma sunucusuna ulaşılamazsa sırayla beş yedek denenir.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Herkes aynı sürümü kullanmalı. 3.5.0, eski sürümlerle aynı odaya giremez.
+- Herkes aynı sürümü kullanmalı. 3.6.0, eski sürümlerle aynı odaya giremez.
 - Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
 - Battle royale online oynanırken oda sahibinin cihazı bütün maçı yürütür (bilgisayarda 48, telefonda 32 kişi); odayı bilgisayardan kurmak daha akıcı olur.
 
@@ -43,12 +43,13 @@ Bilmen gerekenler:
 
 ## Oyun
 
-- **33 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, çöken zemin, sıcak patates, kale kuşatması, soygun, katil kim, boss savaşı, yarış, adada 16'ya 16 büyük savaş, haftanın modu, sekiz bölümlük senaryo, öğretici, nişan antrenmanı, atış poligonu ve özel kurallı dört mod
+- **34 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, çöken zemin, sıcak patates, kale kuşatması, soygun, korsan savaşı, katil kim, boss savaşı, yarış, adada 16'ya 16 büyük savaş, haftanın modu, sekiz bölümlük senaryo, öğretici, nişan antrenmanı, atış poligonu ve özel kurallı dört mod
 - **Battle royale:** 720 x 720 metrelik ada, 48 oyuncuya kadar bot, tek, ikili ya da dörtlü takım, uçaktan atlama, ganimet, iki büyük silah, cip, motosiklet, kamyon, sayılı top mermisi ve füzesi olan zırhlı, helikopter ve tekne, daralan alan, yaralıyı kaldırma, geri çağırma kulesi, hava desteği
 - **Banka soygunu:** Matkabı kur, kasa dairesini aç, para, altın ve elmas çantalarını kamyonete taşı; devre arasında taraflar değişir
-- **Araçlar:** Motosiklet sürerken ve araçta yolcuyken ateş edilir, rakip ezilir, kamera tekerlekle uzaklaşır ya da birinci şahsa geçer
+- **Korsan savaşı:** İki yelkenli açık denizde. Dümeni tut, yelkeni aç, topları doldur; halatla karşı gemiye atla, batır ya da kıç güvertesini ele geçir
+- **Araçlar:** Motosiklet sürerken ve araçta yolcuyken ateş edilir, rakip ezilir, kamera tekerlekle uzaklaşır ya da birinci şahsa geçer. Tankın kulesi gövdeden ayrı döner, sürücüsü ve nişancısı ayrı kişi olabilir, paleti kopunca yerinde kalır ve tamir edilir
 - **Silah yarışı ayarları:** Hangi silahların olacağı, sırası, kademe ve el sayısı, kademe başına leş ve süre seçilebilir
-- **29 harita:** Şehir Bankası, Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat, patlayan variller, kırılan siperler ve yıkılan duvarlar vardır
+- **30 harita:** Şehir Bankası, Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat, patlayan variller, kırılan siperler ve yıkılan duvarlar vardır
 - **Harita düzenleyici:** Kendi haritanı düz ya da 3D ekranda çiz, kodla paylaş ya da odanda oynat
 - **63 silah** ve eklentileri, yakın dövüş silahları, dokuz çeşit bomba, zırh, para ve market
 - Günlük görevler, başarımlar, maçla kazanılan parayla açılan kasa. Gerçek para yoktur, kasadan çıkanlar yalnızca görünüştür

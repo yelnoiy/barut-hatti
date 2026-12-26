@@ -49,6 +49,6 @@ HOOK.katil.fx=d=>{const me=S.me;if(d.t==='rol'){me.rol=d.r;const K={katil:['Kati
 /* araçlı türler battle royale'in oturuş, kamera ve biniş hareketlerini kullanır */
 for(const k of['buyuk','yaris'])for(const h of['sit','otur','cikis','cam','hava'])HOOK[k][h]=HOOK.br[h];
 /* araç olayları: top, füze, ezme, çarpma, biniş yazısı */
-for(const k of['buyuk','yaris']){const f=HOOK[k].fx,A=['top','fuz','ez','carp',...(k==='buyuk'?['bin']:[])];HOOK[k].fx=d=>{if(A.includes(d.t)&&f!==HOOK.br.fx)HOOK.br.fx(d);else f?.(d)}}
+for(const k of['buyuk','yaris']){const f=HOOK[k].fx,A=['top','fuz','tnk','mgt','palet','paltak','ez','carp',...(k==='buyuk'?['bin']:[])];HOOK[k].fx=d=>{if(A.includes(d.t)&&f!==HOOK.br.fx)HOOK.br.fx(d);else f?.(d)}}
 /* mod sırası */
 {const o={...MODES},SR=['bomb','br','senaryo','buyuk','dm','ffa','gg','soygun','boss','katil','yaris','hafta','ogren'];for(const k in MODES)delete MODES[k];for(const k of[...SR,...Object.keys(o).filter(k=>!SR.includes(k))])if(o[k])MODES[k]=o[k]}

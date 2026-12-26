@@ -1,0 +1,5 @@
+/* node kusat.mjs <klasör>: h_koc.json ve h_man.json içindeki koçbaşı ve mancınığın ham parçalarını sadeleştirir */
+import fs from 'fs';import{sade}from'../sade.mjs';const O=process.argv[2],A=O+'/h_koc.json',B=O+'/h_man.json',oku=f=>JSON.parse(fs.readFileSync(f)),kat=L=>{const o={p:[],n:[],u:[],m:[],i:[]};for(const q of L){const b=o.m.length;for(const k of['p','n','u','m'])for(const v of q[k])o[k].push(v);for(const i of q.i)o.i.push(b+i)}return o};
+const az=(q,h,o={})=>sade(q,h,{yer:1,gev:.02,kirik:48,...o});
+{const j=oku(A),P=j.P;for(const[k,h]of[['g',3600],['gd',2600],['tk',500],['tkd',300],['tkr',500],['kut',700],['kutd',1500]])if(P[k])P[k]=az(P[k],h);for(const k of['za','zb','zc'])P[k]=kat(P[k].map(q=>az(q,44,{gev:.2,kaynak:.4,kirik:80})));fs.writeFileSync(O+'/koc.json',JSON.stringify(j));console.log(Object.entries(P).map(([k,q])=>k+' '+q.i.length/3).join(', '))}
+{const j=oku(B),P=j.P;P.g=az(P.g,6500);P.kol=az(P.kol,1700);P.bur=az(P.bur,1500);fs.writeFileSync(O+'/man.json',JSON.stringify(j));console.log(Object.entries(P).map(([k,q])=>k+' '+q.i.length/3).join(', '))}

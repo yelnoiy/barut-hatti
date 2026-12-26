@@ -164,3 +164,18 @@ body.foto #hud,body.foto #ovp{visibility:hidden}#fot{position:fixed;inset:0;z-in
 @media(prefers-reduced-motion:reduce){#fot .fy.v,#fot .fn{animation-duration:.01s}}
 .touch[data-mod=fetih] .sc{font-size:1.25em}.touch[data-mod=fetih] .sc small{display:block;margin:0;font-size:.62em}
 .kpb.ari u{background:linear-gradient(90deg,#d9341c,#ff7a4a)}.kpb.ari{animation:ariy .5s steps(2) infinite}@keyframes ariy{50%{opacity:.45}}
+/* tankın namlu halkası: taret ağır döner, halka namlunun baktığı yeri gösterir; dolarken çember dolar */
+#nmlu{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 0 3px rgba(0,0,0,.7);pointer-events:none}
+#nmlu:before{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff;box-shadow:0 0 2px #000}
+#nmlu.dol{border-color:rgba(255,255,255,.22)}
+#nmlu.dol:after{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#f0b13c var(--d,0deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
+#am .kop{text-decoration:none;color:#ff6a5a;font-weight:700}
+/* korsan savaşı: gövde ve ele geçirme çubukları */
+#top .gmk{align-self:center;width:clamp(74px,11vw,170px);display:grid;gap:3px;font-size:12px;text-align:left}#top .gmk.sg{text-align:right}#top .gmk b{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top .gmk u,#top .gmk s{display:block;height:6px;background:rgba(0,0,0,.45);text-decoration:none;overflow:hidden}#top .gmk s{height:3px}#top .gmk i{display:block;height:100%;background:currentColor;transition:width .25s}#top .gmk.sg i{margin-left:auto}#top .gmk i.lo{background:#ff5a3c}#top .gmk s i{background:#ffd35a}
+.krs{margin-top:22px;font-size:.78em;font-weight:500}
+/* telefonda korsan savaşı yazıları radarın sağına, bildirimler yatma düğmelerinin sağına */
+.touch .gvs.krs{position:fixed;left:calc(clamp(96px,24vh,190px) + 30px + env(safe-area-inset-left));top:calc(48px + env(safe-area-inset-top));margin:0;font-size:12px;z-index:3}
+.touch #log{left:calc(134px + env(safe-area-inset-left));top:calc(154px + env(safe-area-inset-top))}
+.touch #top .gmk{width:66px}
+.touch #top .gmk{padding-left:5px;padding-right:5px}
+.touch #top .gmk b{font-size:10px}

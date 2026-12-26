@@ -40,14 +40,14 @@ HOOK.soygun={tn:g=>S.side[g]==='T'?'Soyguncular':'Polis',
  /* çantayı ileri fırlatır; kamyonete düşerse sayılır */
  toss(e){const q=tas(e);if(!q||S.phase!=='live')return;const a=e.yaw,f=[-Math.sin(a),-Math.cos(a)],d=TUR[q.t][2]<.8?4.5:7.5,h=cast(e.x,e.y+1.3,e.z,f[0],0,f[1],d),l=h.none?d:Math.max(0,h.t-.6);let x=e.x+f[0]*l,z=e.z+f[1]*l;if(hW(x,z)>e.y+.6){x=e.x;z=e.z}
   const s=[n2(e.x+f[0]*.4),n2(e.y+1.35),n2(e.z+f[1]*.4)];Object.assign(q,{by:-1,x:n2(x),y:n2(Math.max(0,hW(x,z))),z:n2(z),dt:S.time+.55,at:e.id});ev('soy',{a:'at',e:e.id,n:q.n,s});sync(1)},
- useT(e){if(!tas(e)||this.at(e))return false;this.toss(e);return true},
+ useT(e){if(!tas(e)||this.at(e)||S.kapiYakin(e))return false;this.toss(e);return true},
  /* 1 matkabı kur, 2 arızayı gider, 3 matkabı sök, 4 çantayı kasaya geri götür */
  at(e){const m=S.md,M=m.o?.find(q=>q.k==='matkap');if(!M||S.phase!=='live')return 0;const y=ykn(e,M,2.3);if(e.team==='T')return y?m.a===0?1:m.a===2?2:0:0;if(y&&(m.a===1||m.a===2))return 3;return m.o.some(q=>q.k==='canta'&&q.by<0&&!q.ev&&S.time>q.dt&&ykn(e,q,1.7))?4:0},
  use(e,dt){const a=this.at(e);if(!a||!(e.use||e.bot&&(!e.tg||a<3&&dist(e.tg,e)>16))){e.rev=0;return}e.rev=(e.rev||0)+dt/[0,2.6,2.2,4.2,2][a];if(e.rev<1)return true;e.rev=0;const m=S.md;
   if(a===1){m.a=1;ev('soy',{a:'mat',e:e.id})}else if(a===2){m.a=1;ev('soy',{a:'tamir',e:e.id})}else if(a===3){m.a=0;m.p=n2(Math.max(0,m.p-.1));m.s=n2(Math.max(m.s,m.p+.2));e.mvp++;ev('soy',{a:'sok',e:e.id})}
   else{const q=m.o.find(q=>q.k==='canta'&&q.by<0&&!q.ev&&ykn(e,q,1.7)),B=BK(),M=m.o.find(q=>q.k==='matkap'),c=B?B.canta[q.n-1]:jit([M.x,M.z],2);Object.assign(q,{x:n2(c[0]),z:n2(c[1]),y:n2(hW(c[0],c[1])),dt:S.time+3,ev:1});e.a++;ev('soy',{a:'geri',e:e.id,k:q.t})}
   yenile();sync(1);stat();return true},
- hint(e){return['','basılı tut, matkabı kapıya kur','basılı tut, ısınan matkabı onar','basılı tut, matkabı sök','basılı tut, çantayı kasaya geri götür'][this.at(e)]||(tas(e)?'çantayı ileri fırlat':'')},pn:'Uğraşıyorsun',
+ hint(e){return['','basılı tut, matkabı kapıya kur','basılı tut, ısınan matkabı onar','basılı tut, matkabı sök','basılı tut, çantayı kasaya geri götür'][this.at(e)]||(tas(e)&&!S.kapiYakin(e)?'çantayı ileri fırlat':'')},pn:'Uğraşıyorsun',
  goal(b){const m=S.md,M=m.o.find(q=>q.k==='matkap'),z=m.z[0],k=L2(M),bag=m.o.filter(q=>q.k==='canta'),c=bag.filter(q=>q.by>=0).sort((p,q)=>dist(S.ents[p.by],b)-dist(S.ents[q.by],b))[0],B=BK();
   if(b.team==='T'){if(tas(b))return[z.x,z.z];
    if(m.a===0||m.a===2)return b.rol<3||dist(b,M)<12?jit(k,1):jit(k,8);

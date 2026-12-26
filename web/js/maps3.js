@@ -14,7 +14,7 @@ const MAN=[[34.5,88.5],[85.5,88.5]],YAG=[[56.1,52.4],[63.9,52.4]];
 def('kale',{n:'Kale',d:'Yüksek surlar, demir kapı ve kuşatma ordugâhı',like:'kervan',gs:40,hid:1,yal:1,h:(x,z)=>z<=17?z<4&&x>13&&x<26?11:x<1||x>38||z<1?7.4:z<14?4.6:7:z===18?6.6:3.1,sun:[95,110,150],r:'1 1 38 38',
  f:'14 1 12 3;3 4 5 4;32 4 5 4;4 10 3 3;33 10 3 3;1 16 1 2;38 16 1 2;17 18 1 1;22 18 1 1;1 24 1 5;38 26 1 5',up:[...RM,[2,16,36,2,4.2],[19,16,2,2,0],[18,4,4,2,.3]],roof:'19 16 2 2 3.85',
  low:[[10,23,3,1,1.15,'cit'],[27,23,3,1,1.15,'cit'],[15,28,2,1,1.15,'cit'],[23,28,2,1,1.15,'cit'],[5,28,2,1,1.15,'cit'],[33,28,2,1,1.15,'cit'],[12,8,1,2,1.1,'kutukler'],[27,8,1,2,1.1,'kutukler'],[16,10,1,1,1.1,'kutukler'],[23,10,1,1,1.1,'kutukler']],
- kutu:[...MER,...MAN.map(([x,z])=>[x-1.15,x+1.15,z-1.9,z+1.7,1.25]),...YAG.map(([x,z])=>[x-.5,x+.5,z-.5,z+.5,5.15,4.1])],
+ kutu:[...MER,...MAN.map(([x,z])=>[x-1.95,x+1.95,z-2.2,z+2.2,1.25]),...YAG.map(([x,z])=>[x-.5,x+.5,z-.5,z+.5,5.15,4.1])],
  dyn:[{t:'surkapi',x:60,z:52.6,w:6,h:3.85,ax:0}],den:0,T:[14,34,12,3],CT:[15,6,10,4],M:[19,20],yT:0,yC:Math.PI,out:'dag',
  sky:{zen:'#3d6ea6',hor:'#e2c9a4',gnd:'#6b6040',sunC:'#ffd9a2',sunI:4.1,env:.9,cl:.5,clC:'#fff2df',hill:'#6b7350',fog:'#d3c3a4',fd:[40,260],exp:1,el:.42},
  sty:{plain:1,wall:['stone'],tint:['#e7dcc6','#ddd0b6'],trim:'stone',floor:'grass',ust:'pave',ft:'#cfcf9a',box:'#b48c5c',prop:['crate','barrel']},
@@ -39,4 +39,4 @@ def('kale',{n:'Kale',d:'Yüksek surlar, demir kapı ve kuşatma ordugâhı',like
   for(let i=0;i<16;i++){const s=i%2?1:-1;u.agac(g,s<0?-4-u.h(i,5)*8:124+u.h(i,5)*8,60+(i>>1)*8,.3,8+u.h(i,6)*3)}
   /* sura dayalı yarım kalmış merdivenler */for(const x of[30.5,94.5]){for(const s of[-1,1])g.pipe('wood',[x+s*.3,0,56.6],[x+s*.3,4.9,54.1],.05,[.6,.46,.3],7);for(let k=1;k<12;k++)g.pipe('wood',[x-.3,k*.4,56.6-k*.204],[x+.3,k*.4,56.6-k*.204],.032,[.55,.42,.28],6)}
   /* yola serpilmiş taş gülleler */for(let i=0;i<14;i++){const x=20+u.h(i,8)*80,z=58+u.h(i,9)*26,r=.18+u.h(i,3)*.16;g.blob('stone',x,r*.6,z,r,r,r,0,[.85,.83,.8],9,7)}}});
-Object.assign(MAPS.kale,{kale:{yol:[60,94],kz:54,kl:3.3,h:4.2,san:[60,16.4],man:MAN,yag:YAG,t:[[51,105],[60,105],[69,105]],ct:[[36,33],[84,33],[60,24]],sur:[[46.5,51.6],[73.5,51.6],[37.5,51.6],[82.5,51.6],[28.5,51.6],[91.5,51.6]]}});
+Object.assign(MAPS.kale,{kale:{yol:[60,94],kz:54,kl:3.9,h:4.2,san:[60,16.4],man:MAN,yag:YAG,t:[[51,105],[60,105],[69,105]],ct:[[36,33],[84,33],[60,24]],sur:[[46.5,51.6],[73.5,51.6],[37.5,51.6],[82.5,51.6],[28.5,51.6],[91.5,51.6]]}});

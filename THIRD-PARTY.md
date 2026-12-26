@@ -80,6 +80,11 @@ Sketchfab silah, eşya ve araç modelleri, [CC BY 4.0](https://creativecommons.o
 | Zırhlı araç | [BTR 80A](https://sketchfab.com/3d-models/5e4b7a1b18c04ac68fcd76036feebfc8) | Alexandr Zhilkin |
 | Helikopter | [Helicopter](https://sketchfab.com/3d-models/91366449ce6842f784748a914e29d641) | irs1182 |
 | Tekne | [Assault Boat](https://sketchfab.com/3d-models/0d4fca4f2e014cd7b6aefd4653b1508c) | tnnv |
+| Tank | [M1 Abrams](https://sketchfab.com/3d-models/2577a4eccbc74b2da6dba5bfd09b7511) | Artem Goyko |
+| Yelkenli | [Nao Victoria Galleon Ship](https://sketchfab.com/3d-models/nao-victoria-galleon-ship-4b4d85651cde46478fc70177d30be296) | Javier López Cuadrado |
+| Koçbaşı | [Ariete / Battering ram](https://sketchfab.com/3d-models/ariete-battering-ram-5b74e5dad0eb407784b388687e58da70) | claudio |
+| Mancınık | [Free Catapult](https://sketchfab.com/3d-models/free-catapult-7e220a92e1064da797e80d43a1cdc349) | ArchViz |
+| Gemi topu | [Ship cannon](https://sketchfab.com/3d-models/ship-cannon-71d9f61a3abe413b8ab8b9eca9879900) | alexxx_xarchenko |
 
 ### CC0
 

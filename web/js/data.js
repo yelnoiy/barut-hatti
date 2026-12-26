@@ -76,6 +76,6 @@ mg42:{n:"MG42",cat:2,lmg:1,fo:900,slot:1,p:5200,dmg:29,rpm:1200,mag:100,res:200,
 gl:{n:"Bomba atar",cat:5,fo:0,slot:1,p:4500,dmg:95,rpm:80,mag:6,res:12,rl:4,sp:0.006,mv:0.03,rec:0.035,pen:1,spd:0.92,money:200,pw:1.4,proj:"gl40",d:"Altı bomba, yay çizerek gider"},
 alev:{n:"Alev makinesi",cat:5,fo:0,slot:1,p:4000,dmg:9,pel:2,rpm:600,mag:100,res:200,rl:4.2,sp:0.07,mv:0.01,rec:0.001,pen:1,auto:1,box:1,range:10,flame:1,spd:0.88,money:300,pw:0.5,d:"Yakını yakar"},
 arbalet:{n:"Arbalet",cat:5,fo:0,slot:1,p:1800,dmg:120,rpm:60,mag:1,res:20,rl:2.4,sp:0.002,mv:0.02,rec:0.012,pen:0.95,sil:1,zm:30,spd:1.02,money:600,pw:0.5,proj:"ok",d:"Sessiz, tek ok"},
-yay:{n:"Yay",cat:5,fo:0,slot:1,p:900,dmg:115,rpm:70,mag:1,res:30,rl:0.8,sp:0.004,mv:0.015,rec:0.004,pen:0.9,sil:1,spd:1.06,money:600,pw:0.4,proj:"ok",d:"Sessiz, hızlı yenilenir"},
+yay:{n:"Yay",cat:5,fo:0,slot:1,p:900,dmg:115,rpm:70,mag:1,res:30,rl:0.8,sp:0.004,mv:0.015,rec:0.004,pen:0.9,sil:1,spd:1.06,money:600,pw:0.4,proj:"ok",ger:.7,d:"Basılı tut, ger, bırak. Sessiz vurur"},
 };
 export const GG=["uzi","mac10","vector","bizon","sar109","thompson","mp40","p90","aks74u","galil","g36c","ak","kcr","hk416","tavor","scar","mpt76","nova","ash12","saiga","spas","cifte","aa12","m249","mg42","minigun","gl","mk14","svd","kar98","barrett","arbalet","deagle","magnum","g18c","cift","g18","bicak"];

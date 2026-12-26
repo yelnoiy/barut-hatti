@@ -88,7 +88,7 @@ HOOK.fetih={can:()=>false,tn:g=>S.side[g]==='T'?'Kuşatanlar':'Müdafiler',goalO
  hint(e){return['','basılı tut, mancınığı baktığın yere at','basılı tut, kızgın yağı dök','basılı tut, sancağı dik'][this.at(e)]},pn:'Çalışıyorsun',
  see(a,b){/* kılıçlı, sura tırmanamayacağı rakibin peşine düşmez */if(!a.w[1]){const h=Math.abs(a.y-b.y);return h<1.6&&dist(a,b)<(a.rol<2&&a.team==='T'&&!acik()?5:15)}return dist(a,b)<(a.team==='T'&&acik()&&a.i%5!==4?13:48)},
  rush(b){return b.team==='T'&&(acik()||b.rol<3)},
- goal(b){const f=F(),m=S.md,K=m.o[0],s=m.o[m.o.length-1];if(b.team==='T'){if(acik())return b.rol<3||R()<.7?jit(L2(s),1.6):jit([s.x,s.z+6],5);if(b.rol<2)return[K.x+(b.rol?2.1:-2.1),K.z+1.2];if(b.rol===2){const q=m.o.filter(q=>q.k==='mancinik')[b.i%2];return[q.x,q.z+2.5]}return jit([f.yol[0]+(b.rol===3?-16:16),f.kz+22],6)}
+ goal(b){const f=F(),m=S.md,K=m.o[0],s=m.o[m.o.length-1];if(b.team==='T'){if(acik())return b.rol<3||R()<.7?jit(L2(s),1.6):jit([s.x,s.z+6],5);if(b.rol<2)return[K.x+(b.rol?2.1:-2.1),K.z+1.2];if(b.rol===2){const q=m.o.filter(q=>q.k==='mancinik')[b.i%2];return[q.x,q.z+2.85]}return jit([f.yol[0]+(b.rol===3?-16:16),f.kz+22],6)}
   if(acik())return b.rol<3?jit([s.x,s.z+3],3):jit([f.yol[0],f.kz-14],8);if(b.w[1]){const p=f.sur[(b.i+(b.lif||0))%f.sur.length];return[p[0]+(R()-.5)*3,p[1]]}if(b.rol===1){const q=m.o.filter(q=>q.k==='kazan')[b.i%2];return[q.x+(q.x<f.yol[0]?-.9:.9),q.z-1]}return jit([f.yol[0],f.kz-9],4)},hold:3.2,
  timeout(){win('CT',S.md.kp>0?'Kapı dayandı':'Sancak dikilemedi')},
  msg:e=>e.team==='T'?'Koçbaşını it, mancınığı at, kapıyı kır':'Kapıyı koru, kızgın yağı dök, sancağı diktirme',

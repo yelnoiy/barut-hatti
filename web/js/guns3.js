@@ -2,7 +2,7 @@
 // silah.bin: [u32 başlık boyu][JSON başlık][veri]. Ölçüler guns.js ile aynı: kabza üstü 0, namlu -Z; mm.
 import * as T from 'three';
 import {F,B,Mm,birles,supp,scope,dot,curveMag} from './guns.js';
-const{ST,MT,RB,PO,SK,BR,OL,KG}=Mm;/* bomba atarın tüpleri */
+const{ST,MT,RB,PO,SK,BR,OL,KG,WD}=Mm;/* bomba atarın tüpleri */
 export const GLC=[[26.5,25.5],[-28.5,25.5],[-51.5,-21.5],[-28.5,-68.5],[26.5,-68.5],[49.5,-21.5]];
 let H,buf,bas;const c={},CIP=['g18','gl'];
 /* parça geometrisi: mat kimliği +16 "dokusu var" demek */
@@ -51,7 +51,7 @@ const D2={melee:1,two:140,vp:[.1,-.12,-.44]};
 Object.assign(Y,{
  katana:()=>al('katana',{melee:1,tip:670,two:145,vp:[.1,-.105,-.42],vr:[-.5,.12,.1]}),
  pala:()=>al('pala',{melee:1,tip:350,vp:[.15,-.115,-.43],vr:[-.5,.25,.1]}),
- yatagan:()=>al('yatagan',{melee:1,tip:490,vp:[.15,-.115,-.43],vr:[-.5,.25,.1]}),
+ yatagan:()=>al('yatagan',{melee:1,uzun:1,tip:490,vp:[.15,-.115,-.43],vr:[-.5,.25,.1]}),
  sopa:()=>al('sopa',{melee:1,tip:490,two:130,vp:[.1,-.105,-.42],vr:[-.45,.2,.12]}),
  levye:()=>al('levye',{melee:1,tip:460,vp:[.15,-.115,-.43],vr:[-.5,.25,.08]}),
  balta:()=>al('balta',{melee:1,tip:330,two:130,vp:[.1,-.105,-.42],vr:[-.45,.2,.12]}),
@@ -63,8 +63,8 @@ Object.assign(Y,{
  he:()=>al('he',{nade:1}),flash:()=>al('flash',{nade:1}),smoke:()=>al('smoke',{nade:1}),molotof:()=>al('molotof',{nade:1}),mayin:()=>al('mayin',{nade:1}),bomb:()=>al('bomb',{nade:1,bomb:1}),
  c4(){const r=al('bomb',{nade:1});r.g.scale(.62,.62,.62);r.g.computeBoundingSphere();return r},
  patates(){const r=al('bomb',{});r.g.scale(.9,.9,.9);r.g.rotateX(-.35);r.g.computeBoundingSphere();return{...r,melee:1,tip:120,vp:[.06,-.13,-.42],vr:[.1,-.15,.05]}},
- yay(){const b=new B();b.to('mag').cy(3.4,-194,470,14,Mm.WD,{n:8}).cy(6,470,502,14,ST,{r2:.6,n:8}).ext([[-190,14],[-140,14],[-150,28],[-180,28]],2,Mm.RD,{b:.4}).ext([[-190,14],[-140,14],[-150,0],[-180,0]],2,Mm.RD,{b:.4});return{...al('yay',{mz:[502,14],sy:78,sf:-40,nz:-.6,nx:-22,nr:-.3,lh:[0,-4],mg:[0,14],ej:[0,0],len:700,slide:0,rt:'bow',bow:1,vp:[.02,-.1,-.62],vr:[0,.05,-.32]}),mag:b.end({}).mag}},
- kalkan(){const b=new B();b.ext([[12,6],[12,-90],[-12,-90],[-12,6]],22,RB,{b:7,s:3}).bx(-44,44,2,12,16,ST,{b:3}).vy(14,-104,-88,0,ST);b.ext([[20,12],[18,380],[0,430],[-18,380],[-20,12]],5,Mm.BL,{b:2.4,cr:.2}).ext([[21,14],[19,380],[0,431],[10,370],[12,14]],1.4,Mm.ED,{b:.6}).bx(-4,4,14,330,5.6,ST,{b:2});const o=b.end({melee:1,tip:420,shield:1,vp:[.2,-.2,-.44],vr:[-.35,.1,.05]}),g=geo('kalkan','g').clone().applyMatrix4(new T.Matrix4().compose(new T.Vector3(-.34,-.05,-.12),new T.Quaternion().setFromEuler(new T.Euler(0,.12,0)),new T.Vector3(.72,.72,.72))),r=birles([o.g,g]);r.computeBoundingSphere();return{...o,g:r,tx:'kalkan'}}});
+ yay(){const b=new B();b.to('mag').cy(3.4,-194,470,14,Mm.WD,{n:8}).cy(6,470,502,14,ST,{r2:.6,n:8}).ext([[-190,14],[-140,14],[-150,28],[-180,28]],2,Mm.RD,{b:.4}).ext([[-190,14],[-140,14],[-150,0],[-180,0]],2,Mm.RD,{b:.4});return{...al('yay',{mz:[502,14],sf:-40,lh:[0,-4],mg:[0,14],ej:[0,0],len:700,slide:0,rt:'bow',bow:1,vp:[.02,-.1,-.62],vr:[0,.05,-.32]}),mag:b.end({}).mag}},
+ kalkan(){const b=new B();b.ext([[12,6],[12,-90],[-12,-90],[-12,6]],22,RB,{b:7,s:3}).bx(-44,44,2,12,16,ST,{b:3}).vy(14,-104,-88,0,ST);b.ext([[20,12],[18,380],[0,430],[-18,380],[-20,12]],5,Mm.BL,{b:2.4,cr:.2}).ext([[21,14],[19,380],[0,431],[10,370],[12,14]],1.4,Mm.ED,{b:.6}).bx(-4,4,14,330,5.6,ST,{b:2});const o=b.end({melee:1,tip:420,shield:1,uzun:1,vp:[.2,-.165,-.46],vr:[-.35,.1,.12]}),/* kabarık yüzü öne; arkada tutamak ve deri kayışlar */t=new B(),t_=(t.vy(11,-44,44,-45,RB,{n:14}).cy(8,-45,0,-46,ST,{n:12}).cy(8,-45,0,46,ST,{n:12}).vy(13,-52,-40,-45,ST,{n:12}).vy(13,40,52,-45,ST,{n:12}).bx(-16,-7,104,134,206,WD,{b:3}).bx(-16,-7,-134,-104,196,WD,{b:3}),0),g=birles([geo('kalkan','g').clone().scale(.72,.72,.72).rotateY(Math.PI),t.end({}).g]);g.computeBoundingSphere();o.g.computeBoundingSphere();return{...o,kalk:g,tx:'kalkan'}}});
 /* 3.1 silahları (CC-BY kaynaklar THIRD-PARTY.md içinde); ölçüler ölçekli çizimden */
 const TB={pistol:1,slide:30,lh:[4,-4],sf:-10},kay=(g,x,y,z)=>g.applyMatrix4(new T.Matrix4().makeTranslation(x*.001,y*.001,-z*.001));
 Object.assign(Y,{

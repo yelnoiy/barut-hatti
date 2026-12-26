@@ -137,6 +137,6 @@ const C={};export const hook={att:null};
 export function gunGeo(k){if(C[k])return C[k];const[b,m]=k.split('+');return C[k]=m?hook.att(gunGeo(b),+m):boya(F[b](),BOYA[b])}
 const boya=(g,r)=>{if(r)for(const k of['g','mag','bolt','kap','dolu']){const m=g[k]?.attributes.mat;if(m)for(let i=0;i<m.count;i++){const x=m.getX(i),t=x>15?16:0,y=r[(k==='g'||k==='kap'?'':k)+(x-t)]??r[x-t];if(y!==undefined)m.setX(i,y+t)}}return g};
 let one={};
-export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k),t=birles([g.g,g.mag,g.bolt,g.kap,g.dolu].filter(Boolean));/* çift tabanca simgede ve yerde yan yana */return one[k]=g.dual?birles([t,t.clone().applyMatrix4(new T.Matrix4().makeRotationX(.5).setPosition(-.05,-.05,-.13))]):t}
+export function gunWhole(k){if(one[k])return one[k];const g=gunGeo(k),t=birles([g.g,g.mag,g.bolt,g.kap,g.dolu,g.kalk&&g.kalk.clone().applyMatrix4(new T.Matrix4().makeRotationY(.12).setPosition(-.34,-.05,-.12))].filter(Boolean));/* çift tabanca simgede ve yerde yan yana */return one[k]=g.dual?birles([t,t.clone().applyMatrix4(new T.Matrix4().makeRotationX(.5).setPosition(-.05,-.05,-.13))]):t}
 export const gunTx=k=>gunGeo(k).tx;
 export const GUNKEYS=Object.keys(F);
