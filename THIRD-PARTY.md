@@ -220,6 +220,19 @@ Cip ve nakliye uçağı bu iki modelden sadeleştirilip yeniden boyandı (`tools
 | [lowpoly soviet jeep](https://opengameart.org/content/lowpoly-soviet-jeep) | Artyom Shebunin, Artie31, TheFrostedSpirit |
 | [Twin turboprop rigged airplane. Low poly.](https://opengameart.org/content/twin-turboprop-rigged-airplane-low-poly) | mfonasd |
 
+## Ses kayıtları (Wikimedia Commons)
+
+Hepsi kısaltıldı, sesi dengelendi ve WebM Opus biçimine çevrildi (`web/ses/`). Diğer sesler oyunun koduyla üretilir.
+
+| Dosya | Özgün kayıt | Yapımcı | Lisans |
+|---|---|---|---|
+| `ezan.webm` | [The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) | Aaqib Azeez, yükleyen Atcovi | CC0 |
+| `marti.webm` | [XC707075 - European Herring Gull - Larus argentatus.mp3](https://commons.wikimedia.org/wiki/File:XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3) | Sonothèque ADVL | CC0 |
+| `kumru.webm` | [Dove cooing.ogg](https://commons.wikimedia.org/wiki/File:Dove_cooing.ogg) | mary905, pdsounds.org | Kamu malı |
+| `miyav.webm` | [Maullido de gata hembra joven.ogg](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) | George Miquilena | CC0 |
+| `miyav.webm` | [Meow of a Siamese cat - freemaster2.wav](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav) | freemaster2 | CC0 |
+| `miyav.webm` | [2015-11-24.νιαούρισμα.Νιάου.noise reduced.flac](https://commons.wikimedia.org/wiki/File:2015-11-24.%CE%BD%CE%B9%CE%B1%CE%BF%CF%8D%CF%81%CE%B9%CF%83%CE%BC%CE%B1.%CE%9D%CE%B9%CE%AC%CE%BF%CF%85.noise_reduced.flac) | Tsester | CC0 |
+
 ## Microsoft.Web.WebView2 SDK
 
 EXE'nin içinde dağıtılır (`Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`).

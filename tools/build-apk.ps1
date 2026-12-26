@@ -1,4 +1,4 @@
-﻿# Android APK üretir: dist\Barut-Hatti.apk  (Gradle gerekmez; Android SDK build-tools ve JDK yeterli)
+﻿# Android APK üretir: dist\Powderline.apk  (Gradle gerekmez; Android SDK build-tools ve JDK yeterli)
 param([string]$Sdk = "$env:USERPROFILE\AndroidSdk", [string]$Tools = '34.0.0', [string]$Platform = 'android-35')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot; $b = "$root\build\apk"; $dist = "$root\dist"; $bt = "$Sdk\build-tools\$Tools"; $jar = "$Sdk\platforms\$Platform\android.jar"
@@ -24,6 +24,6 @@ if (-not (Test-Path $ks)) {
   $c = [char[]]'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; $r = New-Object byte[] 28; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($r)
   $p = -join ($r | ForEach-Object { $c[$_ % $c.Length] }); [IO.File]::WriteAllText($pf, $p)
   Run keytool -genkeypair -keystore $ks -storetype PKCS12 -alias barut -keyalg RSA -keysize 3072 -validity 12000 '-storepass:file' $pf -dname 'CN=Barut Hatti' }
-Run "$bt\apksigner.bat" sign --ks $ks --ks-pass "file:$pf" --out "$dist\Barut-Hatti.apk" "$b\a.apk"
-Run "$bt\apksigner.bat" verify --verbose "$dist\Barut-Hatti.apk"
-Get-Item "$dist\Barut-Hatti.apk" | Select-Object Name, Length
+Run "$bt\apksigner.bat" sign --ks $ks --ks-pass "file:$pf" --out "$dist\Powderline.apk" "$b\a.apk"
+Run "$bt\apksigner.bat" verify --verbose "$dist\Powderline.apk"
+Get-Item "$dist\Powderline.apk" | Select-Object Name, Length

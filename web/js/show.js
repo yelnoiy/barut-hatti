@@ -4,7 +4,7 @@ import {Soldier,View} from './human.js';
 import {gunGeo,gunWhole,gunTx} from './guns.js';
 import {HK,S,W,cur,eye,leanOff,angd,isM,wp,mk as gk,dirOf} from './game.js';
 import {floorAt,ground,hW,cast,MAP,MID,N,S as CS,K} from './world.js';
-import {play,shotSnd,listener,ring} from './audio.js';
+import {A,play,shotSnd,listener,ring} from './audio.js';
 import {C} from './store.js';
 import {DANS} from './cos.js';
 import {modeShow,clearModes,isProp} from './mshow.js';
@@ -63,7 +63,7 @@ function impact(p,q,w){const[x,y,z,h,nx,ny,nz,c]=p,D=DUST[MID]||DUST[MAP.like];
  if(!m)for(let i=0;i<(w.pel?1:4);i++)G.smoke.add({x,y,z,vx:nx*2.4+(R()-.5)*2.4,vy:1+R()*2.2,vz:nz*2.4+(R()-.5)*2.4,t:.5+R()*.3,s0:.013,s1:.013,a:1,hold:.1,c:col.map(v=>v*.5),g:9.8,f:3,fl:hW(x+nx*.1,z+nz*.1)});
  if(m||!wd&&R()<.4){for(let i=0;i<(m?6:2);i++)G.fire.add({x,y,z,vx:nx*4+(R()-.5)*5,vy:ny*4+R()*3,vz:nz*4+(R()-.5)*5,t:.12+R()*.2,s0:.02,s1:.008,a:1,c:[4,2.6,1],g:9,f:3})}
  if(R()<(w.pel?.25:1))play(m?'impM':'imp',.4,[x,y,z],{far:34,j:.25})}
-export function explode(x,y,z,big){const s=big===.5?1.5:big?2.6:1,D=DUST[MID]||DUST[MAP.like];flashAt(x,y+.8,z,big?400:130,big?60:26);for(let i=0;i<(big?26:12);i++)G.fire.add({x:x+(R()-.5)*s,y:y+.3+R()*s*.6,z:z+(R()-.5)*s,vx:(R()-.5)*9*s,vy:R()*6*s,vz:(R()-.5)*9*s,t:.3+R()*.4*s,s0:.5*s,s1:2.3*s,a:.8,c:[4.2,2+R()*.6,.7],d:5,f:i%3,r:R()*6,w:R()*2-1});
+export function explode(x,y,z,big){A.duy?.([x,y,z],44);const s=big===.5?1.5:big?2.6:1,D=DUST[MID]||DUST[MAP.like];flashAt(x,y+.8,z,big?400:130,big?60:26);for(let i=0;i<(big?26:12);i++)G.fire.add({x:x+(R()-.5)*s,y:y+.3+R()*s*.6,z:z+(R()-.5)*s,vx:(R()-.5)*9*s,vy:R()*6*s,vz:(R()-.5)*9*s,t:.3+R()*.4*s,s0:.5*s,s1:2.3*s,a:.8,c:[4.2,2+R()*.6,.7],d:5,f:i%3,r:R()*6,w:R()*2-1});
  for(let i=0;i<(big?48:20);i++){const a=R()*6.28,q=R()*4*s;G.smoke.add({x:x+(R()-.5)*s,y:y+.3+R()*s,z:z+(R()-.5)*s,vx:Math.cos(a)*q,vy:1+R()*3.2*s,vz:Math.sin(a)*q,t:1.8+R()*2.4*s,s0:.6*s,s1:(2+R()*1.5)*s,a:.85,c:i%3?[.075,.068,.06]:D.map(v=>v*.6),d:2.2,f:i%3,r:R()*6,w:R()-.5})}
  /* yere yayılan toz halkası ve kıvılcımlar */if(G.q>0)for(let i=0,n=big?36:22;i<n;i++){const a=i/n*6.283+R()*.2,v=(9+R()*3)*s;G.smoke.add({x:x+Math.cos(a)*.4,y:y+.12,z:z+Math.sin(a)*.4,vx:Math.cos(a)*v,vy:.25,vz:Math.sin(a)*v,t:.9+R()*.8,s0:.25*s,s1:(1+R()*.6)*s,a:.5,c:D.map(v=>v*.85),d:4.2,f:i%3,r:R()*6,w:R()-.5})}
  if(G.q>0)for(let i=0;i<(big?60:34);i++){const a=R()*6.283,v=(6+R()*12)*Math.sqrt(s);G.fire.add({x,y:y+.3,z,vx:Math.cos(a)*v,vy:2+R()*9,vz:Math.sin(a)*v,t:.4+R()*.9,s0:.03+R()*.03,s1:.008,a:1,c:[7,3.6,1.2],g:9.8,d:.9,f:3,fl:y})}

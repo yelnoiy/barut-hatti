@@ -1,5 +1,5 @@
 // Bütün sesler çalışma anında sentezlenir; dışarıdan ses dosyası yoktur.
-export const A={ac:null,vol:.7,L:[0,0,0,0]};let master,rev,wet,buf={},amb=null;
+export const A={duy:null,ac:null,vol:.7,L:[0,0,0,0]};let master,rev,wet,buf={},amb=null;
 export function initAudio(){if(A.ac){if(A.ac.state==='suspended')A.ac.resume();return}try{A.ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}const c=A.ac;master=c.createGain();master.gain.value=A.vol;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.16;master.connect(cp);cp.connect(c.destination);A.cik=cp;
  rev=c.createConvolver();const L=c.sampleRate*1.7,b=c.createBuffer(2,L,c.sampleRate);for(let h=0;h<2;h++){const d=b.getChannelData(h);let y=0;for(let i=0;i<L;i++){const t=i/c.sampleRate;y+=((Math.random()*2-1)-y)*(.55*Math.exp(-t*2.2)+.04);d[i]=y*Math.exp(-t*4.2)*(1+(i%Math.floor(c.sampleRate*(.071+h*.013))<90?1.6*Math.exp(-t*5):0))}for(const e of[.034,.061,.098,.142])d[Math.floor((e+h*.006)*c.sampleRate)]+=.7*Math.exp(-e*7)}rev.buffer=b;wet=c.createGain();wet.gain.value=.55;rev.connect(wet);wet.connect(master);ambience()}
 export const bus=()=>master;
@@ -53,6 +53,8 @@ const S_={
  servo:[.46,(d,sr)=>{let p=0;for(let i=0;i<d.length;i++){const t=i/sr,f=210+26*Math.sin(t*41);p+=f/sr;const s=(p%1)*2-1;d[i]=(s*.32+Math.sin(p*12.6*3)*.16+(Math.random()*2-1)*.2)*Math.min(1,t*30)*Math.min(1,(.46-t)*30)}}],
  alarm:[1.1,(d,sr)=>{let p=0;for(let i=0;i<d.length;i++){const t=i/sr;p+=(t%.55<.27?760:570)/sr;d[i]=(Math.sign(Math.sin(p*6.283))*.22+Math.sin(p*6.283)*.4)*Math.min(1,t*60)*Math.min(1,(1.1-t)*8)}}],
  beep:[.1,(d,sr)=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=Math.sign(Math.sin(2*Math.PI*2350*t))*.5*Math.min(1,t*400)*Math.min(1,(.1-t)*90)+Math.sin(2*Math.PI*2350*t)}}],
+ sut:[.22,(d,sr)=>{for(let i=0;i<d.length;i++){const t=i/sr,b=t-.11;d[i]=nz()*(.8*Math.exp(-t*190)+(b>0?.65*Math.exp(-b*150):0)+.05*Math.exp(-t*22))}}],
+ kanat:[1.1,(d,sr)=>{let l=0;for(let i=0;i<d.length;i++){const t=i/sr;l+=(nz()-l)*.22;d[i]=l*Math.exp(-t*2.6)*Math.min(1,t*30)*(.12+Math.max(0,Math.sin(t*62+Math.sin(t*9)))**3+.7*Math.max(0,Math.sin(t*74+2))**3)}}],
  ui:[.05,(d,sr)=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=nz()*.5*Math.exp(-t*260)+Math.sin(4400*t)*Math.exp(-t*130)}}],
  cash:[.22,(d,sr)=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=nz()*Math.exp(-t*90)+nz()*.8*Math.exp(-((t-.09)**2)*20000)+Math.sin(3300*t)*.3*Math.exp(-t*30)}}],
  body:[.5,(d,sr)=>{let l=0;for(let i=0;i<d.length;i++){const t=i/sr;l+=(nz()-l)*.05;d[i]=l*4*(Math.exp(-t*20)+.7*Math.exp(-(((t-.2)/.04)**2)))+Math.sin(300*t)*.6*Math.exp(-t*24)}}]};
@@ -65,7 +67,7 @@ function out(b,v,pos,o={}){const c=A.ac;if(!c||c.state!=='running')return;const 
 export const play=(n,v=.5,pos=null,o)=>{if(A.ac&&!A.sus)out(get(n),v,pos,o)};
 /* ses önceden hazırlanır, ilk atışta oyun duraksamaz. Yeni üretildiyse true döner */
 export const sesHaz=(k,w)=>{if(!A.ac||w.melee)return false;const a='g'+k+(w.sil?'s':''),b='u'+k;if(!buf[a]){gunBuf(k,w);return true}if(!w.sil&&!buf[b]){gunBuf(k,w,1);return true}return false};
-export function shotSnd(k,w,pos,occ){if(!A.ac)return;if(w.melee)return play('swing',.35,pos,{r:w.two?.8:1.1});const ds=pos?Math.hypot(pos[0]-A.L[0],pos[1]-A.L[1],pos[2]-A.L[2]):0;if(ds>38&&!w.sil){out(gunBuf(k,w,1),(.8+.15*(w.pw||1))*Math.min(1,(ds-28)/30),pos,{far:240,ref:16,rev:.35,occ:0,j:.06});if(ds>95)return}out(gunBuf(k,w),(w.sil?.34:.62+.1*(w.pw||1))*(pos?1.25:1),pos,{rev:w.sil?.12:.5,far:w.sil?26:140,ref:w.sil?2.5:7,occ,j:.04})}
+export function shotSnd(k,w,pos,occ){if(!w.melee)A.duy?.(pos||A.L,w.sil?7:26);if(!A.ac)return;if(w.melee)return play('swing',.35,pos,{r:w.two?.8:1.1});const ds=pos?Math.hypot(pos[0]-A.L[0],pos[1]-A.L[1],pos[2]-A.L[2]):0;if(ds>38&&!w.sil){out(gunBuf(k,w,1),(.8+.15*(w.pw||1))*Math.min(1,(ds-28)/30),pos,{far:240,ref:16,rev:.35,occ:0,j:.06});if(ds>95)return}out(gunBuf(k,w),(w.sil?.34:.62+.1*(w.pw||1))*(pos?1.25:1),pos,{rev:w.sil?.12:.5,far:w.sil?26:140,ref:w.sil?2.5:7,occ,j:.04})}
 export function tone(f,t,v=.12,at=0,ty='triangle',f2){const c=A.ac;if(!c||c.state!=='running')return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+t);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0004,n+t);o.connect(g);g.connect(master);o.start(n);o.stop(n+t+.02)}
 export const jingle=w=>(w===null?[440,440]:w?[392,523,659,784]:[392,330,277,247]).forEach((f,i)=>{tone(f,.55,.1,i*.15);tone(f/2,.6,.07,i*.15,'sine')});
 export const ring=t=>tone(3150,Math.min(4,t*1.3),.16,0,'sine');

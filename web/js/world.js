@@ -1,5 +1,6 @@
 // Harita: ızgara, çarpışma, ışın, yol bulma ve görünen dünya.
 import {dose,dosCiz,dsDolu,dsKapali,dsUst,dsIsin,dsN,dsVar,dsKutu} from './doseme.js';
+import {KAT,katKur,katAn,katSil,katZemin,katIsin} from './kat.js';
 import {suKur,suSil} from './su.js';
 import {G,T,worldMat,glassMat,SF,setSky,esyaBosalt} from './gfx.js';
 import {cimKur} from './cim.js';
@@ -15,7 +16,7 @@ export let BG=null;
 export const roofAt=(x,z)=>{if(BG){const a=Math.floor(x/S),b=Math.floor(z/S);return a<0||b<0||a>=N||b>=N?0:BG.rb[b*N+a]}if(!RF)return 0;const a=Math.floor(x/S),b=Math.floor(z/S);return a<0||b<0||a>=N||b>=N?0:RF[b*N+a]};export let ENV={};export const setEnv=o=>{ENV={...ENV,...o}};
 export let MAP=MAPS.kervan,MID='kervan';
 export function layout(id){
- MID=id;MAP=MAPS[id];MAP.gen?.();const nn=MAP.gs||34;if(nn!==N){N=nn;H=new Float32Array(N*N);K=new Uint8Array(N*N);P=new Float32Array(N*N);PT=new Float32Array(N*N)}P.fill(0);hasP=false;RF=MAP.roof?.length?new Float32Array(N*N):null;SG.length=DY.length=0;VO=MAP.void?.length?-40:0;K.fill(1);for(let z=0;z<N;z++)for(let x=0;x<N;x++)H[z*N+x]=MAP.h(x,z);
+ MID=id;MAP=MAPS[id];MAP.gen?.();const nn=MAP.gs||34;katKur(MAP.kat,nn*S/2);if(nn!==N){N=nn;H=new Float32Array(N*N);K=new Uint8Array(N*N);P=new Float32Array(N*N);PT=new Float32Array(N*N)}P.fill(0);hasP=false;RF=MAP.roof?.length?new Float32Array(N*N):null;SG.length=DY.length=0;VO=MAP.void?.length?-40:0;K.fill(1);for(let z=0;z<N;z++)for(let x=0;x<N;x++)H[z*N+x]=MAP.h(x,z);
  const box=(x,z,w,d,f)=>{for(let j=z;j<z+d;j++)for(let i=x;i<x+w;i++)f(j*N+i,i,j)};
  for(const c of MAP.carve)box(...c,i=>{H[i]=0;K[i]=0});for(const c of MAP.fill||[])box(...c,(i,x,z)=>{H[i]=MAP.h(x,z);K[i]=1});
  for(const[x,z,w,d,h]of MAP.up||[])box(x,z,w,d,i=>{if(!K[i])H[i]=h});for(const c of MAP.low||[])box(c[0],c[1],c[2],c[3],i=>{H[i]=c[4];K[i]=3});
@@ -23,9 +24,9 @@ export function layout(id){
  if(MAP.ter)for(let i=0;i<N*N;i++)if(!K[i])H[i]=MAP.ter[i];
  for(const c of MAP.void||[])box(...c,i=>{H[i]=VO;K[i]=4});for(const[x,z,r,h]of MAP.pole||[]){const i=z*N+x;if(K[i])continue;P[i]=r;PT[i]=H[i]+h;K[i]=7;hasP=true}
  if(RF)for(const c of MAP.roof)box(c[0],c[1],c[2],c[3],i=>{RF[i]=c[4]});
- for(const d of MAP.dyn||[]){if((d.t==='kapi'||d.t==='cam')&&K[Math.floor(d.z/S)*N+Math.floor(d.x/S)])continue;const o={...d,id:DY.length,on:1};DY.push(o);if(d.t==='kapi'||d.t==='cam'){o.sg={x0:d.ax?d.x:d.x-d.w/2,x1:d.ax?d.x:d.x+d.w/2,z0:d.ax?d.z-d.w/2:d.z,z1:d.ax?d.z+d.w/2:d.z,ax:d.ax,y:(o.y=hW(d.x,d.z)),h:d.h,o,cam:d.t==='cam'};SG.push(o.sg)}else if(d.t==='varil'){const i=d.cz*N+d.cx;o.x=(d.cx+.5)*S;o.z=(d.cz+.5)*S;o.y=H[i];o.hp=35;P[i]=.42;PT[i]=H[i]+1.15;K[i]=7;hasP=true}else if(d.t==='asansor'){o.c=[];box(d.x,d.z,d.w,d.d,i=>{K[i]=5;o.c.push(i)});o.y=d.h0}}
+ for(const d of MAP.dyn||[]){if((d.t==='kapi'||d.t==='cam')&&K[Math.floor(d.z/S)*N+Math.floor(d.x/S)])continue;const o={...d,id:DY.length,on:1};DY.push(o);if(d.t==='kapi'||d.t==='cam'||d.t==='surkapi'){o.sg={x0:d.ax?d.x:d.x-d.w/2,x1:d.ax?d.x:d.x+d.w/2,z0:d.ax?d.z-d.w/2:d.z,z1:d.ax?d.z+d.w/2:d.z,ax:d.ax,y:(o.y=hW(d.x,d.z)),h:d.h,o,cam:d.t==='cam'};SG.push(o.sg)}else if(d.t==='varil'){const i=d.cz*N+d.cx;o.x=(d.cx+.5)*S;o.z=(d.cz+.5)*S;o.y=H[i];o.hp=35;P[i]=.42;PT[i]=H[i]+1.15;K[i]=7;hasP=true}else if(d.t==='asansor'){o.c=[];box(d.x,d.z,d.w,d.d,i=>{K[i]=5;o.c.push(i)});o.y=d.h0}}
  BG=MAP.big?MAP.big(H,K,P,PT):null;if(BG){hasP=true;VO=-3}
- for(const l of MAP.lad||[])l.h=hW(l.x-l.nx*.8,l.z-l.nz*.8);if(!BG&&!MAP.draw)yikilir(SB);dose({MID,MAP,N,S,K,H,RF,DY,hsh});arabaKur();sinirKur()}
+ for(const l of MAP.lad||[])l.h=hW(l.x-l.nx*.8,l.z-l.nz*.8);if(!BG&&!MAP.draw)yikilir(SB);dose({MID,MAP,N,S,K,H,RF,DY,hsh});for(const b of MAP.kutu||[])dsKutu(b,N);arabaKur();sinirKur()}
 /* örtülü araba: çarpışma modelin şeklini izler (kaput, cam, tavan, bagaj). Hücre yolda dolu kalır, yüksekliği kutulardan gelir */
 let AB=null;const arR=(x,z)=>hsh(x*7+5,z*5)<.5,arL=(w,d)=>Math.min(5.4,Math.max(w,d)*S-.4);
 const AP=[[-.98,-.81,.96,.85],[-.81,-.66,1.12,.93],[-.66,-.55,1.27,.99],[-.55,.12,1.36,1.01],[.12,.26,1.24,1.01],[.26,.36,1.07,1],[.36,.5,.96,.9],[.5,.72,.89,.84],[.72,.96,.79,.75]];
@@ -34,7 +35,7 @@ function arabaKur(){AB=null;if(BG)return;for(const[x,z,w,d,h,ty]of MAP.low||[]){
  for(const[a,b,o,k]of AP)for(const[e,t]of[[1.14,k],[.91,o]]){const p=Math.min(a*f,b*f)*L,r=Math.max(a*f,b*f)*L;dsKutu(al?[X+p,X+r,Z-e,Z+e,y+t*q]:[X-e,X+e,Z+p,Z+r,y+t*q],N)}}}
 /* oyun alanının sınırı. YS: ayak basılmayan hücre (boşluklar ve çevre binaların iç sırası). RH: farklı çatı yükseklikleri. KT: eğimli kiremit çatılar */
 let YS=null,RH=[],KT=[];const CT_=.35;
-function sinirKur(){RH=RF?[...new Set(RF)].filter(v=>v>0):[];KT=[];YS=null;if(BG||MAP.cp)return;YS=new Uint8Array(N*N);const Q=[],g=new Uint8Array(N*N),ek=(x,z)=>{if(x<0||z<0||x>=N||z>=N)return;const i=z*N+x;if(K[i]===1&&!g[i]){g[i]=1;Q.push(i)}};for(let i=0;i<N;i++){ek(i,0);ek(i,N-1);ek(0,i);ek(N-1,i)}
+function sinirKur(){RH=RF?[...new Set(RF)].filter(v=>v>0):[];KT=[];YS=null;if(BG||KAT)return;YS=new Uint8Array(N*N);const Q=[],g=new Uint8Array(N*N),ek=(x,z)=>{if(x<0||z<0||x>=N||z>=N)return;const i=z*N+x;if(K[i]===1&&!g[i]){g[i]=1;Q.push(i)}};for(let i=0;i<N;i++){ek(i,0);ek(i,N-1);ek(0,i);ek(N-1,i)}
  for(let q=0;q<Q.length;q++){const x=Q[q]%N,z=Q[q]/N|0;ek(x+1,z);ek(x-1,z);ek(x,z+1);ek(x,z-1);let a=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=x+i,Z=z+j;if(X>=0&&Z>=0&&X<N&&Z<N&&K[Z*N+X]!==1&&K[Z*N+X]!==4)a=1}if(!a)YS[Q[q]]=1}
  for(let i=0;i<N*N;i++)if(K[i]===4)YS[i]=1;
  if(STY_().roofT)for(const f of MAP.fill||[]){const h=H[f[1]*N+f[0]]+.1,al=f[2]>=f[3];KT.push([f[0]*S,f[1]*S,(f[0]+f[2])*S,(f[1]+f[3])*S,h,al,(al?f[3]:f[2])*S/2+.35])}}
@@ -46,7 +47,6 @@ export const tavan=(x,z,y0,y1)=>{if(!RF||BG)return y1;const r=catiH(x,z);return 
 /* bomba ve ateş için zemin: çatının üstündeyse çatı */
 export const ustY=(x,z,y)=>{if(RF&&!BG){const r=catiH(x,z);if(r&&y>=r-.02)return r+CT_}return hW(x,z)};
 export const altCati=(x,z)=>RF&&!BG?catiH(x,z):0;
-export const parkurMu=()=>!!MAP.cp;
 /* yıkılabilen siperler (sandık, kum torbası, varil istifi) ve iki yanı açık ince duvarlar */
 const YHP={siper:120,duvar:130};
 function yikilir(SB){const ek=(t,i,y,ust)=>{const cx=i%N,cz=i/N|0;DY.push({t,id:DY.length,on:1,cx,cz,x:(cx+.5)*S,z:(cz+.5)*S,y,ust,hp:YHP[t]*(ust-y>2&&t==='siper'?1.5:1)})};for(const i in SB)if(K[i]===2)ek('siper',+i,MAP.ter?MAP.ter[i]:SB[i],H[i]);
@@ -57,9 +57,9 @@ const yerine=o=>{const i=o.cz*N+o.cx;K[i]=o.t==='siper'?2:8;H[i]=o.ust;o.hp=YHP[
 export function ground(x,z,y){const c=Math.floor(z/S)*N+Math.floor(x/S),k=K[c];if(BG){const g=BG.gt[c];return g===4?'wood':g===2?'stone':'grass'}if(k===2)return'wood';if(k===3&&H[c]>2)return'metal';if(k===5)return'metal';const s={...STY[MAP.like||MID],...MAP.sty},f=s.yard&&!roofAt(x,z)?s.yard:s.floor;return f==='snow'?'snow':f==='grass'||f==='soil'||f==='sand'?'grass':f==='metal'||f==='sheet'||f==='levha'?'metal':f==='wood'||f==='parke'?'wood':'stone'}
 /* raunt başında kapılar kapanır, cam ve variller yerine gelir */
 dynReset.barrel=o=>{const i=o.cz*N+o.cx;P[i]=.42;PT[i]=o.y+1.15;K[i]=7;o.hp=35};
-export function dynReset(){for(const o of DY){if(YHP[o.t]){o.on=1;yerine(o);continue}if(o.on===1&&o.t!=='varil')continue;o.on=1;if(o.t==='varil'){const i=o.cz*N+o.cx;P[i]=.42;PT[i]=o.y+1.15;K[i]=7;o.hp=35}}}
+export function dynReset(){katSil();for(const o of DY){if(YHP[o.t]){o.on=1;yerine(o);continue}if(o.on===1&&o.t!=='varil')continue;o.on=1;if(o.t==='varil'){const i=o.cz*N+o.cx;P[i]=.42;PT[i]=o.y+1.15;K[i]=7;o.hp=35}}}
 /* asansörler maç saatine bağlıdır, bu yüzden herkeste aynı yerdedir */
-export function dynStep(T){for(const o of DY)if(o.t==='asansor'){const p=(T%o.per)/o.per,u=p<.38?0:p<.5?(p-.38)/.12:p<.88?1:1-(p-.88)/.12;o.y=o.h0+(o.h1-o.h0)*u*u*(3-2*u);for(const i of o.c)H[i]=o.y}}
+export function dynStep(T){katAn(T);for(const o of DY)if(o.t==='asansor'){const p=(T%o.per)/o.per,u=p<.38?0:p<.5?(p-.38)/.12:p<.88?1:1-(p-.88)/.12;o.y=o.h0+(o.h1-o.h0)*u*u*(3-2*u);for(const i of o.c)H[i]=o.y}}
 export function dynSet(i,on){const o=DY[i];if(!o||o.on===on)return null;o.on=on;if(o.t==='varil'&&!on){const c=o.cz*N+o.cx;P[c]=0;K[c]=0}else if(YHP[o.t]){if(on)yerine(o);else{const c=o.cz*N+o.cx;K[c]=0;H[c]=o.y}}return o}
 export const cellH=(x,z)=>x<0||z<0||x>=N||z>=N?(VO||20):H[z*N+x];
 export const hW=(x,z)=>{const a=Math.floor(x/S),b=Math.floor(z/S),h=cellH(a,b);return AB&&a>=0&&b>=0&&a<N&&b<N&&AB[b*N+a]?Math.max(h,dsUst(x,z)):h};
@@ -77,14 +77,14 @@ const CR=.36,CO=[[CR,CR],[CR,-CR],[-CR,CR],[-CR,-CR]];
 export function blocked(x,z,y,r=CR){if(BG&&eB(x,z,y,r))return true;if(YS&&yasak(x,z,r))return true;if(RF&&!BG)for(const c of CO){const q=catiH(x+c[0]*r/CR,z+c[1]*r/CR);if(q&&y<q-.01&&y+1.2>q)return true}if(hW(x+r,z+r)>y+.35||hW(x+r,z-r)>y+.35||hW(x-r,z+r)>y+.35||hW(x-r,z-r)>y+.35)return true;
  if(hasP){const cx=Math.floor(x/S),cz=Math.floor(z/S);if(cx>=0&&cz>=0&&cx<N&&cz<N){const i=cz*N+cx,q=P[i];if(q>0&&y<PT[i]-.3&&Math.hypot(x-(cx+.5)*S,z-(cz+.5)*S)<q+r)return true}}
  if(dsKapali(x,z,y,r))return true;for(const g of SG)if(g.o.on&&x>g.x0-r&&x<g.x1+r&&z>g.z0-r&&z<g.z1+r&&y<g.y+g.h-.3&&y>g.y-1.7)return true;return false}
-export const floorAt=(x,z,y)=>{let h=VO;if(BG){const a=x/S,b=z/S,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=N||j>=N)return-3;let q=-9,fl=0;for(const c of CO){const X=Math.floor((x+c[0])/S),Z=Math.floor((z+c[1])/S);if(X<0||Z<0||X>=N||Z>=N)continue;const k=Z*N+X,R=BG.rb[k];if(R&&y>=R-.4)q=Math.max(q,R+.1);if(K[k]===2||K[k]===3)fl=1}if(q>-9)return q;if(!fl){const u=a-i,v=b-j,M=N+1,p=j*M+i,V=BG.hv;return(V[p]*(1-u)+V[p+1]*u)*(1-v)+(V[p+M]*(1-u)+V[p+M+1]*u)*v}}for(const c of CO){const v=hW(x+c[0],z+c[1]);if(v<=y+.36&&v>h)h=v;if(RF){const q=catiH(x+c[0],z+c[1]);if(q&&y>=q-.02&&q+CT_>h)h=q+CT_}const u=dsUst(x+c[0]*.6,z+c[1]*.6);if(u<=y+.36&&u>h)h=u}if(hasP){const cx=Math.floor(x/S),cz=Math.floor(z/S);if(cx>=0&&cz>=0&&cx<N&&cz<N){const i=cz*N+cx;if(P[i]>.3&&PT[i]<=y+.36&&PT[i]>h&&Math.hypot(x-(cx+.5)*S,z-(cz+.5)*S)<P[i]+.3)h=PT[i]}}for(const k of KT)if(x>k[0]&&z>k[1]&&x<k[2]&&z<k[3]&&y>k[4]-.5){const d=k[5]?Math.abs(z-(k[1]+k[3])/2):Math.abs(x-(k[0]+k[2])/2),v=k[4]+1.5*(1-d/k[6]);if(v<=y+.7&&v>h)h=v}return h};
+export const floorAt=(x,z,y)=>{let h=VO;if(KAT)return katZemin(x,z,y,VO);if(BG){const a=x/S,b=z/S,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=N||j>=N)return-3;let q=-9,fl=0;for(const c of CO){const X=Math.floor((x+c[0])/S),Z=Math.floor((z+c[1])/S);if(X<0||Z<0||X>=N||Z>=N)continue;const k=Z*N+X,R=BG.rb[k];if(R&&y>=R-.4)q=Math.max(q,R+.1);if(K[k]===2||K[k]===3)fl=1}if(q>-9)return q;if(!fl){const u=a-i,v=b-j,M=N+1,p=j*M+i,V=BG.hv;return(V[p]*(1-u)+V[p+1]*u)*(1-v)+(V[p+M]*(1-u)+V[p+M+1]*u)*v}}for(const c of CO){const v=hW(x+c[0],z+c[1]);if(v<=y+.36&&v>h)h=v;if(RF){const q=catiH(x+c[0],z+c[1]);if(q&&y>=q-.02&&q+CT_>h)h=q+CT_}const u=dsUst(x+c[0]*.6,z+c[1]*.6);if(u<=y+.36&&u>h)h=u}if(hasP){const cx=Math.floor(x/S),cz=Math.floor(z/S);if(cx>=0&&cz>=0&&cx<N&&cz<N){const i=cz*N+cx;if(P[i]>.3&&PT[i]<=y+.36&&PT[i]>h&&Math.hypot(x-(cx+.5)*S,z-(cz+.5)*S)<P[i]+.3)h=PT[i]}}for(const k of KT)if(x>k[0]&&z>k[1]&&x<k[2]&&z<k[3]&&y>k[4]-.5){const d=k[5]?Math.abs(z-(k[1]+k[3])/2):Math.abs(x-(k[0]+k[2])/2),v=k[4]+1.5*(1-d/k[6]);if(v<=y+.7&&v>h)h=v}return h};
 function castB(ox,oy,oz,dx,dy,dz,max){let cx=Math.floor(ox/S),cz=Math.floor(oz/S),t=0,ax=0;const M=N+1,sx=dx>0?1:-1,sz=dz>0?1:-1,ddx=Math.abs(S/(dx||1e-9)),ddz=Math.abs(S/(dz||1e-9));let mx=((dx>0?cx+1:cx)*S-ox)/(dx||1e-9),mz=((dz>0?cz+1:cz)*S-oz)/(dz||1e-9);if(mx<0)mx=1e9;if(mz<0)mz=1e9;
  while(t<max){const inn=cx>=0&&cz>=0&&cx<N&&cz<N,i=cz*N+cx,h=inn?H[i]:-3,y=oy+dy*t,n=Math.min(mx,mz);if(inn){const q=P[i];if(q>0){const a=dx*dx+dz*dz,lx=(cx+.5)*S-ox,lz=(cz+.5)*S-oz;if(a>1e-9){const b=(lx*dx+lz*dz)/a,c=lx*lx+lz*lz-b*b*a;if(c<q*q){const u=b-Math.sqrt((q*q-c)/a);if(u>0&&u<max){const yy=oy+dy*u;if(yy<PT[i]&&yy>H[i]-1)return{t:u,nx:(ox+dx*u-(cx+.5)*S)/q,ny:0,nz:(oz+dz*u-(cz+.5)*S)/q,cx,cz,pole:1}}}}}
    const R=BG.rb[i];if(R){const y1=oy+dy*n;if((y-R)*(y1-R)<0){const u=(R-oy)/dy;if(u>t-.001&&u<max)return{t:u,nx:0,ny:dy<0?1:-1,nz:0,cx,cz,thin:2}}}}
   if(y<h-.3&&t>0)return{t,nx:ax===1?-sx:0,ny:0,nz:ax===2?-sz:0,cx,cz};if(dy<0&&oy+dy*n<h){const u=Math.max(t,(h-oy)/dy);if(u<=max)return{t:Math.max(0,u),nx:0,ny:1,nz:0,cx,cz}}else if(y<h&&t>0&&dy<.02)return{t,nx:0,ny:1,nz:0,cx,cz};
   let v=0,c0=i,l;if(mx<mz){t=mx;mx+=ddx;ax=1;if(inn)v=BG.ex[cz*M+(sx>0?cx+1:cx)];cx+=sx;l=oz+dz*t-(cz+.5)*S}else{t=mz;mz+=ddz;ax=2;if(inn)v=BG.ez[(sz>0?cz+1:cz)*M+cx];cz+=sz;l=ox+dx*t-(cx+.5)*S}if(v&&t<max&&eS(v,c0,cz*N+cx,l,oy+dy*t))return{t,nx:ax===1?-sx:0,ny:0,nz:ax===2?-sz:0,cx,cz,thin:2}}
  return{t:max,none:1,nx:0,ny:0,nz:0}}
-export function cast(ox,oy,oz,dx,dy,dz,max){if(BG)return castB(ox,oy,oz,dx,dy,dz,Math.min(max,420));return RF?catiIsin(castG(ox,oy,oz,dx,dy,dz,max),ox,oy,oz,dx,dy,dz):castG(ox,oy,oz,dx,dy,dz,max)}
+export function cast(ox,oy,oz,dx,dy,dz,max){if(KAT)return katIsin(ox,oy,oz,dx,dy,dz,max)||{t:max,none:1,nx:0,ny:0,nz:0};if(BG)return castB(ox,oy,oz,dx,dy,dz,Math.min(max,420));return RF?catiIsin(castG(ox,oy,oz,dx,dy,dz,max),ox,oy,oz,dx,dy,dz):castG(ox,oy,oz,dx,dy,dz,max)}
 /* ışın tavana ya da çatının üstüne çarpar */
 function catiIsin(r,ox,oy,oz,dx,dy,dz){if(Math.abs(dy)<1e-5)return r;for(const h of RH){const t=((dy>0?h:h+CT_)-oy)/dy;if(t<=1e-4||t>=r.t)continue;const x=ox+dx*t,z=oz+dz*t;if(catiH(x,z)!==h)continue;r={t,nx:0,ny:dy>0?-1:1,nz:0,cx:Math.floor(x/S),cz:Math.floor(z/S)}}return r}
 function castG(ox,oy,oz,dx,dy,dz,max){const r=cast0(ox,oy,oz,dx,dy,dz,max);for(const g of SG){if(!g.o.on||g.cam)continue;const d=g.ax?dx:dz;if(Math.abs(d)<1e-6)continue;const t=((g.ax?g.x0:g.z0)-(g.ax?ox:oz))/d;if(t<=0||t>=r.t)continue;const q=g.ax?oz+dz*t:ox+dx*t,y=oy+dy*t;if(q<(g.ax?g.z0:g.x0)||q>(g.ax?g.z1:g.x1)||y<g.y||y>g.y+g.h)continue;r.t=t;r.none=0;r.nx=g.ax?-Math.sign(d):0;r.ny=0;r.nz=g.ax?0:-Math.sign(d);r.cx=Math.floor((ox+dx*t)/S);r.cz=Math.floor((oz+dz*t)/S);r.thin=1}return r}
@@ -156,8 +156,8 @@ export function buildWorld(id){
  const base=(x,z)=>{const k=K[I(x,z)];if(!k)return H[I(x,z)];if(k===1)return 0;if(k===4)return-6;if(k===7)return H[I(x,z)];if(k===5)return 0;let h=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Z=z+b;if(X>=0&&Z>=0&&X<N&&Z<N&&!K[I(X,Z)])h=Math.max(h,H[I(X,Z)])}for(const u of MAP.up||[])if(x>=u[0]&&x<u[0]+u[2]&&z>=u[1]&&z<u[1]+u[3])h=u[4];return h};
  /* zemin */
  const fc=lin(st.ft);const rw=G.q>0?3:2;
- for(let z=0;z<N;z++)for(let x=0;x<N;x++){if(K[I(x,z)]===1||K[I(x,z)]===4)continue;const y=base(x,z),s=S/rw,A=[],rf=RF?.[I(x,z)],fl_=st.yard&&!rf?st.yard:st.floor,fk=rf?.4:1;for(let j=0;j<=rw;j++)for(let i=0;i<=rw;i++){const X=Math.min(Math.max(x*S+i*s,x*S+.04),x*S+S-.04),Z=Math.min(Math.max(z*S+j*s,z*S+.04),z*S+S-.04);A.push(K[I(x,z)]&&K[I(x,z)]!==7&&K[I(x,z)]!==5?.3:skyAO(X,y,Z,0,1,0)*fk)}
-  for(let j=0;j<rw;j++)for(let i=0;i<rw;i++){const a=x*S+i*s,b=z*S+j*s,q=j*(rw+1)+i;g.quad(fl_,[a,y,b+s],[a+s,y,b+s],[a+s,y,b],[a,y,b],fc,null,[A[q+rw+1],A[q+rw+2],A[q+1],A[q]])}
+ for(let z=0;z<N;z++)for(let x=0;x<N;x++){if(K[I(x,z)]===1||K[I(x,z)]===4)continue;const y=base(x,z),s=S/rw,A=[],rf=RF?.[I(x,z)],fl_=st.ust&&y>.2?st.ust:st.yard&&!rf?st.yard:st.floor,uc=fl_===st.ust?[.95,.9,.8]:fc,fk=rf?.4:1;for(let j=0;j<=rw;j++)for(let i=0;i<=rw;i++){const X=Math.min(Math.max(x*S+i*s,x*S+.04),x*S+S-.04),Z=Math.min(Math.max(z*S+j*s,z*S+.04),z*S+S-.04);A.push(K[I(x,z)]&&K[I(x,z)]!==7&&K[I(x,z)]!==5?.3:skyAO(X,y,Z,0,1,0)*fk)}
+  for(let j=0;j<rw;j++)for(let i=0;i<rw;i++){const a=x*S+i*s,b=z*S+j*s,q=j*(rw+1)+i;g.quad(fl_,[a,y,b+s],[a+s,y,b+s],[a+s,y,b],[a,y,b],uc,null,[A[q+rw+1],A[q+rw+2],A[q+1],A[q]])}
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Z=z+b;if(isW(X,Z))continue;const h=base(X,Z);if(h<y-.01){const x0=a?(a>0?(x+1)*S:x*S):x*S,z0=b?(b>0?(z+1)*S:z*S):z*S;const P=a?[[x0,h,a>0?z*S+S:z*S],[x0,h,a>0?z*S:z*S+S]]:[[b>0?x*S:x*S+S,h,z0],[b>0?x*S+S:x*S,h,z0]];const up=p=>[p[0],y,p[2]];g.quad(st.trim==='adobe'?'stone':st.trim,P[0],P[1],up(P[1]),up(P[0]),[.85,.82,.78],null,[.5,.5,.9,.9])}}}
  /* duvarlar: aynı yükseklikteki yüzler tek cepheye birleşir */
  const YD=new Set(DY.filter(o=>o.t==='duvar').map(o=>o.cz*N+o.cx)),runs=[],blk=(x,z)=>[(x>>2),(z>>2)];
@@ -276,7 +276,7 @@ function outskirts(g,st,id){
 export function loadWorld(id,env=ENV){ENV=env||{};layout(id);setSky(id,MAP.sun,N*S,ENV.tod||MAP.tod,ENV.wx||MAP.wx);buildWorld(id);kutle();cimKur_()}
 /* görüntüsü yüksek ama ızgarada alçak kalan yapılar (kaptan köşkü gibi): çizimden sonra çarpışma yüksekliği verilir */
 function kutle(){for(const[x,z,w,d,h]of MAP.kut||[])for(let j=z;j<z+d;j++)for(let i=x;i<x+w;i++)H[j*N+i]=Math.max(H[j*N+i],h);for(const[x,z,w,d,h]of MAP.cat||[])if(RF)for(let j=z;j<z+d;j++)for(let i=x;i<x+w;i++){const v=RF[j*N+i]=H[j*N+i]+h;if(!RH.includes(v))RH.push(v)}}
-function cimKur_(){const s={...STY[MAP.like||MID],...MAP.sty},kar=(ENV.wx||MAP.wx)==='kar',FL=['grass','sand','','soil',''];cimKur({N,S,hv:BG?.hv,y:(x,z)=>hW(x*S+1.5,z*S+1.5),tur:(x,z)=>{const i=z*N+x;if(kar)return'';if(BG)return BG.rb[i]||BG.te[i]<.2?'':MID==='ada2'?(BG.gt[i]?'':'kar'):FL[BG.gt[i]];if(K[i])return'';if(RF?.[i])return'';return s.yard||s.floor}})}
+function cimKur_(){const s={...STY[MAP.like||MID],...MAP.sty},kar=(ENV.wx||MAP.wx)==='kar',FL=['grass','sand','','soil',''];cimKur({N,S,hv:BG?.hv,y:(x,z)=>hW(x*S+1.5,z*S+1.5),tur:(x,z)=>{const i=z*N+x;if(s.ust&&H[i]>.2)return'';if(kar)return'';if(BG)return BG.rb[i]||BG.te[i]<.2?'':MID==='ada2'?(BG.gt[i]?'':'kar'):FL[BG.gt[i]];if(K[i])return'';if(RF?.[i])return'';return s.yard||s.floor}})}
 /* korkuluklar: boşlukların ve gezilebilen çatıların kenarı */
 function korkCiz(g){if(!YS)return;const m=MAP.sty?.kork||[.62,.64,.66],D=[[1,0],[-1,0],[0,1],[0,-1]];g.ao=1;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(YS[i]||K[i]===2||K[i]===3)continue;const du=K[i]===1,rf=RF?.[i]||0;if(du&&rf>H[i])continue;const y=H[i];for(const[a,b]of D){const X=x+a,Z=z+b,ic=X>=0&&Z>=0&&X<N&&Z<N,q=ic?Z*N+X:-1;if(ic&&!YS[q])continue;if(ic&&K[q]===1&&H[q]>y+.8)continue;if(MAP.rail&&(!ic||K[q]===4))continue;
   const px=(x+.5+a*.485)*S,pz=(z+.5+b*.485)*S,ux=b?1:0,uz=a?1:0,h=1.05;for(const k of[-1,0,1])g.pipe('metal',[px+ux*k*1.47,y,pz+uz*k*1.47],[px+ux*k*1.47,y+h,pz+uz*k*1.47],.028,m,5);for(const k of[.52,h])g.pipe('metal',[px-ux*1.5,y+k,pz-uz*1.5],[px+ux*1.5,y+k,pz+uz*1.5],k===h?.034:.022,m,5);g.box('metal',px,y+.07,pz,ux?3:.03,.14,uz?3:.03,m)}}}

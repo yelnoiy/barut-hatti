@@ -5,7 +5,7 @@ const R=Math.random,auth=()=>S.role!==2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v
 S.ek=[];S.dro={};
 export const YET=[['Kanca','Baktığın yere iple çeker',12],['Cephane sandığı','Yakındakilere mermi ve zırh verir',28],['İyileştirme','Çevresindeki takımı iyileştirir',26],['Tarama','Yakındaki düşmanları gösterir',24]];
 export const SERI=[[3,'drone','Keşif dronu'],[5,'hava','Hava saldırısı'],[7,'taret','Taret']];
-const YOK=['parkur','saklambac','nisan','range','tek','yaris','ogren','katil'];
+const YOK=['cokus','patates','fetih','saklambac','nisan','range','tek','yaris','ogren','katil'];
 /* oda kurulurken kanca kapatılabilir: o maçta hücumcunun yeteneği yoktur */
 export const kanVar=m=>!YOK.includes(m),yetVar=()=>kanVar(S.mode),yetBen=e=>yetVar()&&(S.kan!==false||e?.cls!==0),seriVar=()=>['dm','ffa','dom','koth','ctf','kunye','ay','buyuk','hafta'].includes(S.mode);
 const on=(e,r,h=1)=>{const f=dirOf(e.yaw,0),t=cast(e.x,e.y+h,e.z,f[0],0,f[2],r+.4),l=t.none?r:Math.max(0,t.t-.4);return[e.x+f[0]*l,e.z+f[2]*l]};

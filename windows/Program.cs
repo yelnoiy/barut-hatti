@@ -13,9 +13,9 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("Barut Hattı")]
-[assembly: AssemblyProduct("Barut Hattı")]
-[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyTitle("Powderline")]
+[assembly: AssemblyProduct("Powderline")]
+[assembly: AssemblyVersion("3.4.0.0")]
 
 /* Tek dosyalık kabuk: oyun ve WebView2 kitaplıkları EXE'nin içinde durur, ilk açılışta LocalAppData'ya açılır. */
 static class Program {
@@ -37,7 +37,7 @@ static class Program {
     };
     Application.EnableVisualStyles();
     Guncelle.Temizle();
-    try { Start(args); } catch (Exception e) { MessageBox.Show("Oyun açılamadı.\n\n" + e.Message, "Barut Hattı"); }
+    try { Start(args); } catch (Exception e) { MessageBox.Show("Oyun açılamadı.\n\n" + e.Message, "Powderline"); }
   }
 
   static void Start(string[] args) {
@@ -86,7 +86,7 @@ class Win : Form {
   protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); if (gun != null && gun.Hazir) gun.Uygula(); }
 
   public Win(string root, string dir, string[] args) {
-    Text = "Barut Hattı"; BackColor = Color.Black; ClientSize = new Size(1280, 720);
+    Text = "Powderline"; BackColor = Color.Black; ClientSize = new Size(1280, 720);
     StartPosition = FormStartPosition.CenterScreen;
     Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
     web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = Color.Black; Controls.Add(web);
@@ -115,8 +115,8 @@ class Win : Form {
         c.Navigate("https://barut.example/index.html?app=exe");
         web.Focus();
       } catch (WebView2RuntimeNotFoundException) {
-        MessageBox.Show("Bu oyun Microsoft Edge WebView2 bileşenini kullanır ve bu bilgisayarda bulunamadı.\nMicrosoft'un sitesinden \"WebView2 Runtime\" kurup yeniden dene.", "Barut Hattı"); Close();
-      } catch (Exception ex) { MessageBox.Show("Oyun açılamadı.\n\n" + ex.Message, "Barut Hattı"); Close(); }
+        MessageBox.Show("Bu oyun Microsoft Edge WebView2 bileşenini kullanır ve bu bilgisayarda bulunamadı.\nMicrosoft'un sitesinden \"WebView2 Runtime\" kurup yeniden dene.", "Powderline"); Close();
+      } catch (Exception ex) { MessageBox.Show("Oyun açılamadı.\n\n" + ex.Message, "Powderline"); Close(); }
     };
   }
 

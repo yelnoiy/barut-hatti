@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
     if (p.endsWith(".png")) return "image/png";
     if (p.endsWith(".webp")) return "image/webp";
     if (p.endsWith(".svg")) return "image/svg+xml";
+    if (p.endsWith(".webm")) return "audio/webm";
     return "application/octet-stream";
   }
 
@@ -120,15 +121,16 @@ public class MainActivity extends Activity {
     /** Oyun içinden çekilen video parça parça gelir. Android 10 ve üstünde galeriye, eskilerde uygulamanın kendi klasörüne yazılır. */
     @JavascriptInterface public synchronized boolean vidAc(String ad, String tur) {
       vidBit(false);
-      if (ad == null || !ad.matches("barut-hatti-[0-9-]{1,20}\\.(mp4|webm)")) return false;
+      if (ad == null || !ad.matches("powderline-[0-9-]{1,20}\\.(mp4|webm|jpg)")) return false;
       try {
         if (Build.VERSION.SDK_INT >= 29) {
           ContentValues v = new ContentValues();
           v.put(MediaStore.Video.Media.DISPLAY_NAME, ad);
-          v.put(MediaStore.Video.Media.MIME_TYPE, ad.endsWith("mp4") ? "video/mp4" : "video/webm");
-          v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Barut Hatti");
+          boolean foto = ad.endsWith("jpg");
+          v.put(MediaStore.Video.Media.MIME_TYPE, foto ? "image/jpeg" : ad.endsWith("mp4") ? "video/mp4" : "video/webm");
+          v.put(MediaStore.Video.Media.RELATIVE_PATH, (foto ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_MOVIES) + "/Powderline");
           v.put(MediaStore.Video.Media.IS_PENDING, 1);
-          vu = act.getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+          vu = act.getContentResolver().insert(foto ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
           vo = vu == null ? null : act.getContentResolver().openOutputStream(vu);
         } else {
           vf = new File(act.getExternalFilesDir(Environment.DIRECTORY_MOVIES), ad);

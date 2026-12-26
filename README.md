@@ -1,6 +1,8 @@
-# Barut Hattı
+# Powderline
 
-Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci şahıs nişancı oyunu: 5'e 5 modlar ve 48 kişilik battle royale. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Asker, silah ve harita modelleri CC0 ve CC BY lisanslı kaynaklardan uyarlandı (liste: [THIRD-PARTY.md](THIRD-PARTY.md)); sesler ve kalan her şey bu depodaki kodla üretilir.
+Eski adı Barut Hattı.
+
+Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci şahıs nişancı oyunu: 5'e 5 modlar ve 48 kişilik battle royale. Tek başına botlarla ya da altı haneli oda koduyla arkadaşlarınla oynanır. Asker, silah ve harita modelleri CC0 ve CC BY lisanslı kaynaklardan uyarlandı (liste: [THIRD-PARTY.md](THIRD-PARTY.md)); seslerin çoğu ve kalan her şey bu depodaki kodla üretilir.
 
 ![Ana menü](docs/menu.jpg)
 
@@ -13,8 +15,8 @@ Tarayıcı teknolojisiyle yazılmış, Windows ve Android'de çalışan birinci 
 
 [Son sürüm](https://github.com/yelnoiy/barut-hatti/releases/latest) sayfasından:
 
-- **Windows:** `Barut-Hatti.exe`. Kurulum yok, tek dosya. Windows 10/11 64 bit ve Microsoft Edge WebView2 gerekir (Windows 11'de hazır gelir). Dosya sertifikayla imzalı olmadığı için SmartScreen uyarı verebilir.
-- **Android:** `Barut-Hatti.apk`. Android 8 ve üstü, güncel Android System WebView. Play Store dışından kurulum izni ister.
+- **Windows:** `Powderline.exe`. Kurulum yok, tek dosya. Windows 10/11 64 bit ve Microsoft Edge WebView2 gerekir (Windows 11'de hazır gelir). Dosya sertifikayla imzalı olmadığı için SmartScreen uyarı verebilir.
+- **Android:** `Powderline.apk`. Android 8 ve üstü, güncel Android System WebView. Play Store dışından kurulum izni ister.
 
 ## Online oynama
 
@@ -28,7 +30,7 @@ Bilmen gerekenler:
 - Oyuncular birbirini [PeerJS](https://peerjs.com) projesinin ücretsiz ortak sunucusu üzerinden bulur, sonra doğrudan bağlanır.
 - Doğrudan bağlantı kurulamazsa (mobil veri, kurumsal ağ, bazı modemler) oyun altı saniye içinde kendi aktarma sunucusuna geçer. O zaman oyun verisi Cloudflare üzerinden geçer ve gecikme biraz artar. Sunucu yine oda sahibinin cihazıdır. İlk aktarma sunucusuna ulaşılamazsa sırayla beş yedek denenir.
 - Doğrudan bağlantı yüzünden odadakiler birbirinin IP adresini görebilir. Kodu yalnızca tanıdıklarınla paylaş.
-- Herkes aynı sürümü kullanmalı. 3.3.0, eski sürümlerle aynı odaya giremez.
+- Herkes aynı sürümü kullanmalı. 3.4.0, eski sürümlerle aynı odaya giremez.
 - Aktarma sunucusu üzerinden bir odaya en çok dokuz misafir girebilir.
 - Battle royale online oynanırken oda sahibinin cihazı bütün maçı yürütür (bilgisayarda 48, telefonda 32 kişi); odayı bilgisayardan kurmak daha akıcı olur.
 
@@ -41,14 +43,17 @@ Bilmen gerekenler:
 
 ## Oyun
 
-- **33 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, parkur, soygun, katil kim, boss savaşı, yarış, adada 16'ya 16 büyük savaş, haftanın modu, sekiz bölümlük senaryo, öğretici, nişan antrenmanı, atış poligonu ve özel kurallı altı mod
+- **33 mod:** Bomba, battle royale, takım savaşı, herkes tek, silah yarışı, 1v1 ve 2v2 düello, bölge ele geçirme, tepenin kralı, bayrak kapmaca, künye toplama, rehine kurtarma, VIP koruma, zombi dalgaları, enfeksiyon, saklambaç, çöken zemin, sıcak patates, kale kuşatması, soygun, katil kim, boss savaşı, yarış, adada 16'ya 16 büyük savaş, haftanın modu, sekiz bölümlük senaryo, öğretici, nişan antrenmanı, atış poligonu ve özel kurallı dört mod
 - **Battle royale:** 720 x 720 metrelik ada, 48 oyuncuya kadar bot, tek, ikili ya da dörtlü takım, uçaktan atlama, ganimet, iki büyük silah, cip, motosiklet, kamyon, zırhlı, helikopter ve tekne, daralan alan, yaralıyı kaldırma, geri çağırma kulesi, hava desteği
+- **Silah yarışı ayarları:** Hangi silahların olacağı, sırası, kademe ve el sayısı, kademe başına leş ve süre seçilebilir
 - **28 harita:** Toz 2, Kervansaray, Liman, Kar Üssü, Türk Çarşısı, Kapalıçarşı, Galata, Kapadokya, metro, gemi, hastane ve diğerleri. Hava ve saat seçilebilir; kapı, asansör, halat, patlayan variller, kırılan siperler ve yıkılan duvarlar vardır
 - **Harita düzenleyici:** Kendi haritanı düz ya da 3D ekranda çiz, kodla paylaş ya da odanda oynat
 - **63 silah** ve eklentileri, yakın dövüş silahları, dokuz çeşit bomba, zırh, para ve market
 - Günlük görevler, başarımlar, maçla kazanılan parayla açılan kasa. Gerçek para yoktur, kasadan çıkanlar yalnızca görünüştür
 - Dans, kıyafet, amblem, son leş tekrarı ve kazananlar sahnesi
 - Seviye atladıkça açılan kaplamalar, üç bot zorluğu, bot emirleri, ölünce takım arkadaşlarını izleme
+- Canlı şehirler: çarşı ve sokak haritalarında kediler, güvercinler, martılar, tezgâh başında satıcılar ve uzaktan ezan. Ayarlar'dan kapatılabilir
+- Fotoğraf modu: maçı dondur, kamerayı gezdir, filtre ve bulanıklık seç, resmi kaydet. Tekrar izlerken de açılır, online maçta maç durmaz
 - Maç tekrarı izleme ve video olarak kaydetme, maçın yıldızı sahnesi
 - Türkçe ve İngilizce arayüz
 - Klavye ve fare, dokunmatik ekran, telefonda hareketle nişan (gyro), oyun kolu
@@ -94,7 +99,8 @@ Sonra `http://127.0.0.1:8123` adresini aç. Paketleri üretmek için:
 | `web/js/br.js`, `brmap.js`, `brshow.js` | Battle royale |
 | `web/js/net.js`, `soc.js`, `voice.js` | Oda kodu, bağlantı, arkadaşlar, ses |
 | `web/js/world.js`, `maps2.js`, `edit.js`, `esya.js`, `gfx.js`, `guns.js`, `guns3.js`, `human.js` | Harita, çizim, silahlar, askerler |
-| `web/js/kip.js`, `kipada.js`, `senaryo.js`, `sakla.js`, `ogren.js` | Yeni modlar, senaryo, saklambaç, öğretici |
+| `web/js/kip.js`, `kipada.js`, `kipyeni.js`, `kipyenis.js`, `senaryo.js`, `sakla.js`, `ogren.js` | Yeni modlar, senaryo, saklambaç, öğretici |
+| `web/js/canli.js`, `foto.js`, `ggayar.js` | Canlı şehirler, fotoğraf modu, silah yarışı ayarları |
 | `web/js/isin.js`, `cim.js`, `sus.js`, `gi.js`, `cos.js` | Işın izleme, bitkiler, harita süsleri, kıyafetler |
 | `web/js/tasitk.js`, `tasit.js` | Taşıtlar |
 | `web/js/ui.js`, `main.js`, `show.js`, `audio.js` | Arayüz, döngü, efektler, ses |
